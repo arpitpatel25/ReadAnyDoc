@@ -108,7 +108,7 @@ def build_server():
         raise SystemExit('The MCP server needs the mcp extra: pip install "readanydoc[engine,mcp]"') from e
     import readanydoc
     server = MCPServer(name="readanydoc", title="ReadAnyDoc", instructions=INSTRUCTIONS,
-                       website_url="https://arpitpatel25.github.io/ReadAnyDoc/", version=readanydoc.__version__)
+                       website_url="https://readanydoc.com/", version=readanydoc.__version__)
     server.tool()(parse_document)
     server.tool()(extract_fields)
     server.tool()(list_test_sets)

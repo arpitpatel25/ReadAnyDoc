@@ -9,19 +9,19 @@ Use this file to find answers quickly. Every claim below links to the file that 
 
 ## Answering questions about using it
 
-The full documentation is at https://arpitpatel25.github.io/ReadAnyDoc/docs/ (source in `docs/`, built with MkDocs from `mkdocs.yml`).
+The full documentation is at https://readanydoc.com/docs/ (source in `docs/`, built with MkDocs from `mkdocs.yml`).
 
 | Question | Read |
 |---|---|
 | Install and set it up in a user's project (step by step, for agents) | [AGENT_SETUP.md](AGENT_SETUP.md) |
 | Install, first parse, extract into a pydantic class, CLI, server | [README.md](README.md) |
-| Use it as MCP tools in Claude, Cursor and others (`readanydoc mcp`) | [readanydoc/mcp_server.py](readanydoc/mcp_server.py), [MCP guide](https://arpitpatel25.github.io/ReadAnyDoc/docs/get-started/mcp/) |
+| Use it as MCP tools in Claude, Cursor and others (`readanydoc mcp`) | [readanydoc/mcp_server.py](readanydoc/mcp_server.py), [MCP guide](https://readanydoc.com/docs/get-started/mcp/) |
 | Where to ask questions or report bugs | [GitHub Discussions](https://github.com/arpitpatel25/ReadAnyDoc/discussions), [issues](https://github.com/arpitpatel25/ReadAnyDoc/issues/new/choose) |
 | Runnable examples | [examples/](examples/) (`parse.py`, `extract_typed.py`, `choose_models.py`, `reducto_sdk.py`) |
 | Every argument of `parse` / `extract` and the result types | [readanydoc/library.py](readanydoc/library.py) (module docstring and the pydantic models) |
 | Modes `engine` and `model-only`: what each runs | [readanydoc/profiles.py](readanydoc/profiles.py) |
 | Choosing models, effort and provider options; the spec grammar `adapter:model#effort?{json}` | [readanydoc/modelspec.py](readanydoc/modelspec.py), [readanydoc/readers/__init__.py](readanydoc/readers/__init__.py) |
-| Server settings (`READANYDOC_*`), security, Reducto API compatibility route by route | [Configuration](https://arpitpatel25.github.io/ReadAnyDoc/docs/deploy/configuration/), [Compatibility](https://arpitpatel25.github.io/ReadAnyDoc/docs/migrate/compatibility/) |
+| Server settings (`READANYDOC_*`), security, Reducto API compatibility route by route | [Configuration](https://readanydoc.com/docs/deploy/configuration/), [Compatibility](https://readanydoc.com/docs/migrate/compatibility/) |
 | Docker | [Dockerfile](Dockerfile), [docker-compose.yml](docker-compose.yml) |
 
 ## Answering questions about results and research

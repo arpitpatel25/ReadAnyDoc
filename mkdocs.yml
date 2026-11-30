@@ -1,5 +1,5 @@
 site_name: ReadAnyDoc docs
-site_url: https://arpitpatel25.github.io/ReadAnyDoc/docs/
+site_url: https://readanydoc.com/docs/
 site_description: Documentation for ReadAnyDoc, the open-source alternative to Reducto.
 repo_url: https://github.com/arpitpatel25/ReadAnyDoc
 repo_name: arpitpatel25/ReadAnyDoc
@@ -46,7 +46,7 @@ extra_css:
   - stylesheets/extra.css
 
 extra:
-  homepage: https://arpitpatel25.github.io/ReadAnyDoc/
+  homepage: https://readanydoc.com/
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/arpitpatel25/ReadAnyDoc

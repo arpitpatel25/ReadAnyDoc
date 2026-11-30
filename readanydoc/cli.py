@@ -212,7 +212,7 @@ def _bench(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="readanydoc", description="Parse and extract documents with vision models.",
-                                 epilog="Docs: https://arpitpatel25.github.io/ReadAnyDoc/docs/  Questions: "
+                                 epilog="Docs: https://readanydoc.com/docs/  Questions: "
                                         "https://github.com/arpitpatel25/ReadAnyDoc/discussions")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

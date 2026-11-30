@@ -5,7 +5,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/arpitpatel25/ReadAnyDoc?style=social)](https://github.com/arpitpatel25/ReadAnyDoc) [![PyPI](https://img.shields.io/pypi/v/readanydoc)](https://pypi.org/project/readanydoc/) [![Downloads](https://img.shields.io/pypi/dm/readanydoc)](https://pepy.tech/project/readanydoc) [![Tests](https://github.com/arpitpatel25/ReadAnyDoc/actions/workflows/ci.yml/badge.svg)](https://github.com/arpitpatel25/ReadAnyDoc/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/LICENSE) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examples/quickstart.ipynb)
 
 Parse and extract documents with vision models, on your own machine and your own model account.
-Open source, Reducto-compatible, built by Unmute. Website: https://arpitpatel25.github.io/ReadAnyDoc/
+Open source, Reducto-compatible, built by Unmute. Website: https://readanydoc.com/
 
 ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default)
 and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
@@ -112,7 +112,7 @@ out.citations["total"]        # [Citation(content="1,575.00", bbox=BoundingBox(p
 The result holds your fields and nothing else; the model writes only those, so a large schema costs what the
 answer costs. Opt-in: `review=True` lists values to check (not printed as returned, ambiguous dates, crossed out,
 lists shorter than their table; found by code, no model call), `alternatives=True` returns other values the document
-gives for a field (a special term that changes a price). See [Extract](https://arpitpatel25.github.io/ReadAnyDoc/docs/guides/extract/#extras).
+gives for a field (a special term that changes a price). See [Extract](https://readanydoc.com/docs/guides/extract/#extras).
 
 A JSON Schema dict works as well as a pydantic class. `instructions=` is the system prompt for the extraction
 model; `array_extract=True` processes long documents in parts and merges their lists.
@@ -168,7 +168,7 @@ result = client.parse.run(input=upload.file_id)
 ```
 
 Parse, extract, split, classify, edit, async jobs, webhooks and citations are implemented. Configuration,
-security settings and a route-by-route compatibility table: [the documentation](https://arpitpatel25.github.io/ReadAnyDoc/docs/deploy/configuration/).
+security settings and a route-by-route compatibility table: [the documentation](https://readanydoc.com/docs/deploy/configuration/).
 
 ### Inside Claude, Cursor and other assistants (MCP)
 
@@ -181,7 +181,7 @@ In Claude Code you can install the plugin instead (server plus a skill): `/plugi
 then `/plugin install readanydoc@readanydoc`.
 
 Gives the assistant two tools, `parse_document` and `extract_fields` (with citations), on files on your computer.
-Setup for Claude Desktop, Cursor and others: [MCP guide](https://arpitpatel25.github.io/ReadAnyDoc/docs/get-started/mcp/).
+Setup for Claude Desktop, Cursor and others: [MCP guide](https://readanydoc.com/docs/get-started/mcp/).
 
 ### LangChain and LlamaIndex
 
@@ -190,7 +190,7 @@ from readanydoc.integrations.langchain import ReadAnyDocLoader     # pip install
 from readanydoc.integrations.llamaindex import ReadAnyDocReader    # pip install "readanydoc[engine,llamaindex]"
 ```
 
-One Markdown document per page with its page number. [Guide](https://arpitpatel25.github.io/ReadAnyDoc/docs/guides/integrations/).
+One Markdown document per page with its page number. [Guide](https://readanydoc.com/docs/guides/integrations/).
 
 ### Test it against what you use now
 
@@ -201,7 +201,7 @@ readanydoc bench mine ./my_docs --schema schema.json --answers ./answer_keys   #
 ```
 
 Your own keys, a cost estimate before anything runs, scoring by code against answer keys, and an HTML report with
-every system's citations on the page. [Guide](https://arpitpatel25.github.io/ReadAnyDoc/docs/guides/testing/).
+every system's citations on the page. [Guide](https://readanydoc.com/docs/guides/testing/).
 
 ## How it works
 
@@ -230,7 +230,7 @@ independent evidence. Design decisions and their reasons: [docs/decisions.md](ht
 | [docs/research/journey.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/docs/research/journey.md) | the parser research record: every stage, every experiment, what was kept and dropped and why |
 | [docs/research/extraction.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/docs/research/extraction.md) | the extraction research record: structured output, caching, page parts, citations, one stage |
 | [docs/decisions.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/docs/decisions.md) | every design decision with its reason |
-| [Documentation](https://arpitpatel25.github.io/ReadAnyDoc/docs/) | guides, API reference, configuration, migrating from Reducto |
+| [Documentation](https://readanydoc.com/docs/) | guides, API reference, configuration, migrating from Reducto |
 | [examples/](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/) | runnable scripts |
 | [AGENTS.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/AGENTS.md), [llms.txt](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/llms.txt) | a map of the repo for AI agents; point your agent at it to ask questions |
 

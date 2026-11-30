@@ -8,7 +8,7 @@
       "source": "./plugins/readanydoc",
       "description": "Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for every value. Open source, runs on your own Anthropic key.",
       "category": "productivity",
-      "homepage": "https://arpitpatel25.github.io/ReadAnyDoc/"
+      "homepage": "https://readanydoc.com/"
     }
   ]
 }
