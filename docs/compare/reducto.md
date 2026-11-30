@@ -20,7 +20,7 @@ score is public in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/
 | What it is | open-source library, server and MCP server | hosted API |
 | Licence | Apache-2.0 | closed |
 | Where documents go | your own model account (Claude Haiku 5.5 by default), or a model you host | Reducto's service |
-| Parse price per page | $0.003-0.005 ($0.001-0.002 in `model-only` mode) | $0.010 (list price) |
+| Parse price per page | $0.003-0.005 ($0.001-0.002 in `model-only` mode) | $0.010 for r-1, the model measured here; Reducto also lists r-1 mini at $0.001, which we have not measured |
 | Extract price per page | the same model charges, no extra fee | $0.020 (list price) |
 | Seconds per page (median, pages with tables) | 20-50 (8 in `model-only` mode) | 4 |
 | Citation for every extracted value | yes, word-level boxes | yes |
@@ -77,7 +77,8 @@ a few. The samples on the long sets are small (3 to 6 documents), and on 10-Q fi
 
 ## What it costs at volume
 
-Parsing only, at the measured per-page cost. Reducto at its $0.010 list price (volume discounts are not public).
+Parsing only, at the measured per-page cost. Reducto at its $0.010 list price for r-1 (volume discounts are not
+public; its smaller r-1 mini model is listed at $0.001 a page and is not measured here).
 
 | Pages a month | Reducto | ReadAnyDoc (default) | ReadAnyDoc `model-only` |
 |---|---|---|---|
