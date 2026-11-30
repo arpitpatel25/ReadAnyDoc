@@ -89,4 +89,5 @@ pages you need a vision model: ReadAnyDoc at $0.003-0.005 a page, or $0.001-0.00
 - [ReadAnyDoc vs Unstructured](unstructured.md)
 - [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md)
 - [ReadAnyDoc vs a plain LLM](plain-llm.md)
+- [LlamaParse alternatives, seven compared](llamaparse-alternatives.md)
 - [All comparisons](index.md)
