@@ -119,6 +119,12 @@ nav:
     - All comparisons: compare/index.md
     - ReadAnyDoc vs Reducto: compare/reducto.md
     - ReadAnyDoc vs Unsiloed AI: compare/unsiloed.md
+    - ReadAnyDoc vs LlamaParse: compare/llamaparse.md
+    - ReadAnyDoc vs Docling, Marker and MinerU: compare/open-source-parsers.md
+    - ReadAnyDoc vs Mistral OCR: compare/mistral-ocr.md
+    - ReadAnyDoc vs Unstructured: compare/unstructured.md
+    - ReadAnyDoc vs cloud document AI: compare/cloud-document-ai.md
+    - ReadAnyDoc vs a plain LLM: compare/plain-llm.md
     - Reducto alternatives compared: compare/alternatives.md
     - Switch in one URL: migrate/from-reducto.md
     - Compatibility, route by route: migrate/compatibility.md

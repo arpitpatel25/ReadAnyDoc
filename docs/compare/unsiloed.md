@@ -98,3 +98,15 @@ ReadAnyDoc: `pip install readanydoc`, Apache-2.0. You pay only your model provid
 
 **How does ReadAnyDoc compare with Reducto?**
 That one we measured in full: [ReadAnyDoc vs Reducto](reducto.md).
+
+## More comparisons
+
+- [ReadAnyDoc vs Reducto](reducto.md) (measured head to head)
+- [ReadAnyDoc vs Unsiloed AI](unsiloed.md)
+- [ReadAnyDoc vs LlamaParse](llamaparse.md)
+- [ReadAnyDoc vs Docling, Marker and MinerU](open-source-parsers.md)
+- [ReadAnyDoc vs Mistral OCR](mistral-ocr.md)
+- [ReadAnyDoc vs Unstructured](unstructured.md)
+- [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md)
+- [ReadAnyDoc vs a plain LLM](plain-llm.md)
+- [All comparisons](index.md)
