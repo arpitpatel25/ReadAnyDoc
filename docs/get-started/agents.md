@@ -19,7 +19,7 @@ question (using it, results, research, design choices) to the file that answers 
 
 ```text
 Use the open-source library readanydoc (pip install "readanydoc[engine]", docs at
-https://arpitpatel25.github.io/ReadAnyDoc/docs/). Define a pydantic model for the fields we need, call
+https://readanydoc.com/docs/). Define a pydantic model for the fields we need, call
 readanydoc.extract(path, schema=Model), and store out.data together with out.citations so a reviewer can
 see where each value came from. Log out.usage.cost_usd and out.warnings.
 ```

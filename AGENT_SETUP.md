@@ -29,7 +29,7 @@ ReadAnyDoc calls Claude Haiku 5.5 with the user's own key.
 - Otherwise ask the user to add it themselves to `.env` (create the file if needed and make sure `.env` is in
   `.gitignore`). Never ask them to paste the key into the chat, and never write a key into source code.
 - OpenAI or a local OpenAI-compatible model can be used instead: see
-  https://arpitpatel25.github.io/ReadAnyDoc/docs/concepts/models/.
+  https://readanydoc.com/docs/concepts/models/.
 
 ## 4. Check that it works
 
@@ -40,7 +40,7 @@ readanydoc parse path/to/file.pdf --markdown | head -40
 ```
 
 Text and tables in Markdown mean the setup works. A run on one page costs well under one cent. If it fails, see
-https://arpitpatel25.github.io/ReadAnyDoc/docs/resources/faq/.
+https://readanydoc.com/docs/resources/faq/.
 
 ## 5. Ask how they want to use it
 
@@ -61,14 +61,14 @@ https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examp
     print(out.data, out.citations["total"], out.warnings, out.usage.cost_usd)
     ```
 
-    Reference: https://arpitpatel25.github.io/ReadAnyDoc/docs/reference/python/
+    Reference: https://readanydoc.com/docs/reference/python/
 
 2. **As an HTTP service** (any language, or a team server): `readanydoc serve` (port 8000), or Docker with the
    repository's `docker-compose.yml`. Set `READANYDOC_API_KEY` so the server needs a bearer token.
-   Reference: https://arpitpatel25.github.io/ReadAnyDoc/docs/get-started/server-quickstart/
+   Reference: https://readanydoc.com/docs/get-started/server-quickstart/
 
 3. **Replacing Reducto**: keep their Reducto SDK code, start `readanydoc serve`, and change the client's
-   `base_url` to it. Guide: https://arpitpatel25.github.io/ReadAnyDoc/docs/migrate/from-reducto/
+   `base_url` to it. Guide: https://readanydoc.com/docs/migrate/from-reducto/
 
 4. **As tools for an AI assistant (MCP)**: `pip install "readanydoc[engine,mcp]"`, then register the command
    `readanydoc mcp` with their client and pass `ANTHROPIC_API_KEY` in its environment. For Claude Code:
@@ -79,11 +79,11 @@ https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examp
 
     In Claude Code the plugin is simpler (needs `uv`): `/plugin marketplace add arpitpatel25/ReadAnyDoc`, then
     `/plugin install readanydoc@readanydoc`. Guide (Claude Desktop, Cursor and others):
-    https://arpitpatel25.github.io/ReadAnyDoc/docs/get-started/mcp/
+    https://readanydoc.com/docs/get-started/mcp/
 
 5. **In a LangChain or LlamaIndex pipeline**: `pip install "readanydoc[engine,langchain]"` (or `llamaindex`) and use
    `readanydoc.integrations.langchain.ReadAnyDocLoader` / `readanydoc.integrations.llamaindex.ReadAnyDocReader`.
-   Guide: https://arpitpatel25.github.io/ReadAnyDoc/docs/guides/integrations/
+   Guide: https://readanydoc.com/docs/guides/integrations/
 
 6. **To test it against what they use now** (Reducto, a plain model call) on public test sets or their own
    documents: `readanydoc bench list`, then for example
@@ -91,7 +91,7 @@ https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examp
    `readanydoc bench mine <folder> --schema <schema.json> [--answers <folder>]`. It shows a rough cost and asks
    before spending; show the user that cost and run only after they agree. Through MCP: `list_test_sets` and
    `run_test` (`confirm=true` only after the user agrees). Guide:
-   https://arpitpatel25.github.io/ReadAnyDoc/docs/guides/testing/
+   https://readanydoc.com/docs/guides/testing/
 
 ## 6. Finish
 

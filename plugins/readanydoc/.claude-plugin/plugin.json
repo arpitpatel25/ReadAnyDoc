@@ -5,7 +5,7 @@
   "author": {
     "name": "Unmute"
   },
-  "homepage": "https://arpitpatel25.github.io/ReadAnyDoc/",
+  "homepage": "https://readanydoc.com/",
   "repository": "https://github.com/arpitpatel25/ReadAnyDoc",
   "license": "Apache-2.0",
   "keywords": [
@@ -17,8 +17,8 @@
     "mcp"
   ],
   "displayName": "ReadAnyDoc",
-  "documentationUrl": "https://arpitpatel25.github.io/ReadAnyDoc/docs/get-started/mcp/",
+  "documentationUrl": "https://readanydoc.com/docs/get-started/mcp/",
   "supportUrl": "https://github.com/arpitpatel25/ReadAnyDoc/discussions",
-  "privacyPolicyUrl": "https://arpitpatel25.github.io/ReadAnyDoc/docs/resources/privacy/",
+  "privacyPolicyUrl": "https://readanydoc.com/docs/resources/privacy/",
   "termsOfServiceUrl": "https://github.com/arpitpatel25/ReadAnyDoc/blob/main/LICENSE"
 }
