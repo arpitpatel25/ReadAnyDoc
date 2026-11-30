@@ -14,6 +14,8 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 
 ## Results
 - [ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/): the head-to-head, benchmark by benchmark, with price, speed, where Reducto wins and how to switch
+- [ReadAnyDoc vs Unsiloed AI](https://readanydoc.com/docs/compare/unsiloed/): prices, licence, self-hosting, each vendor's published numbers and why they disagree
+- [All comparisons](https://readanydoc.com/docs/compare/): which numbers are measured and which are vendor claims
 - [Reducto alternatives compared](https://readanydoc.com/docs/compare/alternatives/): ReadAnyDoc, Reducto, LlamaParse, Docling, Marker, Unstructured and cloud document APIs
 - [Benchmarks](BENCHMARKS.md): against Reducto r-1 and the plain model on olmOCR-bench, OmniDocBench, RD-TableBench, FUNSD and long-document extraction
 - [Per-document scores](results/README.md)

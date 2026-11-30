@@ -137,3 +137,9 @@ configure; point it at a self-hosted OpenAI-compatible vision model to keep ever
 Same input files and the same request to both systems. Reducto's answers were collected through its public API on
 12-19 November 2026 with default settings and scored with the same code as ReadAnyDoc's, using each benchmark's own
 grader. Scripts and per-document results are in the repository; anyone can run them again.
+
+## More comparisons
+
+- [ReadAnyDoc vs Unsiloed AI](unsiloed.md)
+- [Reducto alternatives, open source and hosted](alternatives.md)
+- [All comparisons](index.md)

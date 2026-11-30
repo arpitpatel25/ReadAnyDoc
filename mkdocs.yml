@@ -116,7 +116,9 @@ nav:
     - Scanned documents and handwriting: use-cases/scanned-documents.md
     - Contracts: use-cases/contracts.md
   - Migrate from Reducto:
+    - All comparisons: compare/index.md
     - ReadAnyDoc vs Reducto: compare/reducto.md
+    - ReadAnyDoc vs Unsiloed AI: compare/unsiloed.md
     - Reducto alternatives compared: compare/alternatives.md
     - Switch in one URL: migrate/from-reducto.md
     - Compatibility, route by route: migrate/compatibility.md
