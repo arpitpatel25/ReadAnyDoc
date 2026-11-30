@@ -26,9 +26,11 @@ Check each project's own site before deciding: features and licences change.
 
 ## Measured: ReadAnyDoc against Reducto
 
+The full head-to-head, benchmark by benchmark: [ReadAnyDoc vs Reducto](reducto.md).
+
 On public benchmarks, each scored with the benchmark's own grader (full method in [Benchmarks](../resources/benchmarks.md)):
 
-- **Ahead**: olmOCR-bench (+3.3, multi-column and small print), OmniDocBench text, long-document extraction.
+- **Ahead**: olmOCR-bench (85.4 against 80.9, multi-column and small print), OmniDocBench text, long-document extraction.
 - **Level**: tables (RD-TableBench, Reducto's own table benchmark) and forms (FUNSD).
 - **Behind**: page layout (about 1 point), formulas, header and footer removal, and speed (about 20-50 s a page
   against about 5 s).
