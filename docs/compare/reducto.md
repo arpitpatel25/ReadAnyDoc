@@ -140,6 +140,12 @@ grader. Scripts and per-document results are in the repository; anyone can run t
 
 ## More comparisons
 
+- [ReadAnyDoc vs Reducto](reducto.md) (measured head to head)
 - [ReadAnyDoc vs Unsiloed AI](unsiloed.md)
-- [Reducto alternatives, open source and hosted](alternatives.md)
+- [ReadAnyDoc vs LlamaParse](llamaparse.md)
+- [ReadAnyDoc vs Docling, Marker and MinerU](open-source-parsers.md)
+- [ReadAnyDoc vs Mistral OCR](mistral-ocr.md)
+- [ReadAnyDoc vs Unstructured](unstructured.md)
+- [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md)
+- [ReadAnyDoc vs a plain LLM](plain-llm.md)
 - [All comparisons](index.md)

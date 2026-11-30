@@ -13,6 +13,12 @@ where the other tool is the better choice.
 |---|---|---|
 | [ReadAnyDoc vs Reducto](reducto.md) | every benchmark for both on the same documents, price, speed, how to switch | measured by us, results public |
 | [ReadAnyDoc vs Unsiloed AI](unsiloed.md) | prices, licence, self-hosting, what each publishes, why vendor numbers disagree | prices and features checked; accuracy is each vendor's own claim |
+| [ReadAnyDoc vs LlamaParse](llamaparse.md) | price by tier, what is included, when LlamaParse fits | prices checked; accuracy not run by us |
+| [ReadAnyDoc vs Docling, Marker and MinerU](open-source-parsers.md) | licences, GPU needs, public benchmark scores | ours measured; others published by the benchmarks' authors |
+| [ReadAnyDoc vs Mistral OCR](mistral-ocr.md) | public benchmark scores, speed against accuracy | ours measured; Mistral's published by the benchmarks' authors |
+| [ReadAnyDoc vs Unstructured](unstructured.md) | open source against open core, prices by strategy | prices checked; accuracy not run by us |
+| [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md) | per-feature prices, what each returns | prices checked; accuracy not run by us |
+| [ReadAnyDoc vs a plain LLM](plain-llm.md) | the same model with and without the engine; Gemini and GPT from the public leaderboard | plain Claude Haiku measured by us |
 | [Reducto alternatives](alternatives.md) | ReadAnyDoc, Reducto, LlamaParse, Docling, Marker, Unstructured, Azure, Textract, Google Document AI in one table | features and licences; only Reducto measured |
 
 ## The one-line version
@@ -22,10 +28,13 @@ where the other tool is the better choice.
 | **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005, paid to your model provider | yes |
 | Reducto | hosted API | closed | $0.010 list price | enterprise |
 | Unsiloed AI | hosted API | closed | $0.005-0.040 by mode | Enterprise plan |
-| LlamaParse | hosted API | closed service | see its pricing page | enterprise |
+| LlamaParse | hosted API | closed service | $0.0015-0.0375 by tier | enterprise |
 | Docling | library | MIT | free, your hardware | yes |
-| Marker | library | GPL-3.0 code, weights with commercial limits | free, your hardware | yes |
-| Unstructured | library and hosted API | Apache-2.0 library | free library, paid API | yes |
+| Marker | library | Apache-2.0 code, weights with commercial limits | free, your hardware | yes |
+| MinerU | library | Apache-2.0 with extra terms | free, your hardware | yes |
+| Mistral OCR | hosted API | closed | per 1,000 pages | enterprise |
+| Unstructured | library and hosted API | Apache-2.0 library | free library; API $0.002-0.030 by strategy | yes |
+| AWS Textract / Google Document AI | cloud APIs | closed | $0.0015 plain text; $0.010-0.030 with structure (Google) | no |
 
 Prices and licences change: check each project's own site before deciding. Last checked 1 December 2026.
 

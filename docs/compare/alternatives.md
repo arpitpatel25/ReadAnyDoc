@@ -18,7 +18,7 @@ describe what they are, not how accurate they are.
 | Reducto | hosted API | closed | its own models | yes | — |
 | LlamaParse | hosted API (LlamaIndex) | closed service | LLM / VLM based | see LlamaIndex docs (LlamaExtract) | no |
 | Docling | library (IBM) | MIT | local layout, table and OCR models | positions per element | no |
-| Marker | library | GPL-3.0 code, model weights with commercial limits | local models, optional LLM | no | no |
+| Marker | library | Apache-2.0 code, model weights with commercial limits | local models, optional LLM | no | no |
 | Unstructured | library and hosted API | Apache-2.0 library | local models and OCR, hosted options | element metadata | no |
 | Azure Document Intelligence, AWS Textract, Google Document AI | cloud APIs | closed | provider models | boxes per word | no |
 
