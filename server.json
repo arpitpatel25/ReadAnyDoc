@@ -3,7 +3,7 @@
   "name": "io.github.arpitpatel25/readanydoc",
   "title": "ReadAnyDoc",
   "description": "Parse PDFs, scans and Office files to Markdown; extract typed fields with page citations.",
-  "websiteUrl": "https://arpitpatel25.github.io/ReadAnyDoc/",
+  "websiteUrl": "https://readanydoc.com/",
   "repository": {"url": "https://github.com/arpitpatel25/ReadAnyDoc", "source": "github"},
   "version": "0.4.9",
   "packages": [
