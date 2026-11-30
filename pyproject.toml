@@ -1,7 +1,7 @@
 [project]
 name = "readanydoc"
 version = "0.4.9"
-description = "Document parsing and extraction with vision models: an open engine around Claude (or any model), with a Reducto-compatible API"
+description = "Open-source document parsing for LLMs, a Reducto alternative: parse and extract PDFs, scans and forms with Claude or any vision model"
 readme = "README.md"
 authors = [{ name = "readanydoc contributors" }]
 keywords = ["pdf", "ocr", "document-parsing", "extraction", "llm", "claude", "reducto"]
