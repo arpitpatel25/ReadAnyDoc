@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.arpitpatel25/readanydoc",
   "title": "ReadAnyDoc",
-  "description": "Parse PDFs, scans and Office files to Markdown; extract typed fields with page citations.",
+  "description": "Open-source document parsing for LLMs, a Reducto alternative: PDFs and scans to Markdown and fields.",
   "websiteUrl": "https://readanydoc.com/",
   "repository": {"url": "https://github.com/arpitpatel25/ReadAnyDoc", "source": "github"},
   "version": "0.4.9",
