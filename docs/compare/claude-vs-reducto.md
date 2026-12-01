@@ -34,7 +34,7 @@ Last checked: 1 December 2026.
 | Price per page | **$0.001-0.002** | $0.010 | $0.003-0.005 |
 | Seconds per page (median) | 8-28 | **4-6** | 20-50 |
 
-All three columns were measured by us; method, prompts and every output are in
+All three columns were measured by us; method and scores are in
 [the benchmark write-up](../resources/benchmarks.md). Reducto's cheaper `r-1 mini` tier ($0.001 a page) was not measured.
 Only Haiku 5.5 was tested; Sonnet and Opus cost more per page and are not in this table.
 
