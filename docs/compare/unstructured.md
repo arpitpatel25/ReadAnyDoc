@@ -61,4 +61,5 @@ For reading documents into Markdown, tables and typed fields, yes. For connector
 - [ReadAnyDoc vs Unstructured](unstructured.md)
 - [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md)
 - [ReadAnyDoc vs a plain LLM](plain-llm.md)
+- [Unstructured alternatives, open source](unstructured-alternatives.md)
 - [All comparisons](index.md)

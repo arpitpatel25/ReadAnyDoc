@@ -79,4 +79,5 @@ Any OpenAI-compatible vision endpoint can be configured. Only Claude Haiku 5.5 h
 - [ReadAnyDoc vs Unstructured](unstructured.md)
 - [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md)
 - [ReadAnyDoc vs a plain LLM](plain-llm.md)
+- [Mistral OCR alternatives](mistral-ocr-alternatives.md)
 - [All comparisons](index.md)
