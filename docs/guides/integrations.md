@@ -21,6 +21,8 @@ docs = ReadAnyDocLoader("report.pdf").load()          # one Document per page
 docs[0].metadata                                       # {"source": "report.pdf", "page": 1}
 ```
 
+Tables arriving as loose lines from another loader? [Why, and three fixes](../use-cases/langchain-garbled-tables.md).
+
 ## LlamaIndex
 
 ```bash
