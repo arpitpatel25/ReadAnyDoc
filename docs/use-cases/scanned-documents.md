@@ -41,7 +41,7 @@ of both tools. [Method and every page's result](../resources/benchmarks.md).
 What this says: scans with printed text and tables are in good shape; faded, stained and handwritten archive pages
 are not, for anyone. Plan for a person to check them, and use the warnings and `[illegible]` marks to decide which.
 
-Where ReadAnyDoc loses: Reducto is slightly ahead on scanned forms and about five times faster, and handwritten
+Where ReadAnyDoc loses: Reducto is slightly ahead on scanned forms and several times faster (about 5 seconds a page against 20-50), and handwritten
 pages cost more with ReadAnyDoc (up to about $0.03 a page, because they go to a stronger model).
 
 ## Tips
@@ -58,8 +58,8 @@ back complete from all three systems, and old archive scans come back about half
 on twenty of your own pages before you believe any ranking, including this one.
 
 **Is a vision LLM better than classic OCR on scans?**
-On our tests, yes for reading order, tables and degraded print; classic OCR is still better at giving exact word
-positions, which is why ReadAnyDoc uses both.
+We did not benchmark a classic OCR engine on its own, so no number here. The design reason ReadAnyDoc uses both:
+a vision model keeps reading order and tables together, and classic OCR gives exact word positions for citations.
 
 **Do I need a GPU?**
 No. The page is read by the model you call over an API; the local layout and OCR checks run on a CPU.
