@@ -4,7 +4,7 @@
 
 **Is it really free?**
 Yes. ReadAnyDoc is Apache-2.0. You pay only your model provider for the calls it makes; every result reports what
-they cost.
+they cost. Details: [Pricing and license](pricing.md).
 
 **Is it as good as Reducto?**
 On accuracy and price, ahead on most of what we measured; on speed, behind. Ahead on reading text (olmOCR-bench
