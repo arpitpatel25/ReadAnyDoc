@@ -39,6 +39,9 @@ provider's rate.
 | 100,000 | $300-500 | $100-200 | $1,000 |
 | 1,000,000 | $3,000-5,000 | $1,000-2,000 | $10,000 |
 
+For how to bring the bill down further (route pages, skip clean text layers): [the cheapest way to process a
+million pages](../use-cases/million-pages-cost.md).
+
 ## License
 
 - **Apache License 2.0.** Use it commercially, modify it, redistribute it, run it as a service. Keep the licence and
