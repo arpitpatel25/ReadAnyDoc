@@ -70,6 +70,7 @@ ReadAnyDoc can use either; only Haiku has been measured through it.
 
 ## More comparisons
 
+- [Claude Haiku vs Reducto](claude-vs-reducto.md)
 - [ReadAnyDoc vs Reducto](reducto.md) (measured head to head)
 - [ReadAnyDoc vs Unsiloed AI](unsiloed.md)
 - [ReadAnyDoc vs LlamaParse](llamaparse.md)

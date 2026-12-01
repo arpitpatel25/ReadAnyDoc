@@ -18,6 +18,7 @@ where the other tool is the better choice.
 | [ReadAnyDoc vs Mistral OCR](mistral-ocr.md) | public benchmark scores, speed against accuracy | ours measured; Mistral's published by the benchmarks' authors |
 | [ReadAnyDoc vs Unstructured](unstructured.md) | open source against open core, prices by strategy | prices checked; accuracy not run by us |
 | [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md) | per-feature prices, what each returns | prices checked; accuracy not run by us |
+| [Claude Haiku vs Reducto](claude-vs-reducto.md) | the bare model against Reducto on the same pages, with ReadAnyDoc as the third column | all three measured by us |
 | [ReadAnyDoc vs a plain LLM](plain-llm.md) | the same model with and without the engine; Gemini and GPT from the public leaderboard | plain Claude Haiku measured by us |
 | [LlamaParse alternatives](llamaparse-alternatives.md) | seven alternatives with price per page, licence, self-hosting and public scores | each score labelled by source |
 | [MCP servers for parsing PDFs](pdf-mcp-servers.md) | Docling MCP, MarkItDown MCP, pdf-mcp, LlamaCloud MCP and ours: scans, citations, cost, install lines | from each project's README; ours measured |
