@@ -6,7 +6,8 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
 
 ## Prerequisites
 
-- Python 3.12 or 3.13
+- Python 3.12 or 3.13. **Not 3.14 yet**: `pip` refuses to install on it. If `python3 --version` says 3.14, create
+  the environment with 3.13: `python3.13 -m venv .venv` (or `uv venv --python 3.13`).
 - An Anthropic API key ([console.anthropic.com](https://console.anthropic.com)). For OpenAI models, an OpenAI key.
 - Optional: [Tesseract](https://github.com/tesseract-ocr/tesseract) (`brew install tesseract` or
   `apt install tesseract-ocr`). The engine uses it for word positions on scanned pages when it is installed.
@@ -41,10 +42,20 @@ Set your key:
 export ANTHROPIC_API_KEY=sk-ant-...
 ```
 
+The key is read from the environment of the process that runs Python; there is no `api_key=` argument. In a notebook
+or a script that cannot use the shell, set it before the first call:
+
+```python
+import os
+os.environ["ANTHROPIC_API_KEY"] = "sk-ant-..."   # or load it from a .env file; never commit it
+```
+
 !!! note "The first run downloads models"
     The first engine parse downloads the layout and OCR weights (100 to 200 MB, Apache-2.0) into
     `~/.cache/readanydoc`, so it takes a few minutes longer. ReadAnyDoc prints a line when it starts. Later runs
-    start straight away.
+    start straight away. The download is a plain public file from Hugging Face: it needs no account and no API key.
+    On a machine with no internet access, copy `~/.cache/readanydoc` from one that has it and set
+    `READANYDOC_LAYOUT_NO_DOWNLOAD=1`.
 
 ## 2. Parse a document
 
@@ -61,7 +72,14 @@ print(result.usage.cost_usd)      # what the model calls cost
 print(result.warnings)            # anything that went wrong on a page
 ```
 
-`parse` accepts a path, or `bytes` together with `filename=`. See [Parse](../guides/parse.md) for every option.
+`parse` accepts a path, or `bytes` together with `filename=`. Options from the HTTP API go in `options=`, for
+example to leave running headers and footers out of the chunk content:
+
+```python
+result = readanydoc.parse("report.pdf", options={"retrieval": {"filter_blocks": ["Header", "Footer"]}})
+```
+
+See [Parse](../guides/parse.md) for every option.
 
 ## 3. Extract into your own types
 
@@ -112,6 +130,7 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 
 | Problem | Fix |
 |---|---|
+| `pip` says no matching distribution, or "requires a different Python" | You are on Python 3.14 or older than 3.12. Use 3.12 or 3.13 |
 | `authentication_error` or 401 from the provider | `ANTHROPIC_API_KEY` is missing or wrong in the shell that runs Python |
 | A warning that the layout model is not installed | Install the engine extra: `pip install "readanydoc[engine]"` |
 | The first parse is slow | Model weights are downloading once; later runs are normal speed |
