@@ -31,6 +31,20 @@ All 11 fields are right, and every box is a citation ReadAnyDoc returned. A yes/
 word is marked low confidence instead of pretending. A faded 1904 invoice is in the same folder:
 [examples/showcase](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/showcase/). If it looks useful, ⭐ star the repo.
 
+## Is it better than Reducto?
+
+On accuracy and price, yes on most of what we measured; on speed, no.
+
+- **Ahead:** reading text (olmOCR-bench 85.4 against 80.9; OmniDocBench text error 0.050 against 0.095), multi-column
+  pages, small print, and long documents (long reports: 56% of table rows found against 9%; 10-Q filings: 79% of
+  values against 49%).
+- **Level:** tables (88.84 against 88.85 on Reducto's own table benchmark), forms, invoices, headers and footers.
+- **Behind:** speed (20-50 s a page against about 5 s), formulas, and page layout by about 1 point.
+- **Price:** about $0.003-0.005 a page on your own model account against $0.010.
+
+Same documents and same requests to both, scored by each benchmark's own grader. Full head-to-head:
+[ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/).
+
 ## Results
 
 ReadAnyDoc against Reducto on public benchmarks (olmOCR-bench with 0.4.7, OmniDocBench with 0.4.8, the others with 0.4.5), same documents and same requests, every score from the
@@ -43,7 +57,7 @@ benchmark's own grader or from code (no AI judge). Details, per-document scores 
 |---|---|---|
 | olmOCR-bench, overall (1,403 pages) | 80.9 | **85.4** |
 | OmniDocBench, text error, lower is better (1,651 pages) | 0.095 | **0.050** |
-| OmniDocBench, layout: block types right | **84.6%** | 79.0% |
+| OmniDocBench, layout: block types right | **84.6%** | 83.4% |
 | RD-TableBench (1,000 tables) | 88.85 | 88.84 |
 | FUNSD, form question/answer pairs (199 forms) | **78.6** | 77.4 |
 | Cost per page | $0.010 | $0.003-0.005 |
@@ -59,7 +73,7 @@ benchmark's own grader or from code (no AI judge). Details, per-document scores 
 | Invoices: photos, scans, handwriting (20) | 99.8%, $0.027 | 99.8%, $0.0045 |
 | Commercial contracts (CUAD, 10) | not run | 86.5%, $0.026 |
 
-Where Reducto is ahead: page layout (about 1 point), formulas, header and footer removal, precision on 10-Q
+Where Reducto is ahead: page layout (about 1 point), formulas, precision on 10-Q
 filings (ReadAnyDoc writes more values than the answer key holds), and speed (seconds a page against 20-50 s here).
 
 ## Install
@@ -219,7 +233,7 @@ independent evidence. Design decisions and their reasons: [docs/decisions.md](ht
 ## Limits
 
 - Slower than Reducto: 20-50 s per page here against about 5 s.
-- About 1.5-3% of pages in large public benchmarks are declined by the model provider (content filtering). Those
+- About 1% of pages in large public benchmarks are declined by the model provider (content filtering). Those
   pages fall back to plain OCR text at `low` confidence, or to a second model if you set
   `READANYDOC_REFUSAL_READER`; the response says so in `warnings`.
 - Confidence is a tier from how a value was found on the page; for extracted values the score is measured on
