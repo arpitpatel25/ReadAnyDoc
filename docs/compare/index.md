@@ -23,6 +23,7 @@ where the other tool is the better choice.
 | [LlamaParse alternatives](llamaparse-alternatives.md) | seven alternatives with price per page, licence, self-hosting and public scores | each score labelled by source |
 | [MCP servers for parsing PDFs](pdf-mcp-servers.md) | Docling MCP, MarkItDown MCP, pdf-mcp, LlamaCloud MCP and ours: scans, citations, cost, install lines | from each project's README; ours measured |
 | [Mistral OCR alternatives](mistral-ocr-alternatives.md) | eight alternatives with public benchmark scores, licence, self-hosting | each score labelled by source |
+| [Chunkr alternatives](chunkr-alternatives.md) | what is left after the hosted API shut down on 15 November 2026: Extend, the AGPL repo, other parsers | licences and list prices; no Chunkr score exists |
 | [Unstructured alternatives, open source](unstructured-alternatives.md) | six open-source parsers: licence, GPU needs, cost | each score labelled by source |
 | [Reducto alternatives](alternatives.md) | ReadAnyDoc, Reducto, LlamaParse, Docling, Marker, Unstructured, Azure, Textract, Google Document AI in one table | features and licences; only Reducto measured |
 
