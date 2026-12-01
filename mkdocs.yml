@@ -121,6 +121,7 @@ nav:
     - Show where a value came from on the page: use-cases/show-source-on-page.md
     - Check extracted numbers before saving: use-cases/check-extracted-numbers.md
     - A million pages, cheapest: use-cases/million-pages-cost.md
+    - Self-hosted for HIPAA data: use-cases/self-hosted-hipaa.md
   - Migrate from Reducto:
     - All comparisons: compare/index.md
     - ReadAnyDoc vs Reducto: compare/reducto.md
