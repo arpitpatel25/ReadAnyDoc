@@ -128,6 +128,8 @@ nav:
     - MCP servers for parsing PDFs: compare/pdf-mcp-servers.md
     - Reducto alternatives compared: compare/alternatives.md
     - LlamaParse alternatives compared: compare/llamaparse-alternatives.md
+    - Mistral OCR alternatives compared: compare/mistral-ocr-alternatives.md
+    - Unstructured alternatives, open source: compare/unstructured-alternatives.md
     - Switch in one URL: migrate/from-reducto.md
     - Compatibility, route by route: migrate/compatibility.md
     - Differences and limits: migrate/differences.md

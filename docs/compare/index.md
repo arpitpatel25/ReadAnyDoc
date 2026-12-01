@@ -21,6 +21,8 @@ where the other tool is the better choice.
 | [ReadAnyDoc vs a plain LLM](plain-llm.md) | the same model with and without the engine; Gemini and GPT from the public leaderboard | plain Claude Haiku measured by us |
 | [LlamaParse alternatives](llamaparse-alternatives.md) | seven alternatives with price per page, licence, self-hosting and public scores | each score labelled by source |
 | [MCP servers for parsing PDFs](pdf-mcp-servers.md) | Docling MCP, MarkItDown MCP, pdf-mcp, LlamaCloud MCP and ours: scans, citations, cost, install lines | from each project's README; ours measured |
+| [Mistral OCR alternatives](mistral-ocr-alternatives.md) | eight alternatives with public benchmark scores, licence, self-hosting | each score labelled by source |
+| [Unstructured alternatives, open source](unstructured-alternatives.md) | six open-source parsers: licence, GPU needs, cost | each score labelled by source |
 | [Reducto alternatives](alternatives.md) | ReadAnyDoc, Reducto, LlamaParse, Docling, Marker, Unstructured, Azure, Textract, Google Document AI in one table | features and licences; only Reducto measured |
 
 ## The one-line version
