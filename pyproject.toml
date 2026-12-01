@@ -37,7 +37,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://readanydoc.com/"
 Repository = "https://github.com/arpitpatel25/ReadAnyDoc"
-Documentation = "https://github.com/arpitpatel25/ReadAnyDoc#readme"
+Documentation = "https://readanydoc.com/docs/"
 Changelog = "https://github.com/arpitpatel25/ReadAnyDoc/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
