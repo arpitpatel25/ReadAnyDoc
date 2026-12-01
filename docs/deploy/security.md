@@ -21,7 +21,8 @@
 
 To your machine, and to the model provider you configure, under your account and that provider's data terms.
 Nothing is sent to the ReadAnyDoc project. For documents that must not leave your network, use a self-hosted model
-through `openai_compatible:<model>@<url>`.
+through `openai_compatible:<model>@<url>`. For patient records and other regulated data:
+[self-hosted document AI for HIPAA data](../use-cases/self-hosted-hipaa.md).
 
 ## Reporting a vulnerability
 
