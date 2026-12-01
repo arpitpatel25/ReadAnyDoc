@@ -115,6 +115,7 @@ nav:
     - PDF to Markdown for RAG: use-cases/pdf-to-markdown.md
     - Scanned documents and handwriting: use-cases/scanned-documents.md
     - Contracts: use-cases/contracts.md
+    - Show where a value came from on the page: use-cases/show-source-on-page.md
   - Migrate from Reducto:
     - All comparisons: compare/index.md
     - ReadAnyDoc vs Reducto: compare/reducto.md
@@ -145,6 +146,7 @@ nav:
     - Model specs: reference/model-specs.md
     - Errors: reference/errors.md
   - Resources:
+    - Pricing and license: resources/pricing.md
     - Benchmarks: resources/benchmarks.md
     - How we built it:
       - The whole story: story.md
