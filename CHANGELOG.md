@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.10 (2026-12-01)
+
+Documentation and metadata only; parsing and extraction are unchanged from 0.4.9.
+
+- The website and docs moved to https://readanydoc.com/ (package metadata, CLI help and the MCP server point there).
+- README: a short "Is it better than Reducto?" answer near the top (ahead, level, behind, price), and three figures
+  brought in line with BENCHMARKS.md: layout block types 83.4 (0.4.8), headers and footers level since 0.4.7, about 1%
+  of pages declined by the model provider.
+- New comparison pages at https://readanydoc.com/docs/compare/: Reducto, Unsiloed AI, LlamaParse, Docling/Marker/MinerU,
+  Mistral OCR, Unstructured, cloud document AI, a plain LLM, and a LlamaParse alternatives guide.
+
 ## 0.4.9 (2026-11-25)
 
 - `readanydoc bench run sec-filings`: 16 companies' 10-Qs checked against the numbers each company tagged in its SEC
