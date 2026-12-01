@@ -65,9 +65,10 @@ quote, and we have not run it ourselves, so it has no row.
 
 ## How to read the numbers
 
-- **Measured by us** means we ran it: same files, the benchmark's own grader, every page's result in
-  [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results). Only ReadAnyDoc, Reducto and plain
-  Claude Haiku are in that group.
+- **Measured by us** means we ran it: same files, the benchmark's own grader, per-page results in
+  [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results) (the OmniDocBench per-page file there
+  is from the 0.4.5 run, 0.073; the 0.050 of the 0.4.8 run is in BENCHMARKS.md and its per-page file is still to be
+  added). Only ReadAnyDoc, Reducto and plain Claude Haiku are in that group.
 - **Published by the benchmark's authors** means the score comes from the benchmark's own leaderboard, run by its
   authors, possibly on a different tool version or benchmark revision than ours. Close scores are not a ranking.
 - Prices are list prices from each vendor's pricing page on the date above. Check them before you decide.

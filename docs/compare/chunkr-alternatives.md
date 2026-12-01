@@ -49,11 +49,11 @@ no Chunkr score here and no claim that anything beats it. What is measured:
 
 | Benchmark | ReadAnyDoc | Reducto | Source |
 |---|---|---|---|
-| olmOCR-bench, 1,403 pages | **85.4** | 80.9 | both measured by us, every page public |
+| olmOCR-bench, 1,403 pages | **85.4** | 80.9 | both measured by us, per-page results public |
 | OmniDocBench, text edit distance (lower is better) | **0.050** | 0.095 | same |
 | RD-TableBench, 1,000 tables | 88.84 | 88.85 | same |
 
-[Method and every result](../resources/benchmarks.md).
+[Method and results](../resources/benchmarks.md).
 
 ## If you pick ReadAnyDoc
 

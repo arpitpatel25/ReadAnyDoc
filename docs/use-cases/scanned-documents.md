@@ -36,7 +36,7 @@ for w in result.warnings:
 | Two handwritten invoices, values found | 28 of 28 | 28 of 28 | 28 of 28 | measured by us; too few to rank anyone |
 
 Marker (33.5) and MinerU (33.7) on old scans are the scores published by the benchmark's authors, on older versions
-of both tools. [Method and every page's result](../resources/benchmarks.md).
+of both tools. [Method and results](../resources/benchmarks.md).
 
 What this says: scans with printed text and tables are in good shape; faded, stained and handwritten archive pages
 are not, for anyone. Plan for a person to check them, and use the warnings and `[illegible]` marks to decide which.
