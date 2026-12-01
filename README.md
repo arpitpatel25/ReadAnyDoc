@@ -239,6 +239,29 @@ independent evidence. Design decisions and their reasons: [docs/decisions.md](ht
 - Confidence is a tier from how a value was found on the page; for extracted values the score is measured on
   benchmarks (10-Qs: values marked high 94% right, low 79%), not a guarantee for other document kinds.
 
+## Comparisons and guides
+
+Compared with other tools (measured where we ran it, labelled where we did not):
+[Reducto](https://readanydoc.com/docs/compare/reducto/) ·
+[LlamaParse](https://readanydoc.com/docs/compare/llamaparse/) ·
+[Docling, Marker and MinerU](https://readanydoc.com/docs/compare/open-source-parsers/) ·
+[Mistral OCR](https://readanydoc.com/docs/compare/mistral-ocr/) ·
+[Unstructured](https://readanydoc.com/docs/compare/unstructured/) ·
+[Textract, Azure and Google Document AI](https://readanydoc.com/docs/compare/cloud-document-ai/) ·
+[Unsiloed AI](https://readanydoc.com/docs/compare/unsiloed/) ·
+[Claude on its own](https://readanydoc.com/docs/compare/claude-vs-reducto/) ·
+[MCP servers for PDFs](https://readanydoc.com/docs/compare/pdf-mcp-servers/) ·
+[Chunkr alternatives](https://readanydoc.com/docs/compare/chunkr-alternatives/) ·
+[all comparisons](https://readanydoc.com/docs/compare/)
+
+How-to guides with working Python:
+[scanned invoices to JSON](https://readanydoc.com/docs/use-cases/scanned-invoices-to-json/) ·
+[bank statements to JSON](https://readanydoc.com/docs/use-cases/bank-statements-to-json/) ·
+[check extracted numbers before saving](https://readanydoc.com/docs/use-cases/check-extracted-numbers/) ·
+[show where a value came from on the page](https://readanydoc.com/docs/use-cases/show-source-on-page/) ·
+[scanned documents and handwriting](https://readanydoc.com/docs/use-cases/scanned-documents/) ·
+[pricing and licence](https://readanydoc.com/docs/resources/pricing/)
+
 ## Documentation
 
 | | |
