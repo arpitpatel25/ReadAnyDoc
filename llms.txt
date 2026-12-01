@@ -11,6 +11,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [Examples](examples/): runnable scripts
 - [Library reference](readanydoc/library.py): every argument and result type
 - [How to show where an extracted value came from on the page](https://readanydoc.com/docs/use-cases/show-source-on-page/): three ways with working Python
+- [How to check numbers an LLM extracted from a PDF](https://readanydoc.com/docs/use-cases/check-extracted-numbers/): five checks with working Python (printed on the page, arithmetic, two reads, source box, review)
 - [Documentation](https://readanydoc.com/docs/): guides, API reference, configuration, migrating from Reducto
 
 ## Pricing and license
