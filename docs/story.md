@@ -32,7 +32,7 @@ the records linked at the end; nothing is estimated unless it says so.
 | Long reports: table rows extracted (LongExtract, 6 documents) | 9.1% | - | **56.4%** |
 | Quarterly filings: answer-key values found (ExtractBench, 5 10-Qs/10-Ks) | 48.9% | - | **79.1%** |
 | Credit agreements: values found (ExtractBench, 3 of 97-218 pages) | 83.3% | - | 82.2% |
-| Invoices: values found (20, including photos, scans and handwriting) | 99.8% | 96.6% | 99.8% |
+| Invoices: values found (20, including photos, scans and handwriting) | 99.8% | 99.8% | 99.8% |
 | Citation boxes that show the value (credit agreements) | 78.3% | no citations | **85.5%** |
 | Parse price per page | $0.010 | $0.001-0.002 | $0.003-0.005 |
 | Parse time per page (median) | **4-6 s** | 8-28 s | 20-50 s |
