@@ -118,6 +118,7 @@ ReadAnyDoc (open source), Reducto, LlamaExtract and the cloud document services 
 
 ## Next
 
+- [Check extracted numbers before you save them](check-extracted-numbers.md)
 - [Citations and confidence](../concepts/citations.md): the rules ReadAnyDoc follows
 - [Two real documents with every citation drawn](../examples/real-documents.md)
 - [Extract guide](../guides/extract.md)

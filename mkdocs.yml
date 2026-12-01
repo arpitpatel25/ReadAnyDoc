@@ -116,6 +116,7 @@ nav:
     - Scanned documents and handwriting: use-cases/scanned-documents.md
     - Contracts: use-cases/contracts.md
     - Show where a value came from on the page: use-cases/show-source-on-page.md
+    - Check extracted numbers before saving: use-cases/check-extracted-numbers.md
   - Migrate from Reducto:
     - All comparisons: compare/index.md
     - ReadAnyDoc vs Reducto: compare/reducto.md
