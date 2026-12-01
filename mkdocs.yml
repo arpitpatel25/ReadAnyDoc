@@ -127,6 +127,7 @@ nav:
     - ReadAnyDoc vs Unstructured: compare/unstructured.md
     - ReadAnyDoc vs cloud document AI: compare/cloud-document-ai.md
     - ReadAnyDoc vs a plain LLM: compare/plain-llm.md
+    - Claude Haiku vs Reducto: compare/claude-vs-reducto.md
     - MCP servers for parsing PDFs: compare/pdf-mcp-servers.md
     - Reducto alternatives compared: compare/alternatives.md
     - LlamaParse alternatives compared: compare/llamaparse-alternatives.md
