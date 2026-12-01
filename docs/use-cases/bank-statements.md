@@ -47,6 +47,7 @@ print(out.warnings)        # anything to check
 
 ## Next
 
+- [Bank statements to JSON, step by step](bank-statements-to-json.md), with a reconciliation check that finds a missing row
 - [See two real documents end to end](../examples/real-documents.md), with every citation drawn on the page
 - [Extract guide](../guides/extract.md) and [Parse guide](../guides/parse.md)
 - Already on Reducto? [Switch in one URL](../migrate/from-reducto.md)
