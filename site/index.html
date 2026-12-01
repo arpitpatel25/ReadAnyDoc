@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="flow.css?v=1">
 </head>
 <body>
 
@@ -148,8 +149,8 @@
     <div class="three">
       <div>
         <h3>Same API as Reducto</h3>
-        <p>Point Reducto's own SDK at your ReadAnyDoc server. Parse, extract, split, classify, edit, jobs and webhooks
-          answer in the same format, so the code you have keeps working.</p>
+        <p>Point Reducto's own SDK at your ReadAnyDoc server. Parse, extract, split combined PDFs, classify,
+          fill in forms, run batch jobs with webhooks: all in the same format, so the code you have keeps working.</p>
       </div>
       <div>
         <h3>Your model, your account</h3>
@@ -165,45 +166,235 @@
   </div>
 </section>
 
-<section class="section section-warm">
-  <div class="container">
-    <h2 class="display">One library for every document task.</h2>
-    <div class="features">
-      <div><h3>Parse</h3><p>Pages become typed blocks (text, tables, form fields, figures) with their positions, plus Markdown for your LLM or search index.</p></div>
-      <div><h3>Extract</h3><p>Hand it a pydantic class or a JSON schema. Get it back filled in, with a citation for every value.</p></div>
-      <div><h3>Split</h3><p>Find where each document starts and ends inside one combined PDF.</p></div>
-      <div><h3>Classify</h3><p>Label documents by type, with the text that supports the label.</p></div>
-      <div><h3>Edit</h3><p>Fill in PDF forms, including flat and scanned ones.</p></div>
-      <div><h3>Jobs and webhooks</h3><p>Send large batches in the background and get notified as each one finishes.</p></div>
-    </div>
+<section class="flow" id="how" aria-labelledby="flow-title">
+  <div class="container flow-head">
+    <h2 class="display" id="flow-title">What happens to a page, step by step.</h2>
+    <p class="lead">Claude does the reading. Everything around it, from sizing up the file to citing each value, is
+      ReadAnyDoc. Scroll to follow one invoice through all nine steps.</p>
   </div>
-</section>
 
-<section class="section" id="how">
-  <div class="container">
-    <h2 class="display">What happens to each page.</h2>
-    <p class="lead">The model does the reading. ReadAnyDoc does everything a model alone does not: it checks the work,
-      finds where every value sits, and returns it in the shape you asked for.</p>
-    <ol class="pipe">
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="3"/><path d="M14 13h12M14 19h12M14 25h7"/></svg>
-        <h3>Open</h3><p>PDF, scan, photo, Word, Excel, PowerPoint or email, split into pages.</p>
+  <div class="container flow-grid">
+    <div class="flow-sticky">
+      <div class="stage" data-step="1" aria-hidden="true">
+
+        <!-- the pages -->
+        <div class="pg pg-back pg-3"><div class="pg-in">
+          <div class="mini-h"></div><div class="mini-l"></div><div class="mini-l s"></div><div class="mini-l"></div>
+          <div class="mini-l s"></div><div class="mini-l"></div>
+          <div class="ft"><span>Northwind Freight Ltd., registered in England</span><span>Page 3 of 3</span></div>
+        </div></div>
+        <div class="pg pg-back pg-2"><div class="pg-in">
+          <div class="mini-t"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="mini-l"></div><div class="mini-l s"></div>
+          <div class="ft"><span>Northwind Freight Ltd., registered in England</span><span>Page 2 of 3</span></div>
+        </div></div>
+
+        <div class="pg pg-1"><div class="pg-in">
+          <div class="b b-title" style="--x:8;--y:6;--w:46;--h:10">
+            <small class="gw">Northwind Freight Ltd.</small>
+            <strong class="gw">Invoice</strong>
+          </div>
+          <div class="b b-kv" style="--x:60;--y:6;--w:32;--h:12">
+            <p><span class="gw">Invoice no.</span> <b class="gw" data-c="1">INV-2041</b></p>
+            <p><span class="gw">Issued</span> <b class="gw" data-c="2">01 Mar 2026</b></p>
+            <p><span class="gw">Due</span> <b class="gw">31 Mar 2026</b></p>
+          </div>
+          <div class="b b-to" style="--x:8;--y:21;--w:44;--h:11">
+            <p class="lbl gw">Bill to</p>
+            <p><b class="gw" data-c="3">Harbor Supply Co.</b></p>
+            <p class="gw">14 Quay Street, Bristol BS1 4DJ</p>
+          </div>
+          <div class="b b-table" style="--x:8;--y:37;--w:84;--h:29">
+            <table>
+              <thead><tr><th class="gw">Description</th><th class="gw">Qty</th><th class="gw">Rate</th><th class="gw">Amount</th></tr></thead>
+              <tbody>
+                <tr><td class="gw">Freight to Bremen</td><td class="gw">1</td><td class="gw">1,200.00</td><td class="gw">1,200.00</td></tr>
+                <tr><td class="gw">Customs handling</td><td class="gw">1</td><td class="gw">85.00</td><td class="gw">85.00</td></tr>
+                <tr><td class="gw">Cargo insurance</td><td class="gw">1</td><td class="gw">27.50</td><td class="gw">27.50</td></tr>
+                <tr><td class="gw">Pallet wrap</td><td class="gw">0</td><td class="gw">4.00</td><td class="gw">0.00</td></tr>
+              </tbody>
+            </table>
+            <span class="grid-line" style="--gx:52"></span><span class="grid-line" style="--gx:64"></span><span class="grid-line" style="--gx:80"></span>
+          </div>
+          <div class="b b-note" style="--x:8;--y:70;--w:36;--h:10">
+            <p class="gw">Payment within 30 days.</p>
+            <p class="gw">Thank you for shipping with us.</p>
+          </div>
+          <div class="b b-sum" style="--x:52;--y:69;--w:40;--h:14">
+            <p><span class="gw">Subtotal</span><span class="gw">1,312.50</span><i class="ok ok-1"></i></p>
+            <p><span class="gw">VAT 20%</span><span class="gw">262.50</span></p>
+            <p class="due"><span class="gw">Total due</span><span class="gw" data-c="4">£1,575.00</span><i class="ok ok-2"></i></p>
+          </div>
+          <div class="b ft" style="--x:8;--y:92;--w:84;--h:3"><span class="gw">Northwind Freight Ltd., registered in England</span><span class="gw">Page 1 of 3</span></div>
+
+          <!-- layout boxes (step 3) -->
+          <div class="rg" data-t="Title" style="--x:7;--y:5;--w:48;--h:12;--d:0"></div>
+          <div class="rg" data-t="Key-value" style="--x:59;--y:5;--w:34;--h:14;--d:1"></div>
+          <div class="rg" data-t="Text" style="--x:7;--y:20;--w:46;--h:13;--d:2"></div>
+          <div class="rg" data-t="Table" style="--x:7;--y:36;--w:86;--h:31;--d:3"></div>
+          <div class="rg" data-t="Text" style="--x:7;--y:69;--w:38;--h:12;--d:4"></div>
+          <div class="rg" data-t="Key-value" style="--x:51;--y:68;--w:42;--h:16;--d:5"></div>
+          <div class="rg" data-t="Page footer" style="--x:7;--y:91;--w:86;--h:5;--d:6"></div>
+
+          <div class="beam"></div>
+          <div class="readband"></div>
+        </div></div>
+
+        <!-- step 7 annotations -->
+        <div class="asm asm-ft"><span>Running footer on 3 pages: labelled, kept out of the text</span></div>
+        <div class="asm asm-tb"><span>Table continues on page 2: linked</span></div>
+
+        <!-- the panel -->
+        <div class="panel">
+          <div class="pv" data-for="1">
+            <p class="pv-k">Input</p>
+            <div class="file">
+              <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+              <div><b>invoice.pdf</b><small>3 pages, 248 KB</small></div>
+            </div>
+            <p class="pv-k">Opens the same way</p>
+            <ul class="chips">
+              <li>Scans</li><li>Phone photos</li><li>Word</li><li>Excel</li><li>PowerPoint</li><li>CSV</li><li>Email</li><li>TIFF</li><li>HEIC</li>
+            </ul>
+            <p class="pv-note">Word, Excel, CSV and email are read straight from the file, with no model call.</p>
+          </div>
+
+          <div class="pv" data-for="2">
+            <p class="pv-k">Page 1 signals</p>
+            <dl class="sig">
+              <div style="--i:0"><dt>Text layer</dt><dd>Found</dd></div>
+              <div style="--i:1"><dt>Agrees with local OCR</dt><dd>Yes</dd></div>
+              <div style="--i:2"><dt>Page kind</dt><dd>Born digital</dd></div>
+              <div style="--i:3"><dt>Rotation</dt><dd>Upright</dd></div>
+              <div style="--i:4"><dt>Handwriting</dt><dd>None</dd></div>
+              <div style="--i:5"><dt>Script</dt><dd>Latin</dd></div>
+            </dl>
+            <p class="pv-note">A text layer that disagrees with OCR (wrong encoding, a stale scan layer) is never trusted.</p>
+          </div>
+
+          <div class="pv" data-for="3">
+            <p class="pv-k">Regions found</p>
+            <ul class="det">
+              <li style="--c:var(--t-title)"><i></i>Title<b>1</b></li>
+              <li style="--c:var(--t-kv)"><i></i>Key-value<b>2</b></li>
+              <li style="--c:var(--t-text)"><i></i>Text<b>2</b></li>
+              <li style="--c:var(--t-table)"><i></i>Table<b>1</b></li>
+              <li style="--c:var(--t-foot)"><i></i>Page footer<b>1</b></li>
+            </ul>
+            <p class="pv-note">Heron, an open layout model, on your own CPU. No upload, no model bill.</p>
+          </div>
+
+          <div class="pv" data-for="4">
+            <p class="pv-k reader"><span class="dot"></span>Claude Haiku 5.5 reading page 1</p>
+            <pre class="md"><code><span style="--i:0"># Invoice</span>
+<span style="--i:1">Northwind Freight Ltd.</span>
+<span style="--i:2">Invoice no. INV-2041</span>
+<span style="--i:3">Issued 01 Mar 2026</span>
+<span style="--i:4">**Bill to** Harbor Supply Co.</span>
+<span style="--i:5">&lt;table&gt;</span>
+<span style="--i:6">  &lt;tr&gt;&lt;th&gt;Description&lt;/th&gt;…</span>
+<span style="--i:7">  &lt;tr&gt;&lt;td&gt;Freight to Bremen&lt;/td&gt;…</span>
+<span style="--i:8">&lt;/table&gt;</span>
+<span style="--i:9">Total due £1,575.00</span>
+<span style="--i:10" class="fur">&lt;page-number&gt;Page 1 of 3&lt;/page-number&gt;</span></code></pre>
+            <p class="pv-note">Scans get zoomed re-reads. Handwritten pages go to Sonnet 5.5.</p>
+          </div>
+
+          <div class="pv" data-for="5">
+            <p class="pv-k">Checks, run by code</p>
+            <ul class="chk">
+              <li style="--i:0"><i></i><span>Every row has 4 columns</span></li>
+              <li style="--i:1"><i></i><span>1,200.00 + 85.00 + 27.50 + 0.00 = <b>1,312.50</b></span></li>
+              <li style="--i:2"><i></i><span>1,312.50 + 262.50 = <b>1,575.00</b></span></li>
+              <li style="--i:3"><i></i><span>Table read again on its own: cells agree</span></li>
+              <li style="--i:4"><i></i><span>No cut-off text, no repeated lines</span></li>
+            </ul>
+            <p class="pv-note">A failed check becomes a warning in the result. A character only changes when the text layer, or two more reads plus OCR, agree against the model.</p>
+          </div>
+
+          <div class="pv" data-for="6">
+            <p class="pv-k">One cited value</p>
+            <div class="cite-card">
+              <p class="cv">£1,575.00</p>
+              <dl>
+                <div><dt>Page</dt><dd>1</dd></div>
+                <div><dt>Box</dt><dd>0.80, 0.79, 0.12, 0.02</dd></div>
+                <div><dt>Words from</dt><dd>PDF text layer</dd></div>
+                <div><dt>Confidence</dt><dd class="hi">High</dd></div>
+              </dl>
+            </div>
+            <p class="pv-note">Scans use local OCR instead (Tesseract, with PP-OCR filling gaps). Every word is claimed by one block only.</p>
+          </div>
+
+          <div class="pv" data-for="8">
+            <p class="pv-k">Response, Reducto's format</p>
+            <pre class="md json"><code><span style="--i:0">{ "result": { "chunks": [{</span>
+<span style="--i:1">  "blocks": [{</span>
+<span style="--i:2">    "type": "Table",</span>
+<span style="--i:3">    "bbox": { "page": 1, "left": 0.08,</span>
+<span style="--i:4">              "top": 0.37, "width": 0.84 },</span>
+<span style="--i:5">    "content": "&lt;table&gt;…&lt;/table&gt;",</span>
+<span style="--i:6">    "confidence": "high"</span>
+<span style="--i:7">  }, …]</span>
+<span style="--i:8">}]}}</span></code></pre>
+            <p class="pv-note">Point Reducto's SDK at your server: one URL changes, the code stays.</p>
+          </div>
+
+          <div class="pv" data-for="9">
+            <p class="pv-k">Your schema in, cited values out</p>
+            <pre class="md json"><code><span style="--i:0">{</span>
+<span style="--i:1">  "number": "INV-2041", <em>1</em></span>
+<span style="--i:2">  "issued": "2026-03-01", <em>2</em></span>
+<span style="--i:3">  "customer": "Harbor Supply Co.", <em>3</em></span>
+<span style="--i:4">  "total": 1575.0 <em>4</em></span>
+<span style="--i:5">}</span></code></pre>
+            <p class="pv-note">Code checks the answer against the schema and re-asks only for the fields that fail. Each value keeps the box it came from.</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="Steps">
+        <button type="button" data-go="1">Open</button><button type="button" data-go="2">Triage</button><button type="button" data-go="3">Layout</button><button type="button" data-go="4">Read</button><button type="button" data-go="5">Check</button><button type="button" data-go="6">Cite</button><button type="button" data-go="7">Assemble</button><button type="button" data-go="8">Shape</button><button type="button" data-go="9">Extract</button>
+      </nav>
+    </div>
+
+    <ol class="flow-steps">
+      <li data-step="1">
+        <h3>Open the file</h3>
+        <p>PDFs, scans, photos, Office files and email. Office files are read directly; everything else becomes page images.</p>
       </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="7" width="13" height="11" rx="2"/><rect x="22" y="7" width="13" height="26" rx="2"/><rect x="5" y="22" width="13" height="11" rx="2"/></svg>
-        <h3>Look</h3><p>A small layout model on your CPU finds tables, forms, figures and headers.</p>
+      <li data-step="2">
+        <h3>Size up each page</h3>
+        <p>Local checks on every page: is the text layer real, is it a scan, is it handwritten or sideways? That decides how it's read.</p>
       </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z"/><circle cx="20" cy="20" r="4.5"/></svg>
-        <h3>Read</h3><p>Claude reads each page. Scans get zoomed re-reads that must agree before a digit changes.</p>
+      <li data-step="3">
+        <h3>Find the parts of the page</h3>
+        <p>An open layout model on your CPU boxes the title, text, tables and footers. The boxes are evidence, never a replacement for the text.</p>
       </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14"/><path d="M13.5 20.5l4.5 4.5 8.5-9"/></svg>
-        <h3>Check</h3><p>Table grids and printed totals are verified without a model. Problems become warnings.</p>
+      <li data-step="4">
+        <h3>Read the page with Claude</h3>
+        <p>Claude Haiku 5.5 reads each page into Markdown and HTML tables. Scans get zoomed re-reads; handwriting goes to Sonnet 5.5.</p>
       </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 13V6h7M27 6h7v7M34 27v7h-7M13 34H6v-7"/><path d="M14 20h12"/></svg>
-        <h3>Cite</h3><p>Every word and table cell is matched to its position, so every value can show its source.</p>
+      <li data-step="5">
+        <h3>Check the work</h3>
+        <p>Code, not another prompt, checks the read: table columns line up, totals add up, nothing is cut off. Failures become warnings.</p>
+      </li>
+      <li data-step="6">
+        <h3>Cite every word</h3>
+        <p>Every word is matched to its position on the page, so every block, cell and value has a box you can show.</p>
+      </li>
+      <li data-step="7">
+        <h3>Put the document together</h3>
+        <p>Repeated headers and footers are kept out of the text, headings form one tree, and tables that cross pages are linked.</p>
+      </li>
+      <li data-step="8">
+        <h3>Shape the output</h3>
+        <p>The result comes back in Reducto's JSON format, with a type, box and confidence on every block. Existing code just works.</p>
+      </li>
+      <li data-step="9">
+        <h3>Extract what you need</h3>
+        <p>Pass a JSON Schema or pydantic class. Get it back filled in, checked, with the box each value came from.</p>
+        <a class="btn btn-green flow-cta" href="docs/get-started/quickstart/">Parse your first document</a>
       </li>
     </ol>
   </div>
@@ -526,6 +717,7 @@ client = Reducto(api_key=<span class="s">"..."</span>,
 </footer>
 
 <script src="site.js?v=13"></script>
+<script src="flow.js?v=1"></script>
 <script data-goatcounter="https://readanydoc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
