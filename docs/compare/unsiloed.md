@@ -25,7 +25,7 @@ accuracy numbers below are Unsiloed's claims, not our measurements.
 | Free allowance | unlimited: it is your software | 2,000 credits (400 pages on Parse Fast, 133 on Agentic Lite) |
 | Run it on your own servers | yes, on every install | Enterprise plan only (VPC, on-premises, air-gapped) |
 | Zero data retention, HIPAA BAA | your infrastructure, your model account and its terms | Growth plan and up (custom pricing) |
-| olmOCR-bench, as published by each | 85.4, measured by us, every page public | 88.0, reported by Unsiloed |
+| olmOCR-bench, as published by each | 85.4, measured by us, per-page results public | 88.0, reported by Unsiloed |
 | Can you check the number | yes: [scripts and per-document results](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results) are in the repository | the benchmark is public; the system is closed |
 | Charts and spreadsheets | chart data extraction as an option (`enhance.advanced_chart_agent`), spreadsheets read natively; neither measured on a public benchmark yet | its own chart and spreadsheet benchmarks, where it reports large leads |
 | Citations | word-level boxes for every extracted value | word-level boxes on every parse |

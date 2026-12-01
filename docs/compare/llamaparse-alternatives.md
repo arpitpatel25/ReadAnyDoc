@@ -19,7 +19,7 @@ gives the same facts for every row, ours included, and says where each number co
 | Tool | Kind | Licence | Parse price per page | Self-host | olmOCR-bench | Source of the score |
 |---|---|---|---|---|---|---|
 | LlamaParse | hosted API | closed service | $0.0015-0.0375 by tier | enterprise | not published | - |
-| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005, to your model provider | yes | 85.4 | measured by us, every page public |
+| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005, to your model provider | yes | 85.4 | measured by us, per-page results public |
 | Reducto | hosted API | closed | $0.010 (r-1); $0.001 (r-1 mini) | enterprise | 80.9 (r-1) | measured by us |
 | Unsiloed AI | hosted API | closed | $0.005-0.040 by mode | Enterprise plan | 88.0 | reported by Unsiloed |
 | Mistral OCR | hosted API | closed | per 1,000 pages, see its pricing | enterprise | 72.0 | published by the benchmark's authors |

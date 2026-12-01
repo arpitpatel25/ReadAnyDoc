@@ -17,7 +17,7 @@ gives the same facts for every row, ours included, and says where each number co
 | Tool | Kind | Licence | Self-host | olmOCR-bench | OmniDocBench text error (lower is better) | Source of the scores |
 |---|---|---|---|---|---|---|
 | Mistral OCR | hosted API | closed | enterprise | 72.0 | 0.097 | the benchmarks' authors |
-| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | yes | 85.4 | 0.050 | measured by us, every page public |
+| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | yes | 85.4 | 0.050 | measured by us; olmOCR-bench per-page results public |
 | PaddleOCR-VL | local vision model (0.9B) | Apache-2.0 | yes | 80.0 | 0.040 (0.033 for 1.6) | the benchmarks' authors |
 | MinerU | library + its own 1.2B model | Apache-2.0 with extra terms | yes | 75.2 | 0.045 (0.036 for 2.5-Pro) | the benchmarks' authors |
 | Marker | library | Apache-2.0 code; weights free under $5M funding or revenue | yes | 76.1 | 0.157 | the benchmarks' authors |
