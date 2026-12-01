@@ -10,7 +10,11 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [README](README.md): install, parse, extract into a pydantic class, modes, model choice, CLI, server
 - [Examples](examples/): runnable scripts
 - [Library reference](readanydoc/library.py): every argument and result type
+- [How to show where an extracted value came from on the page](https://readanydoc.com/docs/use-cases/show-source-on-page/): three ways with working Python
 - [Documentation](https://readanydoc.com/docs/): guides, API reference, configuration, migrating from Reducto
+
+## Pricing and license
+- [ReadAnyDoc pricing and license](https://readanydoc.com/docs/resources/pricing/): free, Apache-2.0, no subscription or per-page fee; you pay your model provider about $0.003-0.005 a page
 
 ## Results
 - [ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/): the head-to-head, benchmark by benchmark, with price, speed, where Reducto wins and how to switch
