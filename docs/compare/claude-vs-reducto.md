@@ -29,7 +29,7 @@ Last checked: 1 December 2026.
 | RD-TableBench, 1,000 tables | 88.20 | **88.85** | 88.84 |
 | Layout: block type right (OmniDocBench) | 55.6% | **84.6%** | 83.4% |
 | Forms: question paired with its answer (FUNSD) | 71.6% | **78.6%** | 77.4% |
-| Invoices: values found (20) | 96.6% | **99.8%** | **99.8%** |
+| Invoices: values found (20) | 99.8% | 99.8% | 99.8% |
 | Citations back to the page | none | yes | word-level box for every value |
 | Price per page | **$0.001-0.002** | $0.010 | $0.003-0.005 |
 | Seconds per page (median) | 8-28 | **4-6** | 20-50 |
