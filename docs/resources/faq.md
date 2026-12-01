@@ -7,8 +7,10 @@ Yes. ReadAnyDoc is Apache-2.0. You pay only your model provider for the calls it
 they cost.
 
 **Is it as good as Reducto?**
-Ahead on reading text and multi-column pages, level on tables and forms, behind on page layout, formulas, removing
-headers and footers, and speed. See [Benchmarks](benchmarks.md).
+On accuracy and price, ahead on most of what we measured; on speed, behind. Ahead on reading text (olmOCR-bench
+85.4 against 80.9), multi-column pages and long documents; level on tables, forms and headers and footers; behind
+on speed (20-50 s a page against about 5 s), formulas and page layout (about 1 point). About a third of the price.
+See [ReadAnyDoc vs Reducto](../compare/reducto.md) and [Benchmarks](benchmarks.md).
 
 **Which models can I use?**
 Any Claude model, OpenAI models, or a model you host behind an OpenAI-compatible server. See
