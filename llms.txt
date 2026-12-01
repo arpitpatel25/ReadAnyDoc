@@ -25,6 +25,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [ReadAnyDoc vs Mistral OCR](https://readanydoc.com/docs/compare/mistral-ocr/)
 - [ReadAnyDoc vs Unstructured](https://readanydoc.com/docs/compare/unstructured/)
 - [ReadAnyDoc vs Textract, Azure and Google Document AI](https://readanydoc.com/docs/compare/cloud-document-ai/)
+- [Claude Haiku vs Reducto, measured](https://readanydoc.com/docs/compare/claude-vs-reducto/): plain Claude Haiku 82.2 vs Reducto 80.9 on olmOCR-bench at a fifth of the price; Reducto ahead on layout, forms, citations, speed
 - [ReadAnyDoc vs a plain LLM (Claude, Gemini, GPT)](https://readanydoc.com/docs/compare/plain-llm/): the same model with and without the engine, measured
 - [LlamaParse alternatives](https://readanydoc.com/docs/compare/llamaparse-alternatives/): seven alternatives with price per page, licence and public benchmark scores
 - [MCP servers for parsing PDFs compared](https://readanydoc.com/docs/compare/pdf-mcp-servers/): Docling MCP, MarkItDown MCP, pdf-mcp, LlamaCloud MCP and ReadAnyDoc

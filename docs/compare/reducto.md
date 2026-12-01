@@ -148,5 +148,6 @@ grader. Scripts and per-document results are in the repository; anyone can run t
 - [ReadAnyDoc vs Mistral OCR](mistral-ocr.md)
 - [ReadAnyDoc vs Unstructured](unstructured.md)
 - [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md)
+- [Claude Haiku vs Reducto](claude-vs-reducto.md)
 - [ReadAnyDoc vs a plain LLM](plain-llm.md)
 - [All comparisons](index.md)
