@@ -117,6 +117,7 @@ nav:
     - Garbled tables in LangChain, three fixes: use-cases/langchain-garbled-tables.md
     - PDF to Markdown for RAG: use-cases/pdf-to-markdown.md
     - Scanned documents and handwriting: use-cases/scanned-documents.md
+    - RAG wrong on scanned PDFs, the fix: use-cases/rag-scanned-pdf-wrong-answers.md
     - Contracts: use-cases/contracts.md
     - Show where a value came from on the page: use-cases/show-source-on-page.md
     - Check extracted numbers before saving: use-cases/check-extracted-numbers.md
