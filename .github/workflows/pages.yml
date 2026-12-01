@@ -5,7 +5,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/**", "mkdocs.yml", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", ".github/workflows/pages.yml", "scripts/brand_logos.py"]
+    paths: ["site/**", "docs/**", "mkdocs.yml", "llms.txt", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", ".github/workflows/pages.yml", "scripts/brand_logos.py", "scripts/site_llms.py", "plugins/readanydoc/skills/**"]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,8 @@ jobs:
           mkdir -p _site
           cp -R site/. _site/
           cp -R build/docs _site/docs
+      - name: Publish llms.txt, llms-full.txt and SKILL.md at the site root
+        run: python3 scripts/site_llms.py _site
       - name: Add logos next to well-known names
         run: python3 scripts/brand_logos.py _site
       - uses: actions/configure-pages@v5
