@@ -20,7 +20,7 @@ per page and need no model provider. Last checked: 1 December 2026.
 | By | Unmute | IBM / Docling project | Datalab | OpenDataLab |
 | Licence | Apache-2.0 | MIT | Apache-2.0 code; model weights free for research, personal use and startups under $5M, paid above | Apache-2.0 with extra terms (commercial licence above 100M users or $20M monthly revenue) |
 | Reads pages with | a hosted or self-hosted vision LLM, plus local layout and OCR | local layout, table and OCR models | local models, optional LLM pass | local pipeline or its own 1.2B vision model |
-| GPU needed | no | no, faster with one | recommended | recommended for the vision model |
+| GPU needed | no | no, faster with one | no for the `fast` mode since 2.2; a GPU for the `balanced` and vision-model modes | recommended for the vision model |
 | Cost per page | about $0.003-0.005 to your model provider | your hardware | your hardware (Datalab also sells a hosted API) | your hardware |
 | Documents leave your network | to the model provider you choose, unless you host the model | no | no | no |
 | Typed extraction with a citation per value | yes | no (positions per element) | no | no |
@@ -40,6 +40,26 @@ per page and need no model provider. Last checked: 1 December 2026.
 | OmniDocBench, table TEDS | 88.1 | 65.8 | 87.9 (2.5), **93.4** (2.5-Pro) | same |
 | OmniDocBench, reading-order edit distance (lower) | 0.142 | 0.243 | **0.130** | same |
 
+## New in November 2026: Marker 2.2
+
+Marker 2.2 (12 November 2026) is a different tool from the 1.10.1 scored above, and no independent benchmark has
+re-run it yet. What Datalab reports, on its own new benchmark
+([OmniParseBench](https://huggingface.co/datasets/datalab-to/omni_parse_bench), 838 pages):
+
+| Reported by Datalab | Score | Pages per second |
+|---|---|---|
+| Marker 2.2 `balanced` (text layer + a vision model for hard pages, GPU) | 88.9 | 2.9 |
+| Marker 2.2 `vllm` (vision model on every page, GPU) | 86.7 | 2.5 |
+| PaddleOCR-VL 1.5 | 84.4 | 1.1 |
+| Marker 2.2 `fast` (runs on a CPU, no model server) | 83.2 | 7.0 |
+| Docling | 74.9 | 1.4 |
+
+ReadAnyDoc has not been run on OmniParseBench, so it has no row there, and a vendor's score on its own benchmark is
+not comparable with the olmOCR-bench and OmniDocBench rows above. What the release does change in this comparison:
+Marker no longer needs a GPU for its fast mode, it is far faster than ReadAnyDoc (pages per second against 20-50
+seconds a page), and it ships an agent skill file. If speed on born-digital PDFs is what you need, try Marker 2.2
+first.
+
 OmniDocBench is built by OpenDataLab, the team behind MinerU. Docling is not on either leaderboard table we could
 quote, and we have not run it ourselves, so it has no row.
 
@@ -56,7 +76,8 @@ quote, and we have not run it ourselves, so it has no row.
 
 - **Nothing may leave your hardware and you have no self-hosted vision model**: Docling, Marker or MinerU.
 - **Zero cost per page at very high volume** and you own GPUs: MinerU or Marker.
-- **Speed**: local pipelines read a page in about a second on a GPU; ReadAnyDoc takes 20-50 seconds.
+- **Speed**: local pipelines read a page in about a second on a GPU, and Marker 2.2 reports 7 pages a second on a CPU;
+  ReadAnyDoc takes 20-50 seconds a page.
 - **Scientific papers with heavy formulas**: MinerU's leaderboard formula scores are high; formulas are ReadAnyDoc's
   weakest area.
 - **A plain MIT licence with no thresholds**: Docling.
