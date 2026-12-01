@@ -12,6 +12,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [Library reference](readanydoc/library.py): every argument and result type
 - [How to show where an extracted value came from on the page](https://readanydoc.com/docs/use-cases/show-source-on-page/): three ways with working Python
 - [How to extract fields from scanned invoices as JSON in Python](https://readanydoc.com/docs/use-cases/scanned-invoices-to-json/): schema, scan in, JSON with a source per value, arithmetic check; 99.8% of values on 20 invoices at $0.0045
+- [How to turn bank statements into JSON with Claude](https://readanydoc.com/docs/use-cases/bank-statements-to-json/): read in parts, keep sources, and a reconciliation check that names the row where a transaction went missing
 - [How to check numbers an LLM extracted from a PDF](https://readanydoc.com/docs/use-cases/check-extracted-numbers/): five checks with working Python (printed on the page, arithmetic, two reads, source box, review)
 - [Documentation](https://readanydoc.com/docs/): guides, API reference, configuration, migrating from Reducto
 
