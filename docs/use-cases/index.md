@@ -18,6 +18,21 @@ Each page has a complete, working example.
 | [OCR for scanned documents and handwriting](scanned-documents.md) | Read scanned PDFs, faxes, old typewritten pages and handwriting into text and data with a vision model plus local OCR checks. |
 | [Extract clauses and terms from contracts](contracts.md) | Pull parties, dates, terms and clauses out of long contracts and agreements (PDF or Word) into structured data with citations. |
 
+## Fix a specific problem
+
+Step-by-step guides. Each one works without ReadAnyDoc first, then shows the short way with it.
+
+| | |
+|---|---|
+| [RAG gives wrong answers on scanned PDFs](rag-scanned-pdf-wrong-answers.md) | A ten-line check for pages with no text, then three fixes: OCR, a vision parser, and refusing low-confidence text. |
+| [Tables come out garbled in LangChain](langchain-garbled-tables.md) | Why text loaders flatten tables, and three fixes with working Python, cheapest first. |
+| [Scanned invoices to JSON in Python](scanned-invoices-to-json.md) | Fields and line items from scanned invoices as JSON, with a check that the totals add up. |
+| [Bank statements to JSON with Claude](bank-statements-to-json.md) | Every transaction row, with a reconcile function that catches a missing or misread row. |
+| [Check extracted numbers before you save them](check-extracted-numbers.md) | Four checks that catch a wrong number an LLM pulled from a PDF. |
+| [Show where a value came from on the page](show-source-on-page.md) | Draw the source box for an extracted value on the page image. |
+| [The cheapest way to process a million pages](million-pages-cost.md) | What a million pages costs with each kind of tool, and where the money goes. |
+| [Self-hosted document AI for HIPAA data](self-hosted-hipaa.md) | What "self-hosted" really means when a model API reads the page, and how to set it up. |
+
 See them on real pages: [Real documents, end to end](../examples/real-documents.md).
 
 > If ReadAnyDoc saved you time, a [star on GitHub](https://github.com/arpitpatel25/ReadAnyDoc) helps other developers find it.
