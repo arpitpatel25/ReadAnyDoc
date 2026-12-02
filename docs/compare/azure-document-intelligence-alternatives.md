@@ -24,7 +24,7 @@ Google on our benchmarks. Last checked: 2 December 2026.
 |---|---|---|---|---|---|---|
 | Azure Document Intelligence | cloud API | closed | $1.50 (Read) | $10 (Layout) | $30 (custom extraction) | yes, in Azure's containers, still billed per page |
 | **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $3-5, everything included | about $3-5 | about $3-5 for the pages, plus one more model call for the fields | yes; pages go only to the model account you choose |
-| Reducto | hosted API | closed | $10 (r-1, the model we measured) | $10 | priced separately | enterprise plan only |
+| Reducto | hosted API | closed | $10 (r-1, the model we measured) | $10 | $20 (Extract) | enterprise plan only |
 | AWS Textract | cloud API | closed | $1.50 | billed per feature on top | queries billed on top | no, AWS only |
 | Google Document AI | cloud API | closed | $1.50 (Enterprise OCR) | $10 (Layout Parser) | $30 (Form Parser) | no, Google Cloud only |
 | LlamaParse | hosted API | closed service | $1.50 to $37.50 by tier | same tiers | separate product | no |

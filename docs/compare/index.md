@@ -30,6 +30,7 @@ where the other tool is the better choice.
 | [Chunkr alternatives](chunkr-alternatives.md) | what is left after the hosted API shut down on 15 November 2026: Extend, the AGPL repo, other parsers | licences and list prices; no Chunkr score exists |
 | [Unstructured alternatives, open source](unstructured-alternatives.md) | six open-source parsers: licence, GPU needs, cost | each score labelled by source |
 | [Best PDF parsers for RAG](best-pdf-parsers-for-rag.md) | ten parsers picked by what your PDFs look like, with public scores, licence, price per page | each score labelled by who measured it |
+| [Reducto pricing and cheaper alternatives](reducto-pricing.md) | Reducto's price list endpoint by endpoint, what workloads cost, cheaper options | Reducto's own pricing page; our costs measured |
 | [Reducto alternatives](alternatives.md) | ReadAnyDoc, Reducto, LlamaParse, Docling, Marker, Unstructured, Azure, Textract, Google Document AI in one table | features and licences; only Reducto measured |
 
 ## The one-line version

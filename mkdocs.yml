@@ -145,6 +145,7 @@ nav:
     - MCP servers for parsing PDFs: compare/pdf-mcp-servers.md
     - Best PDF parsers for RAG: compare/best-pdf-parsers-for-rag.md
     - Reducto alternatives compared: compare/alternatives.md
+    - Reducto pricing and cheaper alternatives: compare/reducto-pricing.md
     - LlamaParse alternatives compared: compare/llamaparse-alternatives.md
     - Mistral OCR alternatives compared: compare/mistral-ocr-alternatives.md
     - AWS Textract alternatives for tables: compare/textract-alternatives.md
