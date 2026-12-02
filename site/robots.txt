@@ -4,6 +4,8 @@
 User-agent: *
 Allow: /
 Disallow: /aeo/
+# Content Signals (https://contentsignals.org/): search, AI answers and AI training are all welcome.
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -21,5 +23,7 @@ User-agent: meta-externalagent
 User-agent: MistralAI-User
 Allow: /
 Disallow: /aeo/
+# Content Signals (https://contentsignals.org/): search, AI answers and AI training are all welcome.
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://readanydoc.com/sitemap.xml
