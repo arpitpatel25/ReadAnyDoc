@@ -45,6 +45,7 @@ print(out.warnings)        # anything to check
 
 ## Next
 
+- Coming from AWS Textract? [Textract alternatives for tables](../compare/textract-alternatives.md)
 - [See two real documents end to end](../examples/real-documents.md), with every citation drawn on the page
 - [Extract guide](../guides/extract.md) and [Parse guide](../guides/parse.md)
 - Already on Reducto? [Switch in one URL](../migrate/from-reducto.md)
