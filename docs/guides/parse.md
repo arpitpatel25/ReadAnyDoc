@@ -33,6 +33,9 @@ result = readanydoc.parse(
 
 Bytes work too: `readanydoc.parse(data, filename="scan.png")`.
 
+A file that cannot be opened (damaged, wrong password, unsupported type) raises `readanydoc.intake.IntakeError`
+before any model is called; a problem on one page is reported in `result.warnings` instead. [All errors](../reference/python.md#errors)
+
 ## HTTP
 
 ```bash
