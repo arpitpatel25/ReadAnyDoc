@@ -37,6 +37,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [MCP servers for parsing PDFs compared](https://readanydoc.com/docs/compare/pdf-mcp-servers/): Docling MCP, MarkItDown MCP, pdf-mcp, LlamaCloud MCP and ReadAnyDoc
 - [Mistral OCR alternatives](https://readanydoc.com/docs/compare/mistral-ocr-alternatives/): public benchmark scores, licences and prices
 - [Azure Document Intelligence alternatives for startups](https://readanydoc.com/docs/compare/azure-document-intelligence-alternatives/): Azure list prices (Read $1.50, Layout $10, custom extraction $30 per 1,000 pages) beside seven alternatives
+- [Extend alternatives](https://readanydoc.com/docs/compare/extend-alternatives/): what a page costs once you extract fields (Extend $0.009-0.040, Azure $0.030, Unsiloed $0.040-0.100, ReadAnyDoc about $0.003-0.005), licences and self-hosting
 - [Chunkr alternatives after the hosted API shut down](https://readanydoc.com/docs/compare/chunkr-alternatives/): hosted Chunkr ended 15 November 2026 (acquired by Extend); the AGPL repo, Extend, and other parsers compared
 - [Open-source Unstructured alternatives](https://readanydoc.com/docs/compare/unstructured-alternatives/)
 - [All comparisons](https://readanydoc.com/docs/compare/): which numbers are measured and which are vendor claims
