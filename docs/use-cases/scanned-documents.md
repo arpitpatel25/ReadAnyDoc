@@ -66,6 +66,7 @@ No. The page is read by the model you call over an API; the local layout and OCR
 
 ## Next
 
+- [RAG gives wrong answers on scanned PDFs: the fix](rag-scanned-pdf-wrong-answers.md)
 - [See two real documents end to end](../examples/real-documents.md), with every citation drawn on the page
 - [Extract guide](../guides/extract.md) and [Parse guide](../guides/parse.md)
 - Already on Reducto? [Switch in one URL](../migrate/from-reducto.md)

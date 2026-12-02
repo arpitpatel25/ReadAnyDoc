@@ -50,6 +50,7 @@ configure: Anthropic, OpenAI, or any OpenAI-compatible endpoint (only Claude Hai
 
 ## More comparisons
 
+- [AWS Textract alternatives for tables](textract-alternatives.md)
 - [ReadAnyDoc vs Reducto](reducto.md) (measured head to head)
 - [ReadAnyDoc vs Unsiloed AI](unsiloed.md)
 - [ReadAnyDoc vs LlamaParse](llamaparse.md)
