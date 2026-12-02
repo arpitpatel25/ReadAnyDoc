@@ -41,6 +41,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [Chunkr alternatives after the hosted API shut down](https://readanydoc.com/docs/compare/chunkr-alternatives/): hosted Chunkr ended 15 November 2026 (acquired by Extend); the AGPL repo, Extend, and other parsers compared
 - [Open-source Unstructured alternatives](https://readanydoc.com/docs/compare/unstructured-alternatives/)
 - [All comparisons](https://readanydoc.com/docs/compare/): which numbers are measured and which are vendor claims
+- [Best PDF parsers for RAG in 2026](https://readanydoc.com/docs/compare/best-pdf-parsers-for-rag/): PyMuPDF4LLM, Docling, ReadAnyDoc, MinerU, PaddleOCR-VL, Marker, Mistral OCR, Reducto, LlamaParse, MarkItDown picked by kind of PDF, with olmOCR-bench and OmniDocBench scores labelled by source
 - [Reducto alternatives compared](https://readanydoc.com/docs/compare/alternatives/): ReadAnyDoc, Reducto, LlamaParse, Docling, Marker, Unstructured and cloud document APIs
 - [Benchmarks](BENCHMARKS.md): against Reducto r-1 and the plain model on olmOCR-bench, OmniDocBench, RD-TableBench, FUNSD and long-document extraction
 - [Per-document scores](results/README.md)
