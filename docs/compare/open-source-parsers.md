@@ -11,7 +11,7 @@ MinerU**. ReadAnyDoc gets there with no GPU: a vision model you already have an 
 about $0.003-0.005.
 
 It does not win everywhere: MinerU's newest model edges it on OmniDocBench text, and the other three cost nothing
-per page and need no model provider. Last checked: 1 December 2026.
+per page and need no model provider. Last checked: 2 December 2026.
 
 ## The short answer
 
@@ -62,6 +62,23 @@ first.
 
 OmniDocBench is built by OpenDataLab, the team behind MinerU. Docling is not on either leaderboard table we could
 quote, and we have not run it ourselves, so it has no row.
+
+## New in December 2026: MinerU 4.3
+
+**MinerU 4.3.0 is two major versions past the one scored above.**
+The benchmark authors' numbers in the table are for MinerU 2.5; 4.3.0 came out on 1 December 2026, and no
+benchmark we know of has published a score for it yet.
+
+What its release notes say changed
+([MinerU 4.3.0](https://github.com/opendatalab/MinerU/releases/tag/mineru-4.3.0-released)):
+
+- **A fast path for born-digital PDFs that falls back per page.** A layout model is used only on pages the fast
+  path is unsure about, about 7% of pages in their sample.
+- **Tables**: better structure and cell text, text joined across line breaks, bold and italic kept.
+- **Small pages** are rendered at a higher resolution before reading.
+
+We have not run 4.3.0. If you compare today, run it yourself on your own pages and treat the MinerU column above
+as a floor for the old version, not a verdict on the new one.
 
 ## How to read the numbers
 
