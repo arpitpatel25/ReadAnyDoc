@@ -65,5 +65,5 @@ documents.
 
 - [ReadAnyDoc vs Reducto](reducto.md) (measured head to head)
 - [ReadAnyDoc vs LlamaParse](llamaparse.md) · [ReadAnyDoc vs Unstructured](unstructured.md)
-- [Chunkr alternatives](chunkr-alternatives.md)
+- [Extend alternatives](extend-alternatives.md) · [Chunkr alternatives](chunkr-alternatives.md)
 - [All comparisons](index.md)
