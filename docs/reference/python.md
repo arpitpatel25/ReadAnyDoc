@@ -75,4 +75,27 @@ All are pydantic models.
 | `readanydoc.pipeline.PipelineTimeout` | the document took longer than `timeout` |
 | `readanydoc.modelspec.ModelSpecError` | an unknown model name or a reserved request option |
 | `FileNotFoundError` | the path does not exist |
+| `readanydoc.intake.IntakeError` | the file cannot be read: a damaged PDF (`cannot open PDF (...); the file is damaged`), a password that is missing or wrong, an unsupported file type (`File type 'xyz' is not supported...`), an image over the size limit |
+| `ValueError` | a bad argument, for example `mode must be one of ['engine', 'model-only']` |
 | provider errors | wrong key, rate limits after retries, model not available |
+
+`IntakeError`, `FileNotFoundError` and `ValueError` are raised before any model is called, so they cost nothing.
+A problem on a single page does not raise: the parse finishes and the problem is a line in `result.warnings`.
+
+```python
+import readanydoc
+from readanydoc.intake import IntakeError
+from readanydoc.pipeline import PipelineTimeout
+
+try:
+    result = readanydoc.parse("upload.pdf")
+except FileNotFoundError:
+    ...            # wrong path
+except IntakeError as e:
+    ...            # damaged, password-protected or unsupported file: str(e) says which
+except PipelineTimeout:
+    ...            # raise timeout= or parse fewer pages
+else:
+    for line in result.warnings:
+        print("warning:", line)
+```
