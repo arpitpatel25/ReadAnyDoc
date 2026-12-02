@@ -125,6 +125,7 @@ nav:
     - Scanned documents and handwriting: use-cases/scanned-documents.md
     - RAG wrong on scanned PDFs, the fix: use-cases/rag-scanned-pdf-wrong-answers.md
     - Contracts: use-cases/contracts.md
+    - Split a PDF packet and classify each document: use-cases/split-pdf-packet.md
     - Show where a value came from on the page: use-cases/show-source-on-page.md
     - Check extracted numbers before saving: use-cases/check-extracted-numbers.md
     - A million pages, cheapest: use-cases/million-pages-cost.md
