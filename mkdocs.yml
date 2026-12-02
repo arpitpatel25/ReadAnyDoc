@@ -140,6 +140,7 @@ nav:
     - LlamaParse alternatives compared: compare/llamaparse-alternatives.md
     - Mistral OCR alternatives compared: compare/mistral-ocr-alternatives.md
     - AWS Textract alternatives for tables: compare/textract-alternatives.md
+    - Azure Document Intelligence alternatives: compare/azure-document-intelligence-alternatives.md
     - Unstructured alternatives, open source: compare/unstructured-alternatives.md
     - Chunkr alternatives after the shutdown: compare/chunkr-alternatives.md
     - Switch in one URL: migrate/from-reducto.md
