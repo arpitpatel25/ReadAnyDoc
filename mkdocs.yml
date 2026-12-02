@@ -107,6 +107,12 @@ nav:
   - Use cases:
     - Overview: use-cases/index.md
     - Real documents, end to end: examples/real-documents.md
+    - Proof pages:
+      - Overview: proof/index.md
+      - Lending, a Loan Estimate: proof/lending.md
+      - Health, a CMS-1500 claim: proof/health.md
+      - Insurance, a claim form: proof/insurance.md
+      - Legal, a credit agreement: proof/legal.md
     - Invoices: use-cases/invoices.md
     - Scanned invoices to JSON, step by step: use-cases/scanned-invoices-to-json.md
     - Bank statements: use-cases/bank-statements.md
