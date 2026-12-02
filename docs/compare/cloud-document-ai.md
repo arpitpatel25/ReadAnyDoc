@@ -18,8 +18,8 @@ benchmarks.**
 |---|---|---|---|---|
 | What it is | open-source library, server, MCP server | cloud API | cloud API (containers available) | cloud API |
 | Licence | Apache-2.0 | closed | closed | closed |
-| Plain text per page | included | $0.0015 (Detect Document Text) | see [Azure pricing](https://azure.microsoft.com/en-us/pricing/details/ai-document-intelligence/) | $0.0015 (Enterprise Document OCR) |
-| Structure per page (tables, layout, forms) | about $0.003-0.005, everything included | billed per feature on top (tables, forms, queries): see [Textract pricing](https://aws.amazon.com/textract/pricing/) | see Azure pricing | $0.010 Layout Parser, $0.030 Form Parser |
+| Plain text per page | included | $0.0015 (Detect Document Text) | $0.0015 (Read; [Azure pricing](https://azure.microsoft.com/en-us/pricing/details/ai-document-intelligence/)) | $0.0015 (Enterprise Document OCR) |
+| Structure per page (tables, layout, forms) | about $0.003-0.005, everything included | billed per feature on top (tables, forms, queries): see [Textract pricing](https://aws.amazon.com/textract/pricing/) | $0.010 Layout and prebuilt models, $0.030 custom extraction | $0.010 Layout Parser, $0.030 Form Parser |
 | Markdown for LLMs | yes | no, word and cell boxes | yes (Layout) | yes (Layout Parser chunks) |
 | Extraction into your own schema, no training | yes, with a citation per value | Queries | custom and prebuilt models | custom extractors |
 | Runs outside that cloud | anywhere | AWS only | Azure, or its containers | Google Cloud only |
