@@ -23,7 +23,7 @@ Azure or Google on our benchmarks. Last checked: 2 December 2026.
 | AWS Textract | cloud API, AWS only | closed | cell boxes with row and column indexes | not published | text $0.0015, tables billed on top | - |
 | **ReadAnyDoc** | library, server, MCP | Apache-2.0 | HTML or Markdown, plus rows into your schema with a source box per value | 89.8 | about $0.003-0.005 (model usage) | measured by us; per-page results public |
 | Reducto | hosted API | closed | HTML or Markdown | **92.7** | $0.010 | measured by us |
-| Azure Document Intelligence | cloud API, containers available | closed | cells, Markdown in Layout | not published | see [Azure pricing](https://azure.microsoft.com/en-us/pricing/details/ai-document-intelligence/) | - |
+| Azure Document Intelligence | cloud API, containers available | closed | cells, Markdown in Layout | not published | $0.010 (Layout; [Azure pricing](https://azure.microsoft.com/en-us/pricing/details/ai-document-intelligence/)) | - |
 | Google Document AI | cloud API, Google Cloud only | closed | cells, chunks in Layout Parser | not published | $0.010 Layout Parser, $0.030 Form Parser | - |
 | LlamaParse | hosted API | closed service | Markdown | not published | $0.0015 to $0.0375 by tier | - |
 | Mistral OCR | hosted API | closed | Markdown | 60.6 | see Mistral's pricing | the benchmark's authors |
