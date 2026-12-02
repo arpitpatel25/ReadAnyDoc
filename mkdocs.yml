@@ -150,6 +150,7 @@ nav:
     - Azure Document Intelligence alternatives: compare/azure-document-intelligence-alternatives.md
     - Unstructured alternatives, open source: compare/unstructured-alternatives.md
     - Chunkr alternatives after the shutdown: compare/chunkr-alternatives.md
+    - Extend alternatives: compare/extend-alternatives.md
     - Switch in one URL: migrate/from-reducto.md
     - Compatibility, route by route: migrate/compatibility.md
     - Differences and limits: migrate/differences.md
