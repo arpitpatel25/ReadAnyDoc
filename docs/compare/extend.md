@@ -24,7 +24,7 @@ You Go rates. **We have not run Extend on our benchmarks**, so this page compare
 | Worked example, 10-page extraction | about $0.03-0.05 | $0.09 Light, $0.40 Performance |
 | Free to start | free software; you need a model API key | 10,000 free credits, then $0.01 a credit, no contract |
 | Citations for extracted values | yes, a word-level box for every value | yes |
-| Runs on your own machines | yes: same code on a laptop, any cloud, your servers | no; hosted, with zero data retention included |
+| Runs on your own machines | yes: same code on a laptop, any cloud, your servers | Enterprise plan only: BYOC in your VPC, or hybrid. Other plans are hosted, with zero data retention included |
 | Review tools, evals, workflow builder | no | yes: this is its strength |
 | Speed | 20-50 seconds a page | not measured by us |
 | Accuracy on public benchmarks | olmOCR-bench 85.4, OmniDocBench text error 0.050 (measured by us) | not run by us |
