@@ -21,7 +21,7 @@ benchmarks**, so this page does not rank accuracy. Last checked: 2 December 2026
 
 | Tool | Kind | Licence | Parse, per page | Fields in your schema, per page | Citations for values | Runs on your machines |
 |---|---|---|---|---|---|---|
-| Extend | hosted platform | closed | $0.002 Light, $0.010 Performance | $0.007 Light, $0.030 Performance, plus parsing | yes | no, hosted |
+| Extend | hosted platform | closed | $0.002 Light, $0.010 Performance | $0.007 Light, $0.030 Performance, plus parsing | yes | Enterprise plan only (BYOC in your VPC, or hybrid) |
 | **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005 (model usage) | no extra fee; a 20-invoice test cost $0.0045 a document | yes, a word-level box for every value | yes |
 | Reducto | hosted API | closed | $0.010 (r-1); $0.001 (r-1 mini) | priced separately | yes | enterprise plan |
 | Unsiloed AI | hosted API | closed | $0.005 Fast, $0.015 Agentic Lite, $0.040 Agentic Pro | $0.040 Agentic Lite, $0.100 Agentic Pro | see its docs | Enterprise plan |
@@ -118,6 +118,7 @@ on top. 10,000 credits are free to start.
 We do not know. We have not run Extend on a public benchmark and will not guess. Test on your own documents.
 
 **Can I self-host an Extend alternative?**
+Extend itself offers BYOC and hybrid deployments on its Enterprise plan. Without an enterprise contract:
 ReadAnyDoc and Docling are code you run anywhere. ReadAnyDoc sends page images only to the model account you
 configure, which can be a model you host. [Self-hosted setup](../use-cases/self-hosted-hipaa.md)
 
