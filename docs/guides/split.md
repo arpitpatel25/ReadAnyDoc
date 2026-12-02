@@ -27,3 +27,5 @@ With Reducto's SDK: `client.split.run(input=..., split_description=[...])`.
 
 The response lists each section with its pages and a confidence (`conf`). A section whose boundary was changed by a
 rule rather than by evidence is reported with low confidence.
+
+A full walk-through with code that writes one PDF per document: [Split a PDF packet](../use-cases/split-pdf-packet.md).
