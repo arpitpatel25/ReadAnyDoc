@@ -30,6 +30,7 @@ Step-by-step guides. Each one works without ReadAnyDoc first, then shows the sho
 | [Bank statements to JSON with Claude](bank-statements-to-json.md) | Every transaction row, with a reconcile function that catches a missing or misread row. |
 | [Check extracted numbers before you save them](check-extracted-numbers.md) | Four checks that catch a wrong number an LLM pulled from a PDF. |
 | [Show where a value came from on the page](show-source-on-page.md) | Draw the source box for an extracted value on the page image. |
+| [Clean text from multi-column research papers](multi-column-papers.md) | Why two-column PDFs come out scrambled, a PyMuPDF function that reads columns in order, and when to use a layout-aware parser. |
 | [Split a PDF packet into separate documents](split-pdf-packet.md) | Why page-count and bookmark splitting fail on scans, a rule-based splitter in Python, and a model that returns page ranges with a confidence. |
 | [The cheapest way to process a million pages](million-pages-cost.md) | What a million pages costs with each kind of tool, and where the money goes. |
 | [Self-hosted document AI for HIPAA data](self-hosted-hipaa.md) | What "self-hosted" really means when a model API reads the page, and how to set it up. |
