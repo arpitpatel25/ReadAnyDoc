@@ -5,7 +5,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/**", "mkdocs.yml", "llms.txt", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", ".github/workflows/pages.yml", "scripts/brand_logos.py", "scripts/site_llms.py", "plugins/readanydoc/skills/**"]
+    paths: ["site/**", "docs/**", "mkdocs.yml", "scripts/sitemap_dates.py", "llms.txt", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", ".github/workflows/pages.yml", "scripts/brand_logos.py", "scripts/site_llms.py", "plugins/readanydoc/skills/**"]
   workflow_dispatch:
 
 permissions:
@@ -25,9 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: scripts/sitemap_dates.py dates each page from its last commit
       - uses: astral-sh/setup-uv@v5
       - name: Build the documentation
         run: NO_MKDOCS_2_WARNING=1 uv run --only-group docs mkdocs build --strict
+      - name: Date each docs page in the sitemap by its last change
+        run: python3 scripts/sitemap_dates.py build/docs/sitemap.xml
       - name: Assemble the site
         run: |
           mkdir -p _site
