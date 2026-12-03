@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-BASE = "/ReadAnyDoc/logos/"
+BASE = "/logos/"  # the site is served at the root of readanydoc.com
 
 # Longest names first; each maps to a logo file in site/logos/. Black logos are marked so dark backgrounds invert them.
 BRANDS = [
