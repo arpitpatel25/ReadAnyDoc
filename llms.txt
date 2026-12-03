@@ -1,6 +1,6 @@
 # ReadAnyDoc
 
-> ReadAnyDoc: open-source document parsing for LLMs, a Reducto alternative. Parsing and extraction on vision models (Claude Haiku 5.5 by default): typed blocks, tables, Markdown, form fields, word-level citations, extraction into your own schema. A Python library (`pip install readanydoc`), an MCP server and a Reducto-compatible HTTP server. Apache-2.0, built by Unmute. Website: https://readanydoc.com/
+> ReadAnyDoc: open-source document parsing for LLMs, a Reducto alternative. Parsing and extraction on vision models (Claude Haiku 5.5 by default): typed blocks, tables, Markdown, form fields, word-level citations, extraction into your own schema. A Python library (`pip install readanydoc`), an MCP server and a Reducto-compatible HTTP server. Apache-2.0, built by Unmute. Public benchmarks against Reducto: 85.4 vs 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public; Reducto leads on tables, 92.7 vs 89.8): https://readanydoc.com/docs/compare/reducto/ . Website: https://readanydoc.com/
 
 ReadAnyDoc is a developer library for reading documents into structured data. It is not Firecrawl's AnyDoc, not the R function read.any, and not a PDF reader app.
 
