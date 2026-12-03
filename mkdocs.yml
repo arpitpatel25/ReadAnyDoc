@@ -129,6 +129,7 @@ nav:
     - Contracts: use-cases/contracts.md
     - Split a PDF packet and classify each document: use-cases/split-pdf-packet.md
     - Show where a value came from on the page: use-cases/show-source-on-page.md
+    - Claude skips table rows, find the page: use-cases/claude-misses-table-rows.md
     - Check extracted numbers before saving: use-cases/check-extracted-numbers.md
     - Confidence score for every extracted field: use-cases/confidence-score-per-field.md
     - A million pages, cheapest: use-cases/million-pages-cost.md
