@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReadAnyDoc playground: watch it read a real document, every value boxed</title>
+<meta name="description" content="Four real pages parsed by ReadAnyDoc on Claude Haiku: a mortgage closing-costs table, a Loan Estimate, a faded 1904 invoice and an 1893 typed letter. Every value has a box on the page showing where it was read.">
+<link rel="canonical" href="https://readanydoc.com/playground/">
+<meta property="og:title" content="ReadAnyDoc playground: watch it read a real document">
+<meta property="og:description" content="94 values off one mortgage closing-costs page, each with a box showing where it came from. Real output, open source.">
+<meta property="og:image" content="https://readanydoc.com/og.png">
+<meta property="og:url" content="https://readanydoc.com/playground/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#FFFFFF; --warm:#F6F5F1; --ink:#0A0A0A; --gray:#6B6B6B; --line:#E5E5E3;
+  --green:#0E4D3C; --green-2:#14664F; --green-soft:#E4EFE9; --cite:#D3EADD; --mint:#2E9B6E; --amber:#B4690E; --amber-soft:#FBF0DC;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --serif:"Source Serif 4",Georgia,serif; --mono:"Geist Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.container{max-width:1320px;margin:0 auto;padding:0 28px}
+
+.nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:36px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.brand svg{width:24px;height:24px}
+.nav-links{display:flex;gap:28px;margin-left:auto}
+.nav-links a{color:var(--gray);font-size:14.5px}
+.nav-links a.on{color:var(--ink);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:500;border:1px solid transparent;background:none;transition:background .15s,border-color .15s}
+.btn-sm{height:34px;padding:0 15px;font-size:13.5px}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:var(--green-2)}
+.btn-line{border-color:var(--line);background:#fff}
+.btn-line:hover{border-color:#BDBDB8}
+
+.head{padding:30px 0 18px;background:radial-gradient(60% 90% at 30% 0%,#EEF4F0 0%,rgba(255,255,255,0) 100%)}
+.head-in{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.head h1{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.05;letter-spacing:-.025em}
+.head p{margin-top:8px;color:var(--gray);font-size:16px}
+.quota{display:flex;align-items:center;gap:14px;font-size:13.5px;color:var(--gray)}
+.dots{display:flex;gap:5px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.dots i.used{background:var(--line)}
+.quota a{color:var(--green);font-weight:500;border-bottom:1px solid var(--cite)}
+
+/* sample picker */
+.bar{display:flex;align-items:stretch;gap:12px;padding:4px 0 18px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:210px;border:1.5px dashed #BFCFC6;border-radius:12px;background:#FAFCFB;font-size:13.5px;color:var(--gray);text-align:center;cursor:pointer;transition:all .15s}
+.drop:hover,.drop.over{border-color:var(--green);background:var(--green-soft)}
+.drop b{color:var(--ink);font-weight:500;font-size:14.5px}
+.drop svg{width:20px;height:20px;stroke:var(--green)}
+.card{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:#BDBDB8;transform:translateY(-1px)}
+.card.on{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.card img{width:44px;height:58px;object-fit:cover;object-position:top;border-radius:4px;border:1px solid var(--line);flex:none}
+.card b{display:block;font-weight:500;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card span{display:block;font-size:12px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card em{font-style:normal;color:var(--green);font-weight:500}
+
+/* window */
+.window{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 30px 60px -30px rgba(10,30,20,.18);height:calc(100vh - 96px);min-height:640px}
+.pane-h{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--gray);flex:none}
+.pane-h .file{color:var(--ink);font-weight:500}
+.pane-h .sp{margin-left:auto}
+.viewer{display:flex;flex-direction:column;background:var(--warm);border-right:1px solid var(--line);min-width:0;min-height:0;position:relative}
+.status{display:flex;align-items:center;gap:8px;font:500 12.5px var(--mono);color:var(--green)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.reading .status i{animation:blink .7s infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.stage{flex:1;overflow:auto;padding:22px;background:radial-gradient(#DAD8D0 1px,transparent 1px) 0 0/18px 18px,var(--warm);scroll-behavior:smooth}
+.page{position:relative;margin:0 auto;background:#fff;box-shadow:0 18px 40px -18px rgba(40,30,10,.4),0 2px 6px rgba(40,30,10,.12);overflow:hidden;border-radius:2px}
+.page img{display:block;width:100%;height:auto;user-select:none;transition:filter .5s}
+.reading .page img{filter:saturate(.75) brightness(.96)}
+.box{position:absolute;border:1.5px solid var(--mint);background:rgba(46,155,110,.12);border-radius:3px;opacity:0;transform:scale(1.6);cursor:pointer;transition:background .15s,box-shadow .2s}
+.box.on{opacity:1;transform:none;transition:opacity .1s,transform .34s cubic-bezier(.2,1.7,.4,1),background .15s,box-shadow .5s}
+.box.fresh{background:rgba(46,155,110,.4);box-shadow:0 0 0 3px rgba(46,155,110,.28),0 0 18px 4px rgba(46,155,110,.55)}
+.box.low{border-color:#D08A16;border-style:dashed;background:rgba(220,150,30,.14)}
+.box.low.fresh{background:rgba(220,150,30,.4);box-shadow:0 0 0 3px rgba(220,150,30,.3),0 0 18px 4px rgba(220,150,30,.5)}
+.box.hot{z-index:3;background:rgba(46,155,110,.16);box-shadow:0 0 0 3px rgba(46,155,110,.45),0 0 0 3000px rgba(9,28,20,.42)}
+.box.low.hot{background:rgba(220,150,30,.16);box-shadow:0 0 0 3px rgba(220,150,30,.5),0 0 0 3000px rgba(9,28,20,.42)}
+.beam{position:absolute;left:0;right:0;top:0;height:140px;pointer-events:none;opacity:0;z-index:4;will-change:transform;
+  background:linear-gradient(180deg,transparent,rgba(46,155,110,.08) 40%,rgba(46,155,110,.26) 95%,rgba(14,77,60,.95) 99%,transparent)}
+.beam::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:2px;background:#0E4D3C;box-shadow:0 0 16px 3px rgba(46,155,110,.9)}
+
+/* results */
+.out{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:4px;padding:3px;background:var(--warm);border-radius:9px}
+.tabs button{height:30px;padding:0 13px;border:0;border-radius:7px;background:none;font-size:13px;color:var(--gray)}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs .n{margin-left:5px;padding:1px 6px;border-radius:99px;background:var(--amber-soft);color:var(--amber);font-size:11.5px;font-weight:600}
+.counter{display:flex;align-items:baseline;gap:7px;font-size:13px;color:var(--gray)}
+.counter b{font:500 22px/1 var(--mono);color:var(--green);font-variant-numeric:tabular-nums;display:inline-block;min-width:2ch;text-align:right}
+.counter b.tick{animation:tick .18s ease-out}
+@keyframes tick{from{transform:scale(1.3)}}
+.body{flex:1;overflow:auto;min-height:0}
+.sec{position:sticky;top:0;z-index:1;padding:9px 18px 5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8E8E88;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid #F0EFEC}
+.row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 18px;border-bottom:1px solid #F3F2EF;cursor:pointer;animation:rowin .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rowin{from{opacity:0;transform:translateX(14px);background:var(--cite)}}
+.row.hot{background:var(--green-soft)}
+.row.low.hot{background:var(--amber-soft)}
+.row.pin{background:var(--green-soft);box-shadow:inset 3px 0 0 var(--green)}
+.row.low.pin{background:var(--amber-soft);box-shadow:inset 3px 0 0 #D08A16}
+.k{font:400 12px var(--mono);color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k i{font-style:normal;color:#B0B0AA}
+.val{font:500 13px var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val.num{color:#0B5B45}
+.cite{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--gray);white-space:nowrap}
+.cite i{width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.row.low .cite i{background:#D08A16}
+.row.low .cite{color:var(--amber)}
+.proof{grid-column:1/-1;margin:2px 0 6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;animation:rowin .25s both}
+.proof div{background-repeat:no-repeat}
+.proof p{padding:6px 10px;font-size:11.5px;color:var(--gray);border-top:1px solid var(--line);background:#FCFCFB}
+pre.json{margin:0;padding:16px 18px;font:400 12.5px/1.65 var(--mono);color:#333;white-space:pre-wrap;word-break:break-word}
+pre.json .s{color:var(--green)} pre.json .n{color:#8A4B08} pre.json .c{color:#9A9A95} pre.json .key{color:#555}
+.flag{display:flex;gap:10px;margin:12px 16px;padding:11px 13px;border:1px solid #EBD3A6;background:var(--amber-soft);border-radius:10px;font-size:13px;color:#6B4208;cursor:pointer}
+.flag b{font-weight:600;font-family:var(--mono);font-size:12.5px}
+.flag.ok{border-color:var(--cite);background:var(--green-soft);color:var(--green);cursor:default}
+.note{margin:12px 16px;font-size:12.5px;color:var(--gray)}
+.foot{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--gray);background:#FCFCFB;flex:none;white-space:nowrap}
+.foot .btn{flex:none}
+.foot b{color:var(--ink);font-weight:500}
+.foot .btn{margin-left:auto}
+.sep{width:1px;height:14px;background:var(--line)}
+.empty{display:grid;place-items:center;height:100%;color:#A5A59F;font-size:14px}
+
+/* done banner */
+.done{position:absolute;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;display:flex;align-items:center;gap:12px;padding:11px 18px 11px 14px;border-radius:999px;background:var(--green);color:#fff;font-size:14px;box-shadow:0 16px 36px -10px rgba(14,77,60,.6);pointer-events:none;z-index:6;white-space:nowrap;transition:opacity .35s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+.done.show{opacity:1;transform:translate(-50%,0)}
+.done b{font:500 15px var(--mono)}
+.done i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--green);font-style:normal;font-weight:700;font-size:13px}
+.done span{opacity:.75}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#0A0A0A;color:#fff;font-size:13.5px;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+
+.code{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin:22px 0 60px;padding:18px 24px;border:1px solid var(--line);border-radius:14px;background:var(--warm)}
+.code pre{margin:0;font:400 13px/1.7 var(--mono)}
+.code .c{color:#9A9A95}.code .s{color:var(--green)}
+.code p{font-size:13.5px;color:var(--gray);margin-bottom:6px}
+@media (max-width:900px){.window{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}.viewer{height:62vh;border-right:0;border-bottom:1px solid var(--line)}.out{height:62vh}.bar{flex-wrap:wrap}.drop{width:100%;padding:10px}.card{flex:1 1 44%}.nav-links{display:none}.head h1{font-size:30px}.code{grid-template-columns:1fr;overflow:auto}.row{grid-template-columns:minmax(0,120px) minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){.box,.row,.done{transition:none;animation:none}}
+.srcs{margin:-40px 0 50px;font-size:12.5px;color:var(--gray)}.srcs a{border-bottom:1px solid var(--line)}
+.mock{position:fixed;right:14px;bottom:14px;font:500 11px var(--mono);background:#0A0A0A;color:#fff;padding:5px 9px;border-radius:6px;opacity:.7;z-index:40}
+body.rec .mock{display:none}
+</style>
+</head>
+<body>
+<header class="nav"><div class="container nav-in">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" fill="none" stroke="#0E4D3C" stroke-width="2.2"><path d="M2.5 9.5h9M5.5 16h6M2.5 22.5h9" stroke-linecap="round"/><rect x="13" y="5" width="16.5" height="22" rx="2.5"/><path d="M13 12.3h16.5M13 19.7h16.5M21.25 5v22"/></svg>ReadAnyDoc</a>
+  <nav class="nav-links"><a href="../#product">Product</a><a href="../#extraction">Extraction</a><a class="on" href="./">Playground</a><a href="../#benchmarks">Benchmarks</a><a href="../docs/">Docs</a></nav>
+  <a class="btn btn-sm btn-green" href="https://github.com/arpitpatel25/ReadAnyDoc">★ Star on GitHub</a>
+</div></header>
+
+<section class="head"><div class="container head-in">
+  <div>
+    <h1>Watch it read a real document.</h1>
+    <p>Four real pages, read by ReadAnyDoc on Claude Haiku. Every value has a box on the page showing exactly where it came from.</p>
+  </div>
+  <div class="quota"><span>Recorded runs, shown unedited</span><a href="../docs/get-started/quickstart/">Run it on your own file</a></div>
+</div></section>
+
+<main class="container">
+  <div class="bar" id="bar">
+    <a class="drop" id="drop" href="../docs/get-started/quickstart/"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg><b>Your own PDF?</b><span>Runs on your key in 5 minutes</span></a>
+  </div>
+
+  <div class="window" id="win">
+    <section class="viewer">
+      <div class="pane-h"><span class="file" id="fname"></span><span id="fsrc"></span><span class="sp"></span><span class="status" id="status"><i></i><span id="stxt">ready</span></span></div>
+      <div class="stage" id="stage"><div class="page" id="page"><img id="pimg" alt=""><div class="beam" id="beam"></div></div></div>
+      <div class="done" id="done"><i>✓</i><b id="dn">0</b> values found, every one boxed <span id="dflag"></span></div>
+    </section>
+    <section class="out">
+      <div class="pane-h">
+        <div class="tabs"><button class="on" data-tab="fields">Fields</button><button data-tab="json">JSON</button><button data-tab="check">To check<span class="n" id="ncheck">0</span></button></div>
+        <span class="sp"></span><span class="counter"><b id="num">0</b>values</span>
+      </div>
+      <div class="body" id="fields"></div>
+      <div class="body" id="json" hidden></div>
+      <div class="body" id="check" hidden></div>
+      <div class="foot"><span id="fmodel"></span><span class="sep"></span><span>real run: <b id="fcost"></b> · <b id="fsec"></b></span><button class="btn btn-sm btn-line" id="replay">↻ Parse again</button><button class="btn btn-sm btn-line" id="copy" style="margin-left:0">Copy JSON</button></div>
+    </section>
+  </div>
+
+  <div class="code">
+    <div><p>The same result from your own code, on your own key:</p>
+<pre><span class="c"># pip install readanydoc</span>
+out = readanydoc.extract(<span class="s" id="cfile">"file.pdf"</span>, schema=YourFields, review=<span class="s">True</span>)
+out.data              <span class="c"># your fields</span>
+out.citations         <span class="c"># the box on the page for every value</span></pre></div>
+    <a class="btn btn-green" href="../docs/get-started/quickstart/">Get started</a>
+  </div>
+  <p class="srcs">Documents: US Consumer Financial Protection Bureau sample <a href="https://files.consumerfinance.gov/f/201311_cfpb_kbyo_closing-disclosure.pdf">Closing Disclosure</a> and <a href="https://files.consumerfinance.gov/f/201311_cfpb_kbyo_loan-estimate.pdf">Loan Estimate</a> (US government work), a 1904 Dunlap Printing Co. invoice and an 1893 US Mint record (both public domain, via Internet Archive). Each run used the default settings; the time and cost under the panel are what that run took. <a href="https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/showcase">Reproduce two of them</a>.</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const DOCS=[{"id": "closing_disclosure", "label": "Mortgage closing costs", "file": "closing-disclosure-p2.pdf", "src": "CFPB sample Closing Disclosure, page 2", "w": 1105, "h": 1430, "data": {"origination_charges_total": 1802.0, "origination_charges": [{"name": "0.25 % of Loan Amount (Points)", "paid_to": null, "borrower_paid_at_closing": 405.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Application Fee", "paid_to": null, "borrower_paid_at_closing": 300.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Underwriting Fee", "paid_to": null, "borrower_paid_at_closing": 1097.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}], "services_borrower_did_not_shop_for_total": 236.55, "services_borrower_did_not_shop_for": [{"name": "Appraisal Fee", "paid_to": "John Smith Appraisers Inc.", "borrower_paid_at_closing": null, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": 405.0}, {"name": "Credit Report Fee", "paid_to": "Information Inc.", "borrower_paid_at_closing": null, "borrower_paid_before_closing": 29.8, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Flood Determination Fee", "paid_to": "Info Co.", "borrower_paid_at_closing": 20.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Flood Monitoring Fee", "paid_to": "Info Co.", "borrower_paid_at_closing": 31.75, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Tax Monitoring Fee", "paid_to": "Info Co.", "borrower_paid_at_closing": 75.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Tax Status Research Fee", "paid_to": "Info Co.", "borrower_paid_at_closing": 80.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}], "services_borrower_did_shop_for_total": 2655.5, "services_borrower_did_shop_for": [{"name": "Pest Inspection Fee", "paid_to": "Pests Co.", "borrower_paid_at_closing": 120.5, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Survey Fee", "paid_to": "Surveys Co.", "borrower_paid_at_closing": 85.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Title \u2013 Insurance Binder", "paid_to": "Epsilon Title Co.", "borrower_paid_at_closing": 650.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Title \u2013 Lender's Title Insurance", "paid_to": "Epsilon Title Co.", "borrower_paid_at_closing": 500.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Title \u2013 Settlement Agent Fee", "paid_to": "Epsilon Title Co.", "borrower_paid_at_closing": 500.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Title \u2013 Title Search", "paid_to": "Epsilon Title Co.", "borrower_paid_at_closing": 800.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}], "total_loan_costs": 4694.05, "taxes_and_other_government_fees_total": 85.0, "taxes_and_other_government_fees": [{"name": "Recording Fees Deed: $40.00 Mortgage: $45.00", "paid_to": null, "borrower_paid_at_closing": 85.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Transfer Tax", "paid_to": "Any State", "borrower_paid_at_closing": null, "borrower_paid_before_closing": null, "seller_paid_at_closing": 950.0, "paid_by_others": null}], "prepaids_total": 2120.8, "prepaids": [{"name": "Homeowner's Insurance Premium ( 12 mo.)", "paid_to": "Insurance Co.", "borrower_paid_at_closing": 1209.96, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Mortgage Insurance Premium ( mo.)", "paid_to": null, "borrower_paid_at_closing": null, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Prepaid Interest ( $17.44 per day from 4/15/13 to 5/1/13 )", "paid_to": null, "borrower_paid_at_closing": 279.04, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Property Taxes ( 6 mo.)", "paid_to": "Any County USA", "borrower_paid_at_closing": 631.8, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}], "initial_escrow_payment_total": 412.25, "initial_escrow_payment": [{"name": "Homeowner's Insurance $100.83 per month for 2 mo.", "paid_to": null, "borrower_paid_at_closing": 201.66, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Mortgage Insurance per month for mo.", "paid_to": null, "borrower_paid_at_closing": null, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Property Taxes $105.30 per month for 2 mo.", "paid_to": null, "borrower_paid_at_closing": 210.6, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Aggregate Adjustment", "paid_to": null, "borrower_paid_at_closing": -0.01, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}], "other_total": 2400.0, "other": [{"name": "HOA Capital Contribution", "paid_to": "HOA Acre Inc.", "borrower_paid_at_closing": 500.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "HOA Processing Fee", "paid_to": "HOA Acre Inc.", "borrower_paid_at_closing": 150.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Home Inspection Fee", "paid_to": "Engineers Inc.", "borrower_paid_at_closing": 750.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}, {"name": "Home Warranty Fee", "paid_to": "XYZ Warranty Inc.", "borrower_paid_at_closing": null, "borrower_paid_before_closing": null, "seller_paid_at_closing": 450.0, "paid_by_others": null}, {"name": "Real Estate Commission", "paid_to": "Alpha Real Estate Broker", "borrower_paid_at_closing": null, "borrower_paid_before_closing": null, "seller_paid_at_closing": 5700.0, "paid_by_others": null}, {"name": "Real Estate Commission", "paid_to": "Omega Real Estate Broker", "borrower_paid_at_closing": null, "borrower_paid_before_closing": null, "seller_paid_at_closing": 5700.0, "paid_by_others": null}, {"name": "Title \u2013 Owner's Title Insurance (optional)", "paid_to": "Epsilon Title Co.", "borrower_paid_at_closing": 1000.0, "borrower_paid_before_closing": null, "seller_paid_at_closing": null, "paid_by_others": null}], "total_other_costs": 5018.05, "total_closing_costs": 9712.1, "loan_id": "123456789"}, "cites": [{"k": "origination_charges_total", "conf": "high", "b": [[0.5589, 0.0877, 0.0586, 0.0101]]}, {"k": "origination_charges[0].name", "conf": "high", "b": [[0.0862, 0.1016, 0.1772, 0.0101]]}, {"k": "origination_charges[0].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.1016, 0.0437, 0.0101]]}, {"k": "origination_charges[1].name", "conf": "high", "b": [[0.0833, 0.1142, 0.0866, 0.0101]]}, {"k": "origination_charges[1].borrower_paid_at_closing", "conf": "high", "b": [[0.5396, 0.1142, 0.0422, 0.0101]]}, {"k": "origination_charges[2].name", "conf": "high", "b": [[0.0833, 0.1268, 0.095, 0.0101]]}, {"k": "origination_charges[2].borrower_paid_at_closing", "conf": "high", "b": [[0.5283, 0.1268, 0.0534, 0.0101]]}, {"k": "services_borrower_did_not_shop_for_total", "conf": "high", "b": [[0.5644, 0.2038, 0.0477, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[0].name", "conf": "high", "b": [[0.0833, 0.2177, 0.0744, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[0].paid_to", "conf": "high", "b": [[0.2871, 0.2177, 0.1466, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[0].paid_by_others", "conf": "high", "b": [[0.8942, 0.2177, 0.0437, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[1].name", "conf": "high", "b": [[0.0833, 0.2304, 0.0948, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[1].paid_to", "conf": "high", "b": [[0.2871, 0.2304, 0.0883, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[1].borrower_paid_before_closing", "conf": "high", "b": [[0.6331, 0.2291, 0.0369, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[2].name", "conf": "high", "b": [[0.0833, 0.243, 0.1381, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[2].paid_to", "conf": "high", "b": [[0.2861, 0.243, 0.0402, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[2].borrower_paid_at_closing", "conf": "high", "b": [[0.5448, 0.243, 0.0369, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[3].name", "conf": "high", "b": [[0.0833, 0.2556, 0.1195, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[3].paid_to", "conf": "high", "b": [[0.2861, 0.2556, 0.0402, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[3].borrower_paid_at_closing", "conf": "high", "b": [[0.5448, 0.2556, 0.0369, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[4].name", "conf": "high", "b": [[0.0833, 0.2682, 0.1063, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[4].paid_to", "conf": "high", "b": [[0.2861, 0.2682, 0.0402, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[4].borrower_paid_at_closing", "conf": "high", "b": [[0.5448, 0.2682, 0.0369, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[5].name", "conf": "high", "b": [[0.0833, 0.2809, 0.1309, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[5].paid_to", "conf": "high", "b": [[0.2861, 0.2809, 0.0402, 0.0101]]}, {"k": "services_borrower_did_not_shop_for[5].borrower_paid_at_closing", "conf": "high", "b": [[0.5448, 0.2809, 0.0369, 0.0101]]}, {"k": "services_borrower_did_shop_for_total", "conf": "high", "b": [[0.5589, 0.3453, 0.0586, 0.0101]]}, {"k": "services_borrower_did_shop_for[0].name", "conf": "high", "b": [[0.0833, 0.3592, 0.1048, 0.0101]]}, {"k": "services_borrower_did_shop_for[0].paid_to", "conf": "high", "b": [[0.2866, 0.3592, 0.0476, 0.0101]]}, {"k": "services_borrower_did_shop_for[0].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.3592, 0.0437, 0.0101]]}, {"k": "services_borrower_did_shop_for[1].name", "conf": "high", "b": [[0.0833, 0.3718, 0.0589, 0.0101]]}, {"k": "services_borrower_did_shop_for[1].paid_to", "conf": "high", "b": [[0.2866, 0.3718, 0.0607, 0.0101]]}, {"k": "services_borrower_did_shop_for[1].borrower_paid_at_closing", "conf": "high", "b": [[0.5448, 0.3718, 0.0369, 0.0101]]}, {"k": "services_borrower_did_shop_for[2].name", "conf": "high", "b": [[0.0833, 0.3844, 0.1268, 0.0101]]}, {"k": "services_borrower_did_shop_for[2].paid_to", "conf": "high", "b": [[0.2866, 0.3844, 0.085, 0.0101]]}, {"k": "services_borrower_did_shop_for[2].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.3844, 0.0437, 0.0101]]}, {"k": "services_borrower_did_shop_for[3].name", "conf": "high", "b": [[0.0833, 0.397, 0.1621, 0.0101]]}, {"k": "services_borrower_did_shop_for[3].paid_to", "conf": "high", "b": [[0.2866, 0.397, 0.085, 0.0101]]}, {"k": "services_borrower_did_shop_for[3].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.397, 0.0437, 0.0101]]}, {"k": "services_borrower_did_shop_for[4].name", "conf": "high", "b": [[0.0833, 0.4097, 0.1536, 0.0101]]}, {"k": "services_borrower_did_shop_for[4].paid_to", "conf": "high", "b": [[0.2866, 0.4097, 0.085, 0.0101]]}, {"k": "services_borrower_did_shop_for[4].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.4097, 0.0437, 0.0101]]}, {"k": "services_borrower_did_shop_for[5].name", "conf": "high", "b": [[0.0833, 0.4223, 0.0977, 0.0101]]}, {"k": "services_borrower_did_shop_for[5].paid_to", "conf": "high", "b": [[0.2866, 0.4223, 0.085, 0.0101]]}, {"k": "services_borrower_did_shop_for[5].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.4223, 0.0437, 0.0101]]}, {"k": "total_loan_costs", "conf": "high", "b": [[0.5589, 0.4614, 0.0586, 0.0101]]}, {"k": "taxes_and_other_government_fees[0].name", "conf": "high", "b": [[0.0833, 0.5369, 0.3831, 0.0101]]}, {"k": "taxes_and_other_government_fees[0].borrower_paid_at_closing", "conf": "high", "b": [[0.5453, 0.5359, 0.0359, 0.0082]]}, {"k": "taxes_and_other_government_fees[1].name", "conf": "high", "b": [[0.0833, 0.5496, 0.065, 0.0101]]}, {"k": "taxes_and_other_government_fees[1].paid_to", "conf": "high", "b": [[0.2838, 0.5496, 0.0518, 0.0101]]}, {"k": "taxes_and_other_government_fees[1].seller_paid_at_closing", "conf": "high", "b": [[0.7144, 0.5496, 0.0437, 0.0101]]}, {"k": "prepaids_total", "conf": "high", "b": [[0.5589, 0.5634, 0.0586, 0.0101]]}, {"k": "prepaids[0].name", "conf": "high", "b": [[0.0833, 0.5773, 0.2408, 0.0101]]}, {"k": "prepaids[0].paid_to", "conf": "high", "b": [[0.3446, 0.5773, 0.0743, 0.0101]]}, {"k": "prepaids[0].borrower_paid_at_closing", "conf": "high", "b": [[0.5283, 0.5761, 0.0534, 0.0101]]}, {"k": "prepaids[1].name", "conf": "high", "b": [[0.0833, 0.59, 0.2142, 0.0101]]}, {"k": "prepaids[2].name", "conf": "high", "b": [[0.0833, 0.6026, 0.3205, 0.0101]]}, {"k": "prepaids[2].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.6013, 0.0437, 0.0101]]}, {"k": "prepaids[3].name", "conf": "high", "b": [[0.0833, 0.6152, 0.1335, 0.0101]]}, {"k": "prepaids[3].paid_to", "conf": "high", "b": [[0.2345, 0.6152, 0.091, 0.0101]]}, {"k": "prepaids[3].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.614, 0.0437, 0.0101]]}, {"k": "initial_escrow_payment_total", "conf": "high", "b": [[0.5644, 0.6417, 0.0477, 0.0101]]}, {"k": "initial_escrow_payment[0].name", "conf": "high", "b": [[0.0833, 0.6556, 0.3039, 0.0101]]}, {"k": "initial_escrow_payment[0].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.6556, 0.0437, 0.0101]]}, {"k": "initial_escrow_payment[1].name", "conf": "high", "b": [[0.0833, 0.6682, 0.3, 0.0101]]}, {"k": "initial_escrow_payment[2].name", "conf": "high", "b": [[0.0833, 0.6809, 0.3, 0.0101]]}, {"k": "initial_escrow_payment[2].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.6809, 0.0437, 0.0101]]}, {"k": "initial_escrow_payment[3].name", "conf": "high", "b": [[0.0833, 0.744, 0.1268, 0.0101]]}, {"k": "initial_escrow_payment[3].borrower_paid_at_closing", "conf": "high", "b": [[0.5585, 0.744, 0.0232, 0.0101]]}, {"k": "other_total", "conf": "high", "b": [[0.5589, 0.7579, 0.0586, 0.0101]]}, {"k": "other[0].name", "conf": "high", "b": [[0.085, 0.7718, 0.1419, 0.0101]]}, {"k": "other[0].paid_to", "conf": "high", "b": [[0.2866, 0.7718, 0.0742, 0.0101]]}, {"k": "other[0].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.7718, 0.0437, 0.0101]]}, {"k": "other[1].name", "conf": "high", "b": [[0.085, 0.7844, 0.1105, 0.0101]]}, {"k": "other[1].paid_to", "conf": "high", "b": [[0.2866, 0.7844, 0.0742, 0.0101]]}, {"k": "other[1].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.7844, 0.0437, 0.0101]]}, {"k": "other[2].name", "conf": "high", "b": [[0.085, 0.797, 0.1176, 0.0101]]}, {"k": "other[2].paid_to", "conf": "high", "b": [[0.2842, 0.797, 0.0772, 0.0101]]}, {"k": "other[2].borrower_paid_at_closing", "conf": "high", "b": [[0.538, 0.797, 0.0437, 0.0101]]}, {"k": "other[3].name", "conf": "high", "b": [[0.085, 0.8097, 0.1089, 0.0101]]}, {"k": "other[3].paid_to", "conf": "high", "b": [[0.2842, 0.8097, 0.0975, 0.0101]]}, {"k": "other[3].seller_paid_at_closing", "conf": "high", "b": [[0.7144, 0.8097, 0.0437, 0.0101]]}, {"k": "other[4].name", "conf": "high", "b": [[0.085, 0.8223, 0.1316, 0.0101]]}, {"k": "other[4].paid_to", "conf": "high", "b": [[0.2858, 0.8223, 0.1347, 0.0101]]}, {"k": "other[4].seller_paid_at_closing", "conf": "high", "b": [[0.7048, 0.8223, 0.0534, 0.0101]]}, {"k": "other[5].name", "conf": "high", "b": [[0.085, 0.8349, 0.1316, 0.0101]]}, {"k": "other[5].paid_to", "conf": "high", "b": [[0.2858, 0.8349, 0.1427, 0.0101]]}, {"k": "other[5].seller_paid_at_closing", "conf": "high", "b": [[0.7048, 0.8349, 0.0534, 0.0101]]}, {"k": "other[6].name", "conf": "high", "b": [[0.085, 0.8475, 0.217, 0.0101]]}, {"k": "other[6].paid_to", "conf": "high", "b": [[0.3372, 0.8475, 0.085, 0.0101]]}, {"k": "other[6].borrower_paid_at_closing", "conf": "high", "b": [[0.5283, 0.8475, 0.0534, 0.0101]]}, {"k": "total_other_costs", "conf": "low", "b": [[0.5589, 0.8741, 0.0586, 0.0101]]}, {"k": "total_closing_costs", "conf": "high", "b": [[0.5589, 0.9203, 0.0586, 0.0101]]}, {"k": "loan_id", "conf": "high", "b": [[0.8808, 0.9697, 0.0604, 0.0101]]}], "flags": [{"field": "taxes_and_other_government_fees_total", "flag": "not_found_on_page", "detail": "not printed in the document as returned: worked out, converted or assumed"}, {"field": "total_other_costs", "flag": "not_found_on_page", "detail": "not printed in the document as returned: worked out, converted or assumed"}], "blank_rows": 7, "cost": 0.014607, "seconds": 77.0, "model": "claude-haiku-5-5"}, {"id": "loan_estimate", "label": "Loan Estimate", "file": "loan-estimate.pdf", "src": "CFPB sample Loan Estimate", "w": 1105, "h": 1430, "data": {"lender": "FICUS BANK", "applicants": ["Michael Jones and Mary Stone"], "property_address": "456 Somewhere Avenue, Anytown, ST 12345", "sale_price": 180000.0, "loan_amount": 162000.0, "interest_rate_percent": 3.875, "monthly_principal_and_interest": 761.78, "loan_term": "30 years", "has_prepayment_penalty": true, "estimated_closing_costs": 8054.0, "estimated_cash_to_close": 16054.0}, "cites": [{"k": "lender", "conf": "high", "b": [[0.0693, 0.0434, 0.1859, 0.029]]}, {"k": "applicants[0]", "conf": "high", "b": [[0.1667, 0.1513, 0.2063, 0.0126]]}, {"k": "property_address", "conf": "high", "b": [[0.1667, 0.1967, 0.1655, 0.0278]]}, {"k": "sale_price", "conf": "high", "b": [[0.1667, 0.227, 0.0609, 0.0126]]}, {"k": "loan_amount", "conf": "high", "b": [[0.3235, 0.2879, 0.0869, 0.0177]]}, {"k": "interest_rate_percent", "conf": "high", "b": [[0.3235, 0.3201, 0.0698, 0.0177]]}, {"k": "monthly_principal_and_interest", "conf": "high", "b": [[0.3235, 0.3561, 0.0751, 0.0177]]}, {"k": "loan_term", "conf": "high", "b": [[0.5784, 0.1053, 0.0545, 0.0126]]}, {"k": "has_prepayment_penalty", "conf": "low", "b": [[0.0667, 0.256, 0.8658, 0.2498]]}, {"k": "estimated_closing_costs", "conf": "high", "b": [[0.3216, 0.8624, 0.0606, 0.0177]]}, {"k": "estimated_cash_to_close", "conf": "high", "b": [[0.3216, 0.9066, 0.0779, 0.0177]]}], "flags": [], "blank_rows": 0, "cost": 0.014099, "seconds": 48.9, "model": "claude-haiku-5-5"}, {"id": "invoice_1904", "label": "1904 printer\u2019s invoice", "file": "dunlap-invoice-1904.pdf", "src": "Dunlap Printing Co., 1904 scan", "w": 990, "h": 1647, "data": {"city": "Philadelphia", "date": "May 1st", "line_items": [{"description": "550 copies Pamphlet-Prices Realized at Sale John G. Mills Esq. 8 pages,7 printed tabular Matter, bound in back of catalogues", "amount": 28.5}, {"description": "600 copies coin Catalogues, 104 pages, 9 1/4 X 12-", "amount": null}, {"description": "Composition 104 pages, \u20ac", "amount": 159.12}, {"description": "Press Work, 14 forms,", "amount": 35.0}, {"description": "Press Work, Cover (Went to Press twice as per order)", "amount": 4.5}, {"description": "Time work, alterations, Machine 30 hrs.", "amount": 21.0}, {"description": "\" \" \" Hand 13 1/2 \"", "amount": 8.1}, {"description": "Binding based on 500 copies", "amount": 21.6}, {"description": "Extra putting plates, 96 copies,", "amount": 4.8}, {"description": "\" for paper charged to our account 8/20 ream,", "amount": 2.5}, {"description": "45 #15 Binders Boards", "amount": 4.0}, {"description": "12 #15 \" \"", "amount": 1.04}, {"description": "23 #15 \" \"", "amount": 2.08}], "total": null}, "cites": [{"k": "city", "conf": "high", "b": [[0.5469, 0.0284, 0.151, 0.0158]]}, {"k": "date", "conf": "high", "b": [[0.7538, 0.0316, 0.0801, 0.0103]]}, {"k": "line_items[0].description", "conf": "high", "b": [[0.1779, 0.2222, 0.5187, 0.0533]]}, {"k": "line_items[0].amount", "conf": "high", "b": [[0.8884, 0.2648, 0.0558, 0.0083]]}, {"k": "line_items[1].description", "conf": "high", "b": [[0.1773, 0.2853, 0.4445, 0.0304]]}, {"k": "line_items[2].description", "conf": "high", "b": [[0.1766, 0.3252, 0.2548, 0.0107]]}, {"k": "line_items[2].amount", "conf": "high", "b": [[0.8759, 0.3268, 0.0683, 0.0083]]}, {"k": "line_items[3].description", "conf": "high", "b": [[0.1753, 0.3481, 0.2449, 0.0103]]}, {"k": "line_items[3].amount", "conf": "high", "b": [[0.8884, 0.3493, 0.021, 0.0083]]}, {"k": "line_items[4].description", "conf": "high", "b": [[0.1753, 0.3658, 0.5213, 0.0304]]}, {"k": "line_items[4].amount", "conf": "high", "b": [[0.8995, 0.3891, 0.0446, 0.0083]]}, {"k": "line_items[5].description", "conf": "high", "b": [[0.1766, 0.4096, 0.457, 0.011]]}, {"k": "line_items[5].amount", "conf": "high", "b": [[0.8871, 0.4081, 0.023, 0.0146]]}, {"k": "line_items[6].description", "conf": "high", "b": [[0.4596, 0.4294, 0.1648, 0.013]]}, {"k": "line_items[6].amount", "conf": "high", "b": [[0.9002, 0.4317, 0.044, 0.0083]]}, {"k": "line_items[7].description", "conf": "high", "b": [[0.1753, 0.4507, 0.3185, 0.0118]]}, {"k": "line_items[7].amount", "conf": "high", "b": [[0.889, 0.453, 0.0204, 0.0079]]}, {"k": "line_items[8].description", "conf": "high", "b": [[0.1747, 0.4736, 0.3769, 0.0114]]}, {"k": "line_items[8].amount", "conf": "high", "b": [[0.9002, 0.4755, 0.0446, 0.0083]]}, {"k": "line_items[9].description", "conf": "high", "b": [[0.258, 0.4901, 0.438, 0.0154]]}, {"k": "line_items[9].amount", "conf": "high", "b": [[0.9002, 0.5154, 0.0433, 0.0083]]}, {"k": "line_items[10].description", "conf": "high", "b": [[0.1753, 0.5331, 0.2462, 0.0118]]}, {"k": "line_items[10].amount", "conf": "high", "b": [[0.9002, 0.5375, 0.0079, 0.0079]]}, {"k": "line_items[11].description", "conf": "high", "b": [[0.1733, 0.5521, 0.0703, 0.0166]]}, {"k": "line_items[11].amount", "conf": "high", "b": [[0.8989, 0.5588, 0.0433, 0.0083]]}, {"k": "line_items[12].description", "conf": "high", "b": [[0.1753, 0.571, 0.0689, 0.0178]]}, {"k": "line_items[12].amount", "conf": "high", "b": [[0.8976, 0.5734, 0.0085, 0.0166]]}], "flags": [], "blank_rows": 0, "cost": 0.005204, "seconds": 39.5, "model": "claude-haiku-5-5"}, {"id": "mint_letter_1893", "label": "1893 typed letter", "file": "mint-letter-1893.pdf", "src": "US Mint record, 1893 scan", "w": 1300, "h": 1611, "data": {"letterhead": "World's Columbian Exposition, United States Government Exhibit. Executive Office, Board of Management.", "place": "Jackson Park, Chicago, Ill.", "date": "Nov. 22nd. 1893.", "recipient_name": "Mr. O.S. Bosbyshell", "recipient_organisation": "U.S.Mint", "recipient_city": "Philadelphia, Pa.", "number_of_boxes": 4, "contents": "coins", "carrier": "United Express Co.", "shipped_on": "November 1st", "request": "Will you kindly sign receipt at the bottom of the invoice also the receipt on the back of the express Bills of Lading and return all papers to this office and oblige.", "signer_rank_and_role": "Capt. U.S. Army, In charge Transportation, U.S. Govt. Exhibits.", "file_number": "2801-1893"}, "cites": [{"k": "letterhead", "conf": "high", "b": [[0.3583, 0.056, 0.4062, 0.0696]]}, {"k": "place", "conf": "high", "b": [[0.4184, 0.1762, 0.2396, 0.0136]]}, {"k": "date", "conf": "high", "b": [[0.7206, 0.161, 0.1221, 0.015]]}, {"k": "recipient_name", "conf": "high", "b": [[0.107, 0.2407, 0.2462, 0.0158]]}, {"k": "recipient_organisation", "conf": "high", "b": [[0.1832, 0.2789, 0.1077, 0.0168]]}, {"k": "recipient_city", "conf": "high", "b": [[0.3073, 0.2795, 0.2093, 0.0193]]}, {"k": "contents", "conf": "high", "b": [[0.7985, 0.394, 0.0608, 0.014]]}, {"k": "carrier", "conf": "high", "b": [[0.296, 0.4323, 0.222, 0.0156]]}, {"k": "shipped_on", "conf": "high", "b": [[0.5716, 0.4321, 0.1605, 0.0154]]}, {"k": "request", "conf": "high", "b": [[0.1182, 0.4686, 0.8476, 0.0988]]}, {"k": "signer_rank_and_role", "conf": "high", "b": [[0.5916, 0.7351, 0.3144, 0.0942]]}, {"k": "file_number", "conf": "high", "b": [[0.1219, 0.8533, 0.1092, 0.0124]]}], "flags": [{"field": "number_of_boxes", "flag": "not_found_on_page", "detail": "not printed in the document as returned: worked out, converted or assumed"}], "blank_rows": 0, "cost": 0.001496, "seconds": 23.1, "model": "claude-haiku-5-5"}];
+const $=id=>document.getElementById(id);
+const win=$('win'),page=$('page'),stage=$('stage'),fields=$('fields');
+if(location.search.includes('rec'))document.body.classList.add('rec');
+let cur=null,run=0,pinned=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function get(data,path){let o=data;for(const p of path.replace(/\[(\d+)\]/g,'.$1').split('.')){if(o==null)return undefined;o=o[p]}return o}
+function fmt(v){if(v===null||v===undefined)return['null','c'];if(typeof v==='number')return[String(v),'num'];if(typeof v==='boolean')return[String(v),'num'];return['"'+v+'"','']}
+function keyHtml(k){const m=k.match(/^([^.\[]+)\[(\d+)\](?:\.(.+))?$/);return m?`<i>${+m[2]+1}.</i> ${esc(m[3]||'value')}`:esc(k)}
+const top0=k=>k.split(/[.\[]/)[0];
+function flagFor(d,k){return d.flags.find(f=>f.field===k)}
+
+// sample cards
+DOCS.forEach((d,i)=>{const b=document.createElement('button');b.className='card';b.dataset.i=i;
+  b.innerHTML=`<img src="img/${d.id}_thumb.jpg" alt=""><span><b>${d.label}</b><span><em>${d.cites.length} values</em> · ${d.src}</span></span>`;
+  b.onclick=()=>load(i);$('bar').appendChild(b)});
+
+function jsonHtml(v,ind=0){const p='  '.repeat(ind);
+  if(v===null)return'<span class="c">null</span>';
+  if(typeof v==='string')return`<span class="s">"${esc(v)}"</span>`;
+  if(typeof v!=='object')return`<span class="n">${v}</span>`;
+  if(Array.isArray(v))return v.length?'[\n'+v.map(x=>p+'  '+jsonHtml(x,ind+1)).join(',\n')+'\n'+p+']':'[]';
+  return'{\n'+Object.entries(v).map(([k,x])=>`${p}  <span class="key">"${k}"</span>: ${jsonHtml(x,ind+1)}`).join(',\n')+'\n'+p+'}'}
+
+function link(k,on){document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`).forEach(e=>e.classList.toggle('hot',on))}
+function pin(k,fromPage){
+  document.querySelectorAll('.pin').forEach(e=>e.classList.remove('pin'));document.querySelectorAll('.proof').forEach(e=>e.remove());
+  if(pinned===k){pinned=null;return} pinned=k;
+  const row=fields.querySelector(`.row[data-k="${CSS.escape(k)}"]`),c=cur.cites.find(c=>c.k===k);if(!row||!c)return;
+  row.classList.add('pin');
+  // proof crop: the exact region of the page this value was read from
+  const [l,t,w,h]=c.b[0],cw=row.clientWidth-36,pad=.012,fw=Math.max(w+pad*2,.42),B=cw/fw,asp=cur.h/cur.w;
+  const cx=Math.min(Math.max(l+w/2-fw/2,0),1-fw),fh=Math.max(h+pad*2,.035),ch=Math.min(fh*B*asp,150);
+  const pr=document.createElement('div');pr.className='proof';
+  pr.innerHTML=`<div style="height:${ch}px;background-image:url(img/${cur.id}.jpg);background-size:${B}px auto;background-position:${-cx*B}px ${-(t+h/2)*B*asp+ch/2}px"></div><p>page 1 · read from this spot${flagFor(cur,k)?' · '+esc(flagFor(cur,k).detail):''}</p>`;
+  row.appendChild(pr);
+  if(fromPage)row.scrollIntoView({block:'center',behavior:'smooth'});
+  else{const bx=page.querySelector(`.box[data-k="${CSS.escape(k)}"]`);bx&&stage.scrollTo({top:Math.max(0,bx.offsetTop-stage.clientHeight/2+60),behavior:'smooth'})}
+}
+
+function load(i){
+  const me=++run,d=cur=DOCS[i];pinned=null;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
+  $('fname').textContent=d.file;$('fsrc').textContent=d.src;$('cfile').textContent='"'+d.file+'"';
+  $('fmodel').textContent=d.model==='claude-haiku-5-5'?'Claude Haiku 5.5':d.model;$('fcost').textContent='$'+d.cost.toFixed(4);$('fsec').textContent=Math.round(d.seconds)+' s';
+  page.querySelectorAll('.box').forEach(b=>b.remove());fields.innerHTML='';$('num').textContent='0';$('done').classList.remove('show');
+  $('json').innerHTML='<div class="empty">reading…</div>';$('check').innerHTML='';$('ncheck').textContent='0';
+  win.classList.add('reading');$('stxt').textContent='reading page 1';
+  stage.scrollTop=0;
+  const img=$('pimg');img.onload=()=>{if(me===run)start(me,d)};img.src=`img/${d.id}.jpg`;
+  const maxW=Math.min(stage.clientWidth-44,(stage.clientHeight-44)*d.w/d.h*1.32);page.style.width=Math.max(420,maxW)+'px';
+  if(img.complete&&img.naturalWidth)img.onload();
+}
+function start(me,d){
+  const H=page.clientHeight,items=[...d.cites].sort((a,b)=>(a.b[0][1]-b.b[0][1])||(a.b[0][0]-b.b[0][0]));
+  const D=Math.min(4200,Math.max(2200,1400+items.length*30));
+  // boxes (hidden until the beam passes them)
+  const boxes={};
+  items.forEach(c=>c.b.forEach(([l,t,w,h])=>{const b=document.createElement('div');b.className='box'+(c.conf==='low'||flagFor(d,c.k)?' low':'');b.dataset.k=c.k;
+    b.style.cssText=`left:calc(${l*100}% - 3px);top:calc(${t*100}% - 2px);width:calc(${w*100}% + 6px);height:calc(${h*100}% + 4px)`;
+    b.onmouseenter=()=>link(c.k,true);b.onmouseleave=()=>link(c.k,false);b.onclick=()=>pin(c.k,true);page.appendChild(b);(boxes[c.k]=boxes[c.k]||[]).push(b)}));
+  $('beam').getAnimations().forEach(a=>a.cancel());
+  $('beam').animate([{opacity:1,transform:'translateY(-140px)'},{opacity:1,transform:`translateY(${H-140}px)`,offset:.97},{opacity:0,transform:`translateY(${H-120}px)`}],{duration:D,easing:'linear'});
+  // follow the beam if the page is taller than the pane
+  const over=H+44-stage.clientHeight;if(over>0){const t0=performance.now();(function f(now){if(me!==run)return;const p=Math.min(1,(now-t0)/D);stage.style.scrollBehavior='auto';stage.scrollTop=over*Math.max(0,(p-.35)/.65);if(p<1)requestAnimationFrame(f);else stage.style.scrollBehavior=''})(t0)}
+  let n=0,lastSec='';
+  items.forEach(c=>setTimeout(()=>{if(me!==run)return;
+    boxes[c.k].forEach(b=>{b.classList.add('on','fresh');setTimeout(()=>b.classList.remove('fresh'),650)});
+    const sec=top0(c.k);if(sec!==lastSec&&/\[/.test(c.k)){const s=document.createElement('div');s.className='sec';s.textContent=sec.replace(/_/g,' ');fields.appendChild(s)}lastSec=sec;
+    const [v,cls]=fmt(get(d.data,c.k)),fl=flagFor(d,c.k),low=c.conf==='low'||fl;
+    const r=document.createElement('div');r.className='row'+(low?' low':'');r.dataset.k=c.k;
+    r.innerHTML=`<span class="k">${keyHtml(c.k)}</span><span class="val ${cls}">${esc(v)}</span><span class="cite"><i></i>${fl?'worked out':c.conf==='low'?'low confidence':'p.1'}</span>`;
+    r.onmouseenter=()=>link(c.k,true);r.onmouseleave=()=>link(c.k,false);r.onclick=()=>pin(c.k,false);
+    fields.appendChild(r);fields.scrollTop=fields.scrollHeight;
+    const nu=$('num');nu.textContent=++n;nu.classList.remove('tick');void nu.offsetWidth;nu.classList.add('tick');
+  },(c.b[0][1]*H+10)/H*D*.97));
+  setTimeout(()=>{if(me!==run)return;finish(d)},D+200);
+}
+function finish(d){
+  win.classList.remove('reading');$('stxt').textContent='done';
+  $('json').innerHTML='<pre class="json">'+jsonHtml(d.data)+'</pre>';
+  const low=d.cites.filter(c=>c.conf==='low'&&!flagFor(d,c.k));
+  const fl=[...d.flags.map(f=>({k:f.field,t:f.flag==='not_found_on_page'?'This value is not printed on the page as returned. It was worked out, converted or assumed, so check it.':f.detail})),
+            ...low.map(c=>({k:c.k,t:'Low confidence: the answer is not printed as one word, so the box covers the area it was read from.'}))];
+  $('ncheck').textContent=fl.length;
+  $('check').innerHTML=(fl.length?fl.map(f=>`<div class="flag" data-f="${esc(f.k)}"><span>⚑</span><span><b>${esc(f.k)}</b><br>${esc(f.t)}</span></div>`).join(''):'<div class="flag ok"><span>✓</span><span>Nothing to check. Every value was read straight off the page.</span></div>')
+    +(d.blank_rows?`<p class="note">Also noted: ${d.blank_rows} blank numbered rows in the table were left out.</p>`:'');
+  $('check').querySelectorAll('.flag[data-f]').forEach(e=>e.onclick=()=>{tab('fields');const k=e.dataset.f;if(d.cites.find(c=>c.k===k)){if(pinned===k)pinned=null;pin(k,true)}});
+  $('dn').textContent=d.cites.length;$('dflag').textContent=fl.length?`· ${fl.length} to check`:'';
+  $('done').classList.add('show');setTimeout(()=>$('done').classList.remove('show'),3600);
+  fields.scrollTo({top:0,behavior:'smooth'});stage.scrollTo({top:0,behavior:'smooth'});
+  // one wave across every box so the whole page lights up once
+  [...page.querySelectorAll('.box')].forEach((b,i)=>setTimeout(()=>{b.classList.add('fresh');setTimeout(()=>b.classList.remove('fresh'),420)},i*7));
+}
+function tab(t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['fields','json','check'].forEach(id=>$(id).hidden=id!==t)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('replay').onclick=()=>load(DOCS.indexOf(cur));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+$('copy').onclick=()=>{navigator.clipboard.writeText(JSON.stringify(cur.data,null,2)).then(()=>toast('JSON copied'),()=>toast('Could not copy'))};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key>='1'&&e.key<='4')load(+e.key-1);if(e.key==='r')load(DOCS.indexOf(cur))});
+document.fonts.ready.then(()=>setTimeout(()=>load(0),400));
+</script>
+</body>
+</html>
