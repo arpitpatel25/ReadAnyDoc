@@ -468,3 +468,10 @@ code{font-family:var(--mono)}
 .section-dark .bl img{background:#fff;border-radius:3px;padding:1.5px;box-sizing:content-box}
 
 .hero-copy h1.h1-long{font-size:clamp(34px,4.1vw,54px);line-height:1.06;max-width:21ch}
+
+/* header never wraps: labels stay on one line, spacing tightens before the links collapse */
+.nav-links a,.menu-btn,.star-btn,.brand{white-space:nowrap}
+.star-btn{flex:none}
+@media (max-width:1240px){.nav-in{gap:22px}.nav-links{gap:20px}}
+@media (max-width:1080px){.nav-in{gap:16px}.nav-links{gap:15px}.nav-links a,.menu-btn{font-size:14px}}
+@media (max-width:1000px){.nav-links{display:none}.nav-in{justify-content:space-between}}
