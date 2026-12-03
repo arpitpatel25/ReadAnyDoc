@@ -16,6 +16,7 @@ where the other tool is the better choice.
 | [ReadAnyDoc vs LlamaParse](llamaparse.md) | price by tier, what is included, when LlamaParse fits | prices checked; accuracy not run by us |
 | [ReadAnyDoc vs Docling, Marker and MinerU](open-source-parsers.md) | licences, GPU needs, public benchmark scores | ours measured; others published by the benchmarks' authors |
 | [ReadAnyDoc vs Mistral OCR](mistral-ocr.md) | public benchmark scores, speed against accuracy | ours measured; Mistral's published by the benchmarks' authors |
+| [ReadAnyDoc vs LiteParse](liteparse.md) | speed against accuracy on hard pages; using both | ours measured; LiteParse's reported by its authors |
 | [ReadAnyDoc vs Unstructured](unstructured.md) | open source against open core, prices by strategy | prices checked; accuracy not run by us |
 | [ReadAnyDoc vs Extend](extend.md) | open source against a hosted platform: parse and extraction prices, what each includes | prices checked 2 Dec; accuracy not run by us |
 | [ReadAnyDoc vs Textract, Azure and Google Document AI](cloud-document-ai.md) | per-feature prices, what each returns | prices checked; accuracy not run by us |
