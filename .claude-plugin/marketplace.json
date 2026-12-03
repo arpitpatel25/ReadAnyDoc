@@ -6,7 +6,7 @@
     {
       "name": "readanydoc",
       "source": "./plugins/readanydoc",
-      "description": "Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for every value. Open source, runs on your own Anthropic key.",
+      "description": "Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for every value. Open source, runs on your own Anthropic key. Public benchmarks: 85.4 vs Reducto 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public).",
       "category": "productivity",
       "homepage": "https://readanydoc.com/"
     }
