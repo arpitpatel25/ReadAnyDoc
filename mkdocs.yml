@@ -129,6 +129,7 @@ nav:
     - Split a PDF packet and classify each document: use-cases/split-pdf-packet.md
     - Show where a value came from on the page: use-cases/show-source-on-page.md
     - Check extracted numbers before saving: use-cases/check-extracted-numbers.md
+    - Confidence score for every extracted field: use-cases/confidence-score-per-field.md
     - A million pages, cheapest: use-cases/million-pages-cost.md
     - Self-hosted for HIPAA data: use-cases/self-hosted-hipaa.md
   - Migrate from Reducto:
