@@ -122,6 +122,7 @@ nav:
     - Tables from PDFs: use-cases/tables-from-pdf.md
     - Garbled tables in LangChain, three fixes: use-cases/langchain-garbled-tables.md
     - PDF to Markdown for RAG: use-cases/pdf-to-markdown.md
+    - Multi-column research papers, clean text: use-cases/multi-column-papers.md
     - Scanned documents and handwriting: use-cases/scanned-documents.md
     - RAG wrong on scanned PDFs, the fix: use-cases/rag-scanned-pdf-wrong-answers.md
     - Contracts: use-cases/contracts.md
