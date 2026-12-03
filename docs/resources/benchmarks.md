@@ -14,6 +14,11 @@ Every score comes from the benchmark's own grader or from code; no model judges 
 bootstrap 95% intervals over pages. Per-document results are in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results), and every extraction run can
 be repeated with `readanydoc bench run <set>`.
 
+**Seen a different number somewhere?** The current olmOCR-bench score is **85.4**, from release 0.4.7 (22 November
+2026) on. Releases before that scored 84.2 to 84.3, and older articles, package pages and pull requests still quote
+those. Reducto's 80.9 is from the same run and has not changed. When two sources disagree, this page and the
+[changelog](changelog.md) are the ones kept current.
+
 ## Parsing
 
 | Benchmark | Measure | Reducto | ReadAnyDoc |
