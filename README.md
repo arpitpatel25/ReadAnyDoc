@@ -287,6 +287,9 @@ repository (*Watch, Custom, Releases*).
 
 See [CONTRIBUTING.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/CONTRIBUTING.md). Security reports: [SECURITY.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/SECURITY.md).
 
-## License
+## Pricing and license
 
-Apache-2.0. The layout model (Docling "heron") and the PP-OCR weights are Apache-2.0.
+ReadAnyDoc is free. The license is Apache-2.0: no subscription, no per-page fee, no paid tier. You pay only your
+own model provider for the pages it reads, about $0.003-0.005 a page with the default settings
+([pricing in full](https://readanydoc.com/docs/resources/pricing/)). The layout model (Docling "heron") and the
+PP-OCR weights are Apache-2.0 too.
