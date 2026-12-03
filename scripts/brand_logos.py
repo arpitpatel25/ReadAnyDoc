@@ -35,7 +35,7 @@ LOGO = dict(BRANDS)
 NAME_RE = re.compile(r"(?<![\w./-])(" + "|".join(re.escape(n) for n, _ in BRANDS) + r")(?![\w-]*\.(?:com|ai|io|org)\b)(?!\w)((?:['’]s|-[A-Za-z][\w-]*)?)")
 
 SKIP_TAGS = {"nav", "h1", "h2", "h3", "h4", "h5", "h6", "code", "pre", "script", "style", "title", "head", "svg", "textarea", "option", "select", "kbd", "samp"}
-SKIP_CLASS = re.compile(r"\b(md-nav|md-search|md-header|md-source|md-tabs|headerlink|md-footer__link|menu|nav-links|no-logos)\b")
+SKIP_CLASS = re.compile(r"\b(md-nav|md-search|md-header|md-source|md-tabs|headerlink|md-footer__link|menu|nav-links|star-btn|no-logos)\b")
 CONTAINERS = {"section", "header", "footer", "article", "nav"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
