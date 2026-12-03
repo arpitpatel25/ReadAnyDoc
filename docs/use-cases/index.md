@@ -28,6 +28,7 @@ Step-by-step guides. Each one works without ReadAnyDoc first, then shows the sho
 | [Tables come out garbled in LangChain](langchain-garbled-tables.md) | Why text loaders flatten tables, and three fixes with working Python, cheapest first. |
 | [Scanned invoices to JSON in Python](scanned-invoices-to-json.md) | Fields and line items from scanned invoices as JSON, with a check that the totals add up. |
 | [Bank statements to JSON with Claude](bank-statements-to-json.md) | Every transaction row, with a reconcile function that catches a missing or misread row. |
+| [Claude skips table rows in long PDFs](claude-misses-table-rows.md) | Why rows go missing without an error, a tested check that names the page that lost them, and reading long tables in parts. |
 | [Check extracted numbers before you save them](check-extracted-numbers.md) | Four checks that catch a wrong number an LLM pulled from a PDF. |
 | [A confidence score for every extracted field](confidence-score-per-field.md) | Where a per-field score can come from, what it measures, and Python that sends only the doubtful fields to a person. |
 | [Borderless tables into rows and columns](borderless-tables.md) | Why extractors return nothing on tables without lines, a tested pdfplumber function, and where it breaks. |
