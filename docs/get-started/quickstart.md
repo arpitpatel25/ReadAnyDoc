@@ -21,6 +21,8 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     ```
 
     Adds the small layout and OCR models that run on your CPU.
+    About 310 MB on disk for 64 packages (measured: 0.4.10, Python 3.13, macOS on Apple silicon); the largest
+    are `onnxruntime` and `opencv`. The first parse then downloads another 100-200 MB of model weights, once.
 
 === "Model only"
 
@@ -28,7 +30,7 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     pip install readanydoc
     ```
 
-    No local models. Use `mode="model-only"`.
+    No local models. Use `mode="model-only"`. About 100 MB on disk, nothing more to download.
 
 === "uv"
 
