@@ -29,6 +29,7 @@ Step-by-step guides. Each one works without ReadAnyDoc first, then shows the sho
 | [Scanned invoices to JSON in Python](scanned-invoices-to-json.md) | Fields and line items from scanned invoices as JSON, with a check that the totals add up. |
 | [Bank statements to JSON with Claude](bank-statements-to-json.md) | Every transaction row, with a reconcile function that catches a missing or misread row. |
 | [Check extracted numbers before you save them](check-extracted-numbers.md) | Four checks that catch a wrong number an LLM pulled from a PDF. |
+| [A confidence score for every extracted field](confidence-score-per-field.md) | Where a per-field score can come from, what it measures, and Python that sends only the doubtful fields to a person. |
 | [Show where a value came from on the page](show-source-on-page.md) | Draw the source box for an extracted value on the page image. |
 | [Clean text from multi-column research papers](multi-column-papers.md) | Why two-column PDFs come out scrambled, a PyMuPDF function that reads columns in order, and when to use a layout-aware parser. |
 | [Split a PDF packet into separate documents](split-pdf-packet.md) | Why page-count and bookmark splitting fail on scans, a rule-based splitter in Python, and a model that returns page ranges with a confidence. |
