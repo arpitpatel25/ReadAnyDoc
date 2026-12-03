@@ -131,10 +131,23 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 | Problem | Fix |
 |---|---|
 | `pip` says no matching distribution, or "requires a different Python" | You are on Python 3.14 or older than 3.12. Use 3.12 or 3.13 |
-| `authentication_error` or 401 from the provider | `ANTHROPIC_API_KEY` is missing or wrong in the shell that runs Python |
+| `authentication_error` or 401 from the provider | `ANTHROPIC_API_KEY` is wrong, or belongs to another provider |
+| No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: after two retries the library returns that text layer and records why in `result.warnings`. Set the key and run again |
 | A warning that the layout model is not installed | Install the engine extra: `pip install "readanydoc[engine]"` |
 | The first parse is slow | Model weights are downloading once; later runs are normal speed |
 | A page came back empty with a warning about content filtering | The model provider declined to return that page's text. Try another model for that document |
+
+### Check that the model actually read the page
+
+A missing key does not raise an exception on a PDF that has its own text. The parse comes back, quietly worse. Check the warnings before you trust a result:
+
+```python
+result = readanydoc.parse("invoice.pdf")
+if any("text layer used instead" in w for w in result.warnings):
+    raise RuntimeError("the model did not read this file: " + result.warnings[-1])
+```
+
+The warning mentions a `claude_cli` and a `cached` reader. Both are development-only readers; set the key instead, or point `READANYDOC_READER` at another model ([configuration](../deploy/configuration.md)).
 
 ## What's next
 
