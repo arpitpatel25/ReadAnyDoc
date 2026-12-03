@@ -32,6 +32,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [ReadAnyDoc vs LlamaParse](https://readanydoc.com/docs/compare/llamaparse/): price by tier and what is included
 - [ReadAnyDoc vs Docling, Marker and MinerU](https://readanydoc.com/docs/compare/open-source-parsers/): licences, GPU needs, public benchmark scores
 - [ReadAnyDoc vs Mistral OCR](https://readanydoc.com/docs/compare/mistral-ocr/)
+- [ReadAnyDoc vs LiteParse](https://readanydoc.com/docs/compare/liteparse/): LlamaIndex's open-source local parser; about 28 pages a second and no model bill against 85.4 vs 60.9 on olmOCR-bench (theirs reported by its authors); when to use both
 - [ReadAnyDoc vs Unstructured](https://readanydoc.com/docs/compare/unstructured/)
 - [ReadAnyDoc vs Textract, Azure and Google Document AI](https://readanydoc.com/docs/compare/cloud-document-ai/)
 - [Claude Haiku vs Reducto, measured](https://readanydoc.com/docs/compare/claude-vs-reducto/): plain Claude Haiku 82.2 vs Reducto 80.9 on olmOCR-bench at a fifth of the price; Reducto ahead on layout, forms, citations, speed

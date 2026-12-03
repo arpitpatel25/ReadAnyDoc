@@ -140,6 +140,7 @@ nav:
     - ReadAnyDoc vs LlamaParse: compare/llamaparse.md
     - ReadAnyDoc vs Docling, Marker and MinerU: compare/open-source-parsers.md
     - ReadAnyDoc vs Mistral OCR: compare/mistral-ocr.md
+    - ReadAnyDoc vs LiteParse: compare/liteparse.md
     - ReadAnyDoc vs Unstructured: compare/unstructured.md
     - ReadAnyDoc vs Extend: compare/extend.md
     - ReadAnyDoc vs cloud document AI: compare/cloud-document-ai.md
