@@ -134,7 +134,7 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 |---|---|
 | `pip` says no matching distribution, or "requires a different Python" | You are on Python 3.14 or older than 3.12. Use 3.12 or 3.13 |
 | `authentication_error` or 401 from the provider | `ANTHROPIC_API_KEY` is wrong, or belongs to another provider |
-| No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: after two retries the library returns that text layer and records why in `result.warnings`. Set the key and run again |
+| No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: each page's model read is tried three times (with no key each try fails at once, so this takes no extra time), then the library returns that page's text layer and records why in `result.warnings`. Set the key and run again |
 | A warning that the layout model is not installed | Install the engine extra: `pip install "readanydoc[engine]"` |
 | The first parse is slow | Model weights are downloading once; later runs are normal speed |
 | A page came back empty with a warning about content filtering | The model provider declined to return that page's text. Try another model for that document |
@@ -149,7 +149,9 @@ if any("text layer used instead" in w for w in result.warnings):
     raise RuntimeError("the model did not read this file: " + result.warnings[-1])
 ```
 
-The warning mentions a `claude_cli` and a `cached` reader. Both are development-only readers; set the key instead, or point `READANYDOC_READER` at another model ([configuration](../deploy/configuration.md)).
+The warning mentions a `claude_cli` and a `cached` reader. Both are development-only readers. With the default settings the library never switches to them on its own, and it does not use a Claude command-line tool installed on your machine; they run only if you set `READANYDOC_READER` to one of them yourself. Set the key instead, or point `READANYDOC_READER` at another model ([configuration](../deploy/configuration.md)).
+
+The key is read from the `ANTHROPIC_API_KEY` environment variable; `parse()` has no `api_key=` argument.
 
 ## What's next
 
