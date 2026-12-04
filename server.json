@@ -5,12 +5,12 @@
   "description": "Open-source document parsing for LLMs, a Reducto alternative: PDFs and scans to Markdown and fields.",
   "websiteUrl": "https://readanydoc.com/",
   "repository": {"url": "https://github.com/arpitpatel25/ReadAnyDoc", "source": "github"},
-  "version": "0.4.11",
+  "version": "0.4.12",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "readanydoc",
-      "version": "0.4.11",
+      "version": "0.4.12",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {"type": "named", "name": "--from", "value": "readanydoc[engine]==0.4.7"}

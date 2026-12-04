@@ -1,6 +1,6 @@
 [project]
 name = "readanydoc"
-version = "0.4.11"
+version = "0.4.12"
 description = "Open-source document parsing for LLMs, a Reducto alternative: parse and extract PDFs, scans and forms with Claude or any vision model"
 readme = "README.md"
 authors = [{ name = "readanydoc contributors" }]

@@ -58,7 +58,7 @@ ReadAnyDoc against Reducto on public benchmarks (olmOCR-bench with 0.4.7, OmniDo
 benchmark's own grader or from code (no AI judge). Details, per-document scores and caveats:
 [BENCHMARKS.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md).
 
-Scores change between versions. This table is as of 4 December 2026 (version 0.4.11). If you are reading an older
+Scores change between versions. This table is as of 4 December 2026 (version 0.4.12). If you are reading an older
 copy of this page, such as an earlier version's page on PyPI, the current numbers are at
 [readanydoc.com/docs/resources/benchmarks](https://readanydoc.com/docs/resources/benchmarks/).
 
