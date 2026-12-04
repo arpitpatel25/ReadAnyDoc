@@ -26,7 +26,8 @@ code{font-family:var(--mono)}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:500;text-decoration:none;border:1px solid transparent;transition:background .15s,border-color .15s}
 .btn-sm{height:36px;padding:0 16px;font-size:14px}
-.btn-green{background:var(--green);color:#fff}
+.btn-green,.btn-green:hover,.btn-green:visited{color:#fff}
+.btn-green{background:var(--green)}
 .btn-green:hover{background:var(--green-2)}
 .btn-line{border-color:var(--line);background:#fff}
 .btn-line:hover{border-color:#BDBDB8}
@@ -256,7 +257,7 @@ code{font-family:var(--mono)}
 .hero .actions{justify-content:flex-start}
 
 /* landing: chapters of the build */
-.chapters{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.chapters{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .chapters a{display:block;height:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;text-decoration:none;transition:border-color .15s}
 .chapters a:hover{border-color:var(--green)}
 .ch-n{font:500 12.5px var(--mono);color:var(--green)}
@@ -279,7 +280,7 @@ code{font-family:var(--mono)}
 .build-col p{margin:0 0 18px}
 .build-col ul{padding-left:22px;margin:0 0 18px}
 .build-col li{margin:8px 0}
-.build-col a{color:var(--green)}
+.build-col a:not(.btn){color:var(--green)}
 .build-col .beats{display:grid;grid-template-columns:96px 1fr;gap:10px 20px;margin:26px 0;padding:22px 24px;background:var(--warm);border:1px solid var(--line);border-radius:14px;font:15.5px/1.6 var(--sans)}
 .build-col .beats>b{font:500 12.5px/1.9 var(--mono)}
 .build-col .beats .sep{display:none}
@@ -297,7 +298,7 @@ code{font-family:var(--mono)}
 .build-col .small{font:14px/1.55 var(--sans);color:var(--gray)}
 .build-col footer{margin-top:64px;padding-top:28px;border-top:1px solid var(--line)}
 .build-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:40px}
-@media (max-width:600px){.build-col{font-size:17px;padding-top:56px}.build-col .beats{grid-template-columns:1fr}}
+@media (max-width:600px){.build-col{font-size:17px;padding-top:56px}.build-col .beats{grid-template-columns:1fr}.build-col table{display:block;overflow-x:auto}}
 
 /* hero: two columns, live example on the right */
 .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
