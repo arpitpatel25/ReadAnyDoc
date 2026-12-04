@@ -347,6 +347,240 @@ def _sec_filings(limit: Optional[int]) -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------- 10-K filings vs SEC XBRL (FinanceBench PDFs)
+
+# FinanceBench 10-K PDF (fiscal 2022) -> (SEC CIK, accession number), shortest first. Each accession is the only 10-K
+# whose facts' latest date is printed on the PDF's cover (checked 2026-12-04).
+SEC_10K = {
+    "APPLE_2022_10K": (320193, "0000320193-22-000108"), "AMAZON_2022_10K": (1018724, "0001018724-23-000004"),
+    "COSTCO_2022_10K": (909832, "0000909832-22-000021"), "NETFLIX_2022_10K": (1065280, "0001065280-23-000035"),
+    "ADOBE_2022_10K": (796343, "0000796343-23-000007"), "NIKE_2022_10K": (320187, "0000320187-22-000038"),
+    "MICROSOFT_2022_10K": (789019, "0001564590-22-026876"), "AMD_2022_10K": (2488, "0000002488-23-000047"),
+    "VERIZON_2022_10K": (732712, "0000732712-23-000012"), "GENERALMILLS_2022_10K": (40704, "0001193125-22-185257"),
+    "INTEL_2022_10K": (50863, "0000050863-23-000006"), "JOHNSON_JOHNSON_2022_10K": (200406, "0000200406-23-000016"),
+    "PFIZER_2022_10K": (78003, "0000078003-23-000024"), "WALMART_2022_10K": (104169, "0000104169-22-000012"),
+    "COCACOLA_2022_10K": (21344, "0000021344-23-000011"), "BOEING_2022_10K": (12927, "0000012927-23-000007"),
+    "CVSHEALTH_2022_10K": (64803, "0000064803-23-000009"), "3M_2022_10K": (66740, "0000066740-23-000014"),
+    "KRAFTHEINZ_2022_10K": (1637459, "0001637459-23-000009"), "PEPSICO_2022_10K": (77476, "0000077476-23-000007"),
+}
+
+
+def _sec_10k(limit: Optional[int]) -> list[dict]:
+    from . import sec
+    schema = _eb_schema("finance/10kq")
+    out = []
+    for name, (cik, accn) in list(SEC_10K.items())[:limit] if limit else SEC_10K.items():
+        out.append({"id": name, "file": str(fetch.github_file(FB_REPO, FB_REV, f"pdfs/{name}.pdf")), "schema": schema,
+                    "gold": {"accession": accn, "facts": sec.facts_of(fetch.sec_companyfacts(cik), accn)},
+                    "scorer": "sec"})
+    return out
+
+
+# ---------------------------------------------------------------- forms: FUNSD (EPFL) and XFUND (Microsoft)
+
+FORM_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "fields": {"type": "array", "description": "every filled-in field of the form: the printed label (the question) "
+                   "and the value written, typed or ticked against it, both copied exactly as on the page, in the "
+                   "form's own language. A label with several values or options gives one item per value",
+                   "items": {"type": "object", "properties": {"key": {"type": "string"}, "value": {"type": "string"}},
+                             "required": ["key", "value"]}},
+    },
+    "required": ["fields"],
+}
+FUNSD_REPO, FUNSD_REV = "guillaumejaume/FUNSD", "8905aca92b3181853307e2880e3d6f71dee8e9f3"
+XFUND_URL = "https://github.com/doc-analysis/XFUND/releases/download/v1.0/"
+XFUND_LANGS = ["zh", "ja", "es", "fr", "it", "de", "pt"]
+
+
+def _form_pairs(entities: list[dict]) -> dict:
+    """The labelled question -> answer links of a FUNSD/XFUND form, as key/value items."""
+    by_id = {e["id"]: e for e in entities}
+    pairs, seen = [], set()
+    for e in entities:
+        if e.get("label") != "question":
+            continue
+        for a, b in e.get("linking") or []:
+            ans = by_id.get(b) if a == e["id"] else None
+            if not ans or ans.get("label") != "answer":
+                continue
+            k, v = " ".join(e["text"].split()), " ".join(ans["text"].split())
+            if re.search(r"\w", k) and re.search(r"\w", v) and (k, v) not in seen:  # not a lone "$" or ":"
+                seen.add((k, v))
+                pairs.append({"key": k, "value": v})
+    return {"fields": pairs}
+
+
+def _funsd(limit: Optional[int]) -> list[dict]:
+    url = f"https://raw.githubusercontent.com/{FUNSD_REPO}/{FUNSD_REV}/dataset.zip"
+    base = fetch.root() / "github" / FUNSD_REPO.replace("/", "__") / FUNSD_REV
+    names = _zip_names(url, base / "_names.json")
+    stems = sorted(Path(n).stem for n in names if n.startswith("dataset/testing_data/annotations/") and n.endswith(".json"))
+    out = []
+    for s in stems[:limit] if limit else stems:
+        ann = json.loads(fetch.zip_member(url, f"dataset/testing_data/annotations/{s}.json",
+                                          base / "testing_data" / f"{s}.json").read_text())
+        img = fetch.zip_member(url, f"dataset/testing_data/images/{s}.png", base / "testing_data" / f"{s}.png")
+        out.append({"id": f"funsd_{s}", "file": str(img), "schema": FORM_SCHEMA, "gold": _form_pairs(ann["form"])})
+    return out
+
+
+def _zip_names(url: str, cache: Path) -> list[str]:
+    if not cache.exists():
+        import zipfile
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(zipfile.ZipFile(fetch._Ranges(url)).namelist()))
+    return json.loads(cache.read_text())
+
+
+def _xfund(limit: Optional[int]) -> list[dict]:
+    base = fetch.root() / "xfund" / "v1.0"
+    labels = {lang: json.loads(fetch._get(XFUND_URL + f"{lang}.val.json", base / f"{lang}.val.json").read_text())
+              for lang in XFUND_LANGS}
+    picked, i = [], 0  # one form per language in turn, so a small sample has every language
+    while (not limit or len(picked) < limit) and any(i < len(d["documents"]) for d in labels.values()):
+        for lang in XFUND_LANGS:
+            docs = labels[lang]["documents"]
+            if i < len(docs) and (not limit or len(picked) < limit):
+                picked.append((lang, docs[i]))
+        i += 1
+    out = []
+    for lang, d in picked:
+        img = fetch.zip_member(XFUND_URL + f"{lang}.val.zip", d["img"]["fname"], base / lang / d["img"]["fname"])
+        out.append({"id": f"xfund_{d['id']}", "file": str(img), "schema": FORM_SCHEMA, "gold": _form_pairs(d["document"]),
+                    "meta": {"language": lang}})
+    return out
+
+
+# ---------------------------------------------------------------- VRDU (Google Research, CC-BY-4.0)
+
+VRDU_REPO, VRDU_REV = "google-research-datasets/vrdu", "04a4df7ac5cc694e51c48115c03fe428f0e240cc"
+VRDU_SPLITS = {"registration-form": "FARA-lv2-mixed_template-train_10-test_300-valid_100-SD_0.json",
+               "ad-buy-form": "DeepForm-mixed_template-train_10-test_300-valid_100-SD_0.json"}
+REGISTRATION_SCHEMA = {
+    "type": "object",
+    "description": "a filing under the US Foreign Agents Registration Act (FARA)",
+    "properties": {
+        "registration_number": {"type": ["string", "null"], "description": "the registrant's FARA registration number"},
+        "registrant_name": {"type": ["string", "null"], "description": "the person or firm registering"},
+        "foreign_principal_name": {"type": ["string", "null"], "description": "the foreign principal the registrant "
+                                   "acts for"},
+        "signer_name": {"type": ["string", "null"], "description": "the person who signed the form"},
+        "signer_title": {"type": ["string", "null"], "description": "the signer's title"},
+        "file_date": {"type": ["string", "null"], "format": "date", "description": "the date the form was signed or "
+                      "filed"},
+    },
+}
+ADBUY_SCHEMA = {
+    "type": "object",
+    "description": "a TV station's contract or invoice for political advertising (FCC public file)",
+    "properties": {
+        "advertiser": {"type": ["string", "null"], "description": "the campaign or committee buying the airtime"},
+        "agency": {"type": ["string", "null"], "description": "the media agency placing the order"},
+        "product": {"type": ["string", "null"], "description": "the product or campaign the spots are for"},
+        "contract_number": {"type": ["string", "null"]},
+        "property": {"type": ["string", "null"], "description": "the TV station, by call sign"},
+        "tv_address": {"type": ["string", "null"], "description": "the station's address"},
+        "flight_from": {"type": ["string", "null"], "format": "date", "description": "first day of the campaign"},
+        "flight_to": {"type": ["string", "null"], "format": "date", "description": "last day of the campaign"},
+        "gross_amount": {"type": ["number", "null"], "description": "the total before agency commission"},
+        "line_items": {"type": "array", "items": {"type": "object", "properties": {
+            "channel": {"type": ["string", "null"]},
+            "program_description": {"type": ["string", "null"], "description": "the program or time slot"},
+            "start_date": {"type": ["string", "null"], "format": "date"},
+            "end_date": {"type": ["string", "null"], "format": "date"},
+            "amount": {"type": ["number", "null"], "description": "the line's total cost"}}}},
+    },
+}
+_VRDU_KEYS = {"foreign_principle_name": "foreign_principal_name", "registration_num": "registration_number",
+              "contract_num": "contract_number", "program_desc": "program_description",
+              "program_start_date": "start_date", "program_end_date": "end_date", "sub_amount": "amount"}
+_VRDU_DATES = {"file_date", "flight_from", "flight_to", "start_date", "end_date"}
+
+
+def _vrdu_date(text: str) -> Optional[str]:
+    """A date as annotated (an OCR span, sometimes with words around it), or None when no date can be read."""
+    from .grade import dates
+    flat = " ".join(text.split())
+    for s in (flat, text.strip().split("\n")[0].strip(), re.sub(r"\s*,\s*", ", ", flat)):
+        if dates(s):
+            return s
+    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+([A-Za-z]+),?\s+(\d{4})", flat, re.I)
+    if m and dates(f"{m[2]} {m[1]} {m[3]}"):
+        return f"{m[2]} {m[1]} {m[3]}"
+    return None
+
+
+def _vrdu_value(key: str, mentions: list) -> Optional[str]:
+    text = mentions[0][0] if mentions else ""
+    if key in _VRDU_DATES:
+        return _vrdu_date(text)
+    v = " ".join(text.split())
+    if key in ("gross_amount", "amount"):
+        from .grade import number
+        return number(v)
+    return v or None
+
+
+def _vrdu_gold(annotations: list) -> dict:
+    """VRDU's annotations ([entity, mentions], or [[line-item entities], [[one mention per entity]]]) in the
+    schema's shape; a date that cannot be read is left out of the key."""
+    gold: dict = {}
+    for ann in annotations:
+        if isinstance(ann[0], list):  # a line item
+            item = {}
+            for key, mention in zip(ann[0], ann[1][0] if ann[1] else []):
+                k = _VRDU_KEYS.get(key, key)
+                v = _vrdu_value(k, [mention])
+                if v is not None:
+                    item[k] = v
+            if item:
+                gold.setdefault("line_items", []).append(item)
+        else:
+            k = _VRDU_KEYS.get(ann[0], ann[0])
+            v = _vrdu_value(k, ann[1])
+            if v is not None and k not in gold:
+                gold[k] = v
+    return gold
+
+
+def _vrdu_keys(corpus: str) -> dict:
+    """filename -> answer key for the test split, from dataset.jsonl.gz (OCR included, so it is read once and the keys
+    are kept in a small file next to it)."""
+    import gzip
+    slim = fetch.root() / "github" / VRDU_REPO.replace("/", "__") / VRDU_REV / corpus / "_keys.json"
+    if not slim.exists():
+        split = fetch.github_file(VRDU_REPO, VRDU_REV, f"{corpus}/few_shot-splits/{VRDU_SPLITS[corpus]}")
+        test = json.loads(split.read_text())["test"]
+        keys, wanted = {}, set(test)
+        with gzip.open(fetch.github_file(VRDU_REPO, VRDU_REV, f"{corpus}/main/dataset.jsonl.gz"), "rt") as f:
+            for line in f:
+                r = json.loads(line)
+                if r["filename"] in wanted:
+                    keys[r["filename"]] = _vrdu_gold(r["annotations"])
+        slim.parent.mkdir(parents=True, exist_ok=True)
+        slim.write_text(json.dumps({n: keys[n] for n in test if n in keys}))
+    return json.loads(slim.read_text())
+
+
+def _vrdu(corpus: str, schema: dict) -> Callable[[Optional[int]], list[dict]]:
+    def load(limit: Optional[int]) -> list[dict]:
+        keys = _vrdu_keys(corpus)
+        out = []
+        for name in list(keys)[:limit] if limit else keys:
+            out.append({"id": re.sub(r"[^\w.-]+", "_", Path(name).stem)[:80],
+                        "file": str(fetch.github_file(VRDU_REPO, VRDU_REV, f"{corpus}/main/pdfs/{name}")),
+                        "schema": schema, "gold": keys[name]})
+        return out
+    return load
+
+
+def _taxforms(limit: Optional[int]) -> list[dict]:
+    from . import taxforms
+    return taxforms.load(limit)
+
+
 SETS: dict[str, TestSet] = {s.id: s for s in [
     TestSet("invoices", "Invoices", "invoices and credit notes",
             "digital PDFs in US/UK/EU/ZA formats, 6 currencies, VAT, credit notes, multi-page, freight, scans, phone "
@@ -389,6 +623,44 @@ SETS: dict[str, TestSet] = {s.id: s for s in [
             f"https://github.com/{FB_REPO}", 3, _sec_filings,
             note="Recall = tagged values found; precision = extracted company values the company also tagged (a "
                  "lower bound: untagged sub-lines count as wrong). Scorer: readanydoc/bench/sec.py."),
+    TestSet("sec-10k", "10-K annual reports checked against SEC data", "financial filings",
+            "income statement, balance sheet and cash-flow values (three years of results) of 20 companies' fiscal "
+            "2022 10-Ks (80-500 pages), against the numbers each company tagged itself in its SEC filing (XBRL)",
+            20, "PDFs: FinanceBench (CC-BY-NC-4.0, research use); answer key: SEC data, public domain",
+            f"https://github.com/{FB_REPO}", 2, _sec_10k,
+            note="Same scorer as sec-filings (readanydoc/bench/sec.py). Shortest first; PepsiCo's runs to 503 pages."),
+    TestSet("forms", "Scanned forms (FUNSD)", "forms",
+            "question/answer pairs of noisy scanned business forms (1980s-90s, typed and handwritten entries, "
+            "checkboxes), against the human-labelled links", 50,
+            "FUNSD licence: non-commercial, research and educational use only (EPFL)",
+            f"https://github.com/{FUNSD_REPO}", 10, _funsd,
+            note="The 50 forms of FUNSD's test part. Answer key: every labelled question -> answer link; a printed "
+                 "option list linked to its question counts as values too."),
+    TestSet("forms-multilingual", "Forms in seven languages (XFUND)", "forms",
+            "question/answer pairs of filled forms in Chinese, Japanese, Spanish, French, Italian, German and "
+            "Portuguese (typed and handwritten), copied in the form's language", 350,
+            "CC-BY-NC-SA-4.0 (Microsoft; non-commercial)", "https://github.com/doc-analysis/XFUND", 14, _xfund,
+            note="The 7 x 50 validation forms (XFUND's test part). Images are taken one by one out of the release "
+                 "archives, not downloaded whole. Same answer-key rules as `forms`."),
+    TestSet("registration-forms", "Foreign-agent registration filings (VRDU)", "government forms",
+            "registration number, registrant, foreign principal, signer, title and date from US Justice Department "
+            "FARA filings, 1940s typewritten scans to recent PDFs", 300, "CC-BY-4.0 (Google Research)",
+            f"https://github.com/{VRDU_REPO}", 10, _vrdu("registration-form", REGISTRATION_SCHEMA),
+            note="VRDU's mixed-template test split. Answer key: annotators' spans of the OCR text, so a few carry OCR "
+                 "errors; dates that cannot be read as a date are left out of the key."),
+    TestSet("ad-buy-forms", "Political TV ad contracts and invoices (VRDU)", "invoices and contracts",
+            "advertiser, agency, contract number, flight dates, station, gross amount and every line item "
+            "(program, dates, cost) of TV stations' political ad orders, dozens of layouts", 300,
+            "CC-BY-4.0 (Google Research)", f"https://github.com/{VRDU_REPO}", 10, _vrdu("ad-buy-form", ADBUY_SCHEMA),
+            note="VRDU's mixed-template test split (from FCC public files, as DeepForm). Answer key: annotators' spans "
+                 "of the OCR text, so a few carry OCR errors."),
+    TestSet("tax-forms", "US tax forms filled with known values", "tax forms",
+            "every box of W-2, 1099-NEC and W-9 forms, including checkboxes, half of them made to look scanned; the "
+            "answer key is the values the form was filled with", 60,
+            "Blank forms: IRS (US government work, public domain); values: invented by ReadAnyDoc",
+            "https://www.irs.gov/forms-instructions", 6, _taxforms,
+            note="Made on your machine from the IRS's fillable PDFs (checked by hash), so no answer key is labelled by "
+                 "hand. Generator: readanydoc/bench/taxforms.py."),
 ]}
 
 

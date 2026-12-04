@@ -4,6 +4,28 @@ One line per decision, with the reason, grouped by area in the order they were m
 earlier ones; the first section lists what changed for the first public release. Add a line here when you change
 the document format, a default, or a public interface.
 
+## More public test sets (2026-12-04)
+
+Six sets added to `readanydoc bench`, chosen for document types and conditions the catalogue lacked (forms, scans,
+non-English, government filings, checkboxes, annual reports): `sec-10k`, `forms` (FUNSD), `forms-multilingual`
+(XFUND), `registration-forms` and `ad-buy-forms` (VRDU), `tax-forms` (IRS forms filled with known values). Each is
+pinned (git commit, release tag, or a file hash for the IRS forms) and scored by code. Considered and left out:
+
+- **SROIE (receipts):** no licence on the data; the original needs a competition-site account. CORD already covers
+  receipts.
+- **WildReceipt:** no licence found.
+- **DocILE (invoices):** downloads need a token requested through a form; possible later if the owner requests one.
+- **Kleister-NDA and Kleister-Charity:** no licence in either repository; Charity's PDFs are 12 GB behind git-annex.
+- **DeepForm:** its documents are in VRDU's `ad-buy-forms` with cleaner labels.
+- **FATURA and other synthetic invoice sets:** more of what `invoices` already has.
+- **DocVQA:** questions and answers, not a schema; research licence behind a site account.
+- **FinTabNet, PubTabNet:** table-structure keys, a parsing task (RD-TableBench covers tables), not extraction.
+- **MIDV-2020 (identity documents):** multi-GB archives over FTP only.
+- **Bank statements, pay slips, bills of lading, medical and insurance forms:** no public set with a licence and a
+  field-level answer key was found. The `tax-forms` generator is the pattern to make them from public blank forms.
+- **Government tables published as PDF and CSV:** a good self-grading source, not built yet; sources need a stable,
+  pinnable copy.
+
 ## Quality round: what competitors point at, measured one by one (2026-11-25)
 
 Eight weak spots a competitor's blog posts point at. Each change was kept only if a full benchmark set improved and

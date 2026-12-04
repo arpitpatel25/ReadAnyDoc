@@ -51,6 +51,30 @@ citations, confidence) replays completely.
 | `long-documents` | 50 | Every row of long repeated tables in government and business reports (LongExtract) | CC-BY-4.0 |
 | `contracts` | 510 | Title, parties, agreement, effective and expiry dates, governing law, and whether 12 kinds of clause are present, against lawyers' answers (CUAD) | CC-BY-4.0 (The Atticus Project) |
 | `sec-filings` | 16 | Income statement, balance sheet and cash-flow values of 16 companies' 10-Qs (40-100 pages), checked against the numbers each company tagged itself in its SEC filing (XBRL): no hand-made answer key | PDFs: FinanceBench (CC-BY-NC-4.0, research use); answer key: SEC data, public domain |
+| `sec-10k` | 20 | The same check on 20 companies' fiscal 2022 annual reports (10-K, 80-500 pages, three years of results each) | PDFs: FinanceBench (CC-BY-NC-4.0, research use); answer key: SEC data, public domain |
+| `forms` | 50 | Question/answer pairs of noisy scanned business forms from the 1980s-90s, typed and handwritten entries (FUNSD test part) | FUNSD licence: non-commercial, research and educational use only |
+| `forms-multilingual` | 350 | Question/answer pairs of filled forms in Chinese, Japanese, Spanish, French, Italian, German and Portuguese, copied in the form's language (XFUND) | CC-BY-NC-SA-4.0 (non-commercial) |
+| `registration-forms` | 300 | Registration number, registrant, foreign principal, signer and date from US Justice Department foreign-agent (FARA) filings, from 1940s typewritten scans to recent PDFs (VRDU) | CC-BY-4.0 (Google Research) |
+| `ad-buy-forms` | 300 | Advertiser, agency, contract number, flight dates, station, gross amount and every line item of TV stations' political ad orders, dozens of layouts (VRDU, from FCC public files) | CC-BY-4.0 (Google Research) |
+| `tax-forms` | 60 | Every box of W-2, 1099-NEC and W-9 forms, checkboxes included, half made to look scanned. The forms are the IRS's own, filled on your machine with invented values, which are the answer key | Blank forms: IRS, public domain; values invented |
+
+Where each set comes from, and how its answer key is made:
+
+- **`sec-10k`**: the 10-K PDFs of [FinanceBench](https://github.com/patronus-ai/financebench); the key is every
+  value the company tagged in that filing in [SEC XBRL data](https://www.sec.gov/search-filings/edgar-application-programming-interfaces),
+  scored like `sec-filings` (`readanydoc/bench/sec.py`). Each PDF was matched to its filing by the date on its cover.
+- **`forms`**: [FUNSD](https://guillaumejaume.github.io/FUNSD/) (EPFL), the 50 forms of its test part. The key is
+  every labelled question -> answer link, so a printed list of options linked to a question counts as its values.
+- **`forms-multilingual`**: [XFUND](https://github.com/doc-analysis/XFUND) (Microsoft), the 50 validation forms of
+  each language, taken one image at a time out of the release archives. Same key rules as `forms`; a paragraph
+  labelled as several answers stays several values.
+- **`registration-forms`** and **`ad-buy-forms`**: [VRDU](https://github.com/google-research-datasets/vrdu)
+  (Google Research, [CC-BY-4.0](https://research.google/blog/advances-in-document-understanding/)), the documents of
+  its mixed-template test split. The key is the annotators' marked text, which comes from OCR, so a few values carry
+  OCR errors; dates that cannot be read as a date are left out of the key.
+- **`tax-forms`**: the IRS's fillable 2024 W-2 (Copy B), 1099-NEC (Copy B) and W-9, checked by hash, filled with
+  values from a seeded generator (`readanydoc/bench/taxforms.py`; social security numbers use area 666, which is
+  never issued). No answer key is labelled by hand.
 
 Each set is downloaded on first use into the ReadAnyDoc cache, pinned to a fixed revision. A run takes a sample by
 default (`--limit` to change it). Check a set's licence before using it.
@@ -130,5 +154,5 @@ print(summary["systems"], summary["report"])
 The parsing benchmarks (olmOCR-bench, OmniDocBench, RD-TableBench, FUNSD) were run with the scripts in
 [`research/benchmarks/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/research/benchmarks), with results in
 [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results). They are not part of `readanydoc bench`
-yet. Charts: `python research/benchmarks/charts.py run OUT` reads the 58 charts of ChartParse-Bench (CC-BY-4.0) with
+yet (the `forms` set uses FUNSD's forms for extraction, not its parsing score). Charts: `python research/benchmarks/charts.py run OUT` reads the 58 charts of ChartParse-Bench (CC-BY-4.0) with
 ReadAnyDoc's chart reader and scores the data points (about $0.003 a chart; `--replay` works there too).
