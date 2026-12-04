@@ -7,8 +7,8 @@ description: Which document extraction APIs return a source box for every extrac
 
 **A box is only a citation if the value is inside it.**
 We checked: on 20 invoices, 94.9% of ReadAnyDoc's boxes contained the cited value and 87.9% of Reducto's did. On
-10-Q filings it was 36.6% and 14.9%. Almost every API on this page returns boxes; almost none publishes how often
-they are right.
+10-Q filings it was 36.6% and 14.9%. Almost every API on this page returns boxes; in the documentation we read, none
+says how often they are right.
 
 Last checked: 4 December 2026. "Per its docs" means we read the vendor's documentation that day and did not run it.
 
