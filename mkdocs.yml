@@ -4,7 +4,7 @@ site_description: Documentation for ReadAnyDoc, the open-source alternative to R
 repo_url: https://github.com/arpitpatel25/ReadAnyDoc
 repo_name: arpitpatel25/ReadAnyDoc
 edit_uri: edit/main/docs/
-copyright: ReadAnyDoc, built by Unmute. Apache-2.0.
+copyright: ReadAnyDoc. Apache-2.0.
 docs_dir: docs
 site_dir: build/docs
 
