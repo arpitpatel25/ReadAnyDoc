@@ -131,6 +131,29 @@ function render(d){
       ${(d.goals||[]).map(g=>`<tr><td><b>${esc(g.goal)}</b><br><span class="muted">${esc(g.metric)}</span></td><td>${esc(g.baseline)}</td><td>${esc(g.target)}</td></tr>`).join('')}</table></div></div>
   </div>
 
+  ${d.tracker?`<div class="grid g2 sec">
+    <div class="card"><h2>Blockers</h2><p class="sub">Open now: what is stuck, who has to act, what it holds up.</p>
+      <div class="scroll"><table><tr><th>#</th><th>Who</th><th>Since</th><th>Stuck</th><th>Needs</th><th>Holds up</th></tr>
+      ${(d.tracker.blockers||[]).map(b=>`<tr><td>${esc(b.id)}</td><td><span class="pill ${b.who==='owner'?'missed':''}">${esc(b.who)}</span></td><td>${esc(b.since)}</td><td>${esc(b.what)}</td><td>${esc(b.ask)}</td><td>${esc(b.blocks)}</td></tr>`).join('')}</table></div></div>
+    <div class="card"><h2>Today by loop</h2><p class="sub">Planned, done and missed since midnight, as of ${esc(d.tracker.at)}.</p>
+      <div class="scroll"><table><tr><th>Loop</th><th>Planned</th><th>Done</th><th>Missed</th><th>Overdue</th><th>To come</th></tr>
+      ${Object.entries(d.tracker.loops||{}).sort().map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.planned-v.covered}</td><td>${v.done}</td><td>${v.missed?`<span class="pill missed">${v.missed}</span>`:0}</td><td>${v.overdue}</td><td>${v.to_come}</td></tr>`).join('')}</table>
+      <p class="sub" style="margin-top:10px">Missed and why</p><pre>${esc(Object.entries(d.tracker.loops||{}).flatMap(([k,v])=>v.why.map(w=>k+' '+w)).join('\n')||'Nothing missed.')}</pre></div></div>
+  </div>
+  <div class="grid g2 sec" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="card"><h2>Cited pages: where each one stands</h2><p class="sub">${d.tracker.targets_total} third-party pages the AIs cited.</p>
+      <table><tr><th>Stage</th><th>Pages</th></tr>${['unread','pitch ready','pitched','names us','read, no action','no fit','no contact','blocked'].filter(k=>d.tracker.funnel[k]).map(k=>`<tr><td>${k}</td><td>${d.tracker.funnel[k]}</td></tr>`).join('')}</table></div>
+    <div class="card"><h2>Email</h2><p class="sub">Pitches from arpit@readanydoc.com.</p>
+      <table><tr><td>Sent</td><td>${d.tracker.mail.sent_total} (${d.tracker.mail.sent_today} today)</td></tr><tr><td>Addresses</td><td>${d.tracker.mail.addresses}</td></tr><tr><td>Replies</td><td>${d.tracker.mail.replies}</td></tr>
+      ${Object.entries(d.tracker.mail.outcomes||{}).map(([k,v])=>`<tr><td>&nbsp;&nbsp;${esc(k)}</td><td>${v}</td></tr>`).join('')}<tr><td>Follow-ups due</td><td>${(d.tracker.mail.followups_due||[]).length}</td></tr></table>
+      <p class="sub" style="margin-top:10px">Listings</p><table>${Object.entries(d.tracker.listings||{}).sort().map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')}</table></div>
+    <div class="card"><h2>What worked</h2><p class="sub">Every time an AI named us on a question that does not name us, and the page it came through.</p>
+      <div class="scroll"><table><tr><th>Day</th><th>AI</th><th>Question</th><th>Via</th></tr>${(d.tracker.wins||[]).map(w=>`<tr><td>${esc(w.day)}</td><td>${esc(E[w.engine]||w.engine)}</td><td>${esc(w.q)}</td><td>${esc(w.via)}</td></tr>`).join('')||'<tr><td colspan="4">None yet.</td></tr>'}</table></div>
+      <p class="sub" style="margin-top:10px">Search index</p><pre>${esc(Object.keys(d.tracker.index||{}).length?JSON.stringify(d.tracker.index,null,1):'No reading yet.')}</pre></div>
+  </div>
+  <div class="card sec"><h2>Shipped actions and their result</h2><p class="sub">Each shipped plan item with what happened after.</p>
+    <div class="scroll"><table><tr><th>Item</th><th>Shipped</th><th>Result</th><th>What</th></tr>${(d.tracker.shipped||[]).slice().reverse().map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.shipped)}</td><td>${esc(p.result)}</td><td>${esc(p.title)}</td></tr>`).join('')}</table></div></div>`:''}
+
   <div class="card sec"><h2>Every question, every engine</h2><p class="sub">Y named · N not named · for branded questions: OK correct, WRONG or UNKNOWN. Hover a cell for who was named and the pages cited. Dashed = not asked yet. Bold rows are in focus.</p>
     <div class="scroll" style="max-height:520px"><table><tr><th>#</th><th>Kind</th><th>Question</th>${Object.keys(E).map(k=>`<th title="${E[k]}">${k}</th>`).join('')}</tr>
     ${d.grid.map(g=>`<tr><td class="mono">${g.n}</td><td><span class="pill">${({C:'category',H:'versus',J:'job',A:'agent',B:'branded'})[g.cohort]||g.cohort}</span></td><td>${focusQ.has(g.n)?'<b>':''}${esc(g.q)}${focusQ.has(g.n)?'</b>':''}</td>
