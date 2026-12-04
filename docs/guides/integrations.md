@@ -11,15 +11,20 @@ in HTML, and carries its page number, so answers can point back to the page.
 ## LangChain
 
 ```bash
-pip install "readanydoc[engine,langchain]"
+pip install langchain-readanydoc
 ```
 
 ```python
-from readanydoc.integrations.langchain import ReadAnyDocLoader
+from langchain_readanydoc import ReadAnyDocLoader
 
 docs = ReadAnyDocLoader("report.pdf").load()          # one Document per page
 docs[0].metadata                                       # {"source": "report.pdf", "page": 1}
 ```
+
+`langchain-readanydoc` is the LangChain package ([PyPI](https://pypi.org/project/langchain-readanydoc/)); it installs
+ReadAnyDoc with the engine. A list of files works too: `ReadAnyDocLoader(["a.pdf", "b.docx"])`. The same loader is
+also inside the main package as `readanydoc.integrations.langchain.ReadAnyDocLoader`
+(`pip install "readanydoc[engine,langchain]"`).
 
 Tables arriving as loose lines from another loader? [Why, and three fixes](../use-cases/langchain-garbled-tables.md).
 

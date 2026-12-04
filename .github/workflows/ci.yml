@@ -18,3 +18,5 @@ jobs:
       - run: uv python install ${{ matrix.python }}
       - run: uv sync --extra engine --extra mcp --locked --python ${{ matrix.python }}
       - run: uv run --python ${{ matrix.python }} pytest -q
+      - name: langchain-readanydoc tests
+        run: uv run --python ${{ matrix.python }} --with langchain-core --with ./integrations/langchain-readanydoc pytest -q integrations/langchain-readanydoc/tests
