@@ -2012,6 +2012,7 @@ dependencies = [
     { name = "python-docx" },
     { name = "python-multipart" },
     { name = "python-pptx" },
+    { name = "pyyaml" },
     { name = "rapidfuzz" },
     { name = "uvicorn" },
 ]
@@ -2061,6 +2062,7 @@ requires-dist = [
     { name = "python-docx", specifier = ">=1.1" },
     { name = "python-multipart", specifier = ">=0.0.9" },
     { name = "python-pptx", specifier = ">=1.0" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "rapidfuzz", specifier = ">=3" },
     { name = "rapidocr", marker = "extra == 'engine'", specifier = ">=3.10" },
     { name = "uvicorn", specifier = ">=0.29" },

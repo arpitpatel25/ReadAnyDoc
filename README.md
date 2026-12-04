@@ -232,6 +232,25 @@ readanydoc bench mine ./my_docs --schema schema.json --answers ./answer_keys   #
 Your own keys, a cost estimate before anything runs, scoring by code against answer keys, and an HTML report with
 every system's citations on the page. [Guide](https://readanydoc.com/docs/guides/testing/).
 
+## Eval sets from your own documents
+
+You probably already hold an answer key: the values your team typed or approved for past documents. Turn them into
+an eval set and score any parser on it, by code, on your machine:
+
+```bash
+readanydoc evals init my-invoices --docs ./invoices --truth export.csv    # documents + your records
+readanydoc evals run my-invoices                                          # ReadAnyDoc on it
+readanydoc evals run my-invoices --outputs ./other_parser_results         # or results you already have
+```
+
+```python
+r = readanydoc.extract("invoice.pdf", Invoice, eval_set="my-invoices")    # capture from live use
+readanydoc.evals.add_feedback(r.id, expected={"total": 1575.0})           # a checked value becomes a test case
+```
+
+Public sets run the same way (`readanydoc evals list`). Guide:
+[Eval sets from your own documents](https://readanydoc.com/docs/guides/evals/).
+
 ## How it works
 
 Each page goes through a fixed sequence of stages (`readanydoc/pipeline/`): intake (file type, pages), triage

@@ -5,6 +5,7 @@
     readanydoc serve [--port 8000]
     readanydoc cleanup
     readanydoc bench list | run <set> [--systems a,b] [--limit N] | mine <folder> --schema s.json
+    readanydoc evals init <name> --docs <folder> --truth <file> | run <name> | view <name> | list
 """
 
 from __future__ import annotations
@@ -129,6 +130,111 @@ def _cleanup(args: argparse.Namespace) -> int:
 def _mcp(args) -> int:
     from .mcp_server import main as run
     run()
+    return 0
+
+
+def _evals(args: argparse.Namespace) -> int:
+    from . import evals
+    cmd = args.evals_cmd
+    if cmd == "list":
+        mine = evals.list_datasets()
+        if args.json:
+            print(json.dumps({"yours": [{"name": d.name, "examples": len(d.examples()), "pending": len(d.pending()),
+                                         "folder": str(d.folder)} for d in mine], "public": evals.public_sets()}, indent=1))
+            return 0
+        print(f"Your eval sets ({evals.root()}):")
+        for d in mine:
+            print(f"  {d.name:24} {len(d.examples()):5} examples  {len(d.pending()):4} waiting for feedback")
+        if not mine:
+            print("  none yet: readanydoc evals init <name> --docs <folder> --truth <file>")
+        print("\nPublic eval sets (downloaded on first use, pinned revisions):")
+        for r in evals.public_sets():
+            print(f"  {r['id']:24} {r['documents']:5} docs  {r['document_type']:28} {r['licence']}")
+        return 0
+    if cmd == "pull":
+        n = evals.pull(args.name, args.limit)
+        print(f"{args.name}: {n} documents ready in the cache")
+        return 0
+    if cmd == "init":
+        fields = json.loads(open(args.fields).read()) if args.fields else None
+        r = evals.init(args.name, args.docs, args.truth, schema=args.schema, fields=fields,
+                       instructions=args.instructions, id_column=args.id_column, copy=args.copy)
+        ds = r["dataset"]
+        print(f"{ds.name}: {r['examples']} examples in {ds.folder}")
+        for col, f in r["fields"].items():
+            print(f"  {col:28} -> {f}")
+        for col in r["unmapped_columns"]:
+            print(f"  {col:28} -> (not mapped: set it under fields: in {ds.folder / 'evals.yaml'} and run init again)")
+        if r["truth_without_document"]:
+            print(f"  {len(r['truth_without_document'])} rows without a document, e.g. {r['truth_without_document'][:3]}")
+        if r["documents_without_truth"]:
+            print(f"  {len(r['documents_without_truth'])} documents without true values, e.g. {r['documents_without_truth'][:3]}")
+        return 0
+    if cmd == "add":
+        ds = evals.get_dataset(args.name)
+        exp = args.expected
+        expected = json.loads(open(exp[1:]).read() if exp.startswith("@") else exp)
+        ex = ds.add_example(args.doc, expected, copy=args.copy, id=args.id)
+        print(f"{ds.name}: added {ex['id']} ({len(ds.examples())} examples)")
+        return 0
+    if cmd == "pending":
+        for d in ([evals.get_dataset(args.name)] if args.name else evals.list_datasets()):
+            for r in d.pending():
+                print(f"{d.name:24} {r['id']}  {r['time']}  {r.get('name') or ''}")
+        return 0
+    if cmd == "feedback":
+        exp = args.expected
+        expected = json.loads(open(exp[1:]).read() if exp.startswith("@") else exp) if exp else None
+        ex = evals.add_feedback(args.id, expected, correct=True if args.correct else (False if args.drop else None),
+                                eval_set=args.name)
+        print(f"added example {ex['id']}" if ex else "dropped")
+        return 0
+    if cmd == "view":
+        rep = evals.latest_report(args.name)
+        if not rep:
+            print(f"no run of {args.name!r} yet: readanydoc evals run {args.name}")
+            return 1
+        print(rep)
+        if not args.no_open:
+            import webbrowser
+            webbrowser.open(rep.resolve().as_uri())
+        return 0
+    # run
+    specs = [x.strip() for x in args.system.split(",") if x.strip()] if args.system else None
+    if getattr(args, "replay", None):
+        import os
+        os.environ["READANYDOC_REPLAY_DIR"] = os.path.abspath(args.replay)
+    plan = evals.prepare(args.name, specs, args.outputs, args.limit, args.out)
+    est = plan["estimate"]
+    live = [n for n, usd in est["estimated_usd"].items() if usd > 0 and n not in plan["not_ready"]]
+    print(f"{plan['title']}: {est['documents']} documents, {est['pages']} pages")
+    for name, usd in est["estimated_usd"].items():
+        why = plan["not_ready"].get(name)
+        print(f"  {name:28} " + (f"about ${usd:.2f}" if usd else "no model call") + (f"   SKIPPED: {why}" if why else ""))
+    if live and not args.yes:
+        if not sys.stdin.isatty():
+            print("Not run: add --yes to confirm the cost when there is no terminal to ask.")
+            return 2
+        if input("Run it? [y/N] ").strip().lower() not in ("y", "yes"):
+            return 1
+    summary = evals.run_prepared(plan, budget_usd=args.budget, workers=args.workers)
+    print()
+    for name, r in summary["systems"].items():
+        if r.get("recall") is None:
+            print(f"{name:28} no scored documents (failed {r.get('failed', 0)})")
+            continue
+        print(f"{name:28} values found {100 * r['recall']:.1f}%  right {100 * (r.get('precision') or 0):.1f}%  "
+              f"documents all right {100 * (r.get('exact_documents') or 0):.0f}%  failed {r.get('failed', 0)}"
+              + (f"  cost/doc ${r['cost_per_document_usd']:.4f}" if r.get("cost_per_document_usd") else ""))
+    wrong = evals.failures(summary["out"])
+    for w in wrong[:args.show]:
+        print(f"  {w['system']}: {w['example']}: {w['field']} expected {w['expected']!r}, got {w['got']!r}")
+    if len(wrong) > args.show:
+        print(f"  ... {len(wrong) - args.show} more wrong values in the report")
+    print(f"\nReport: {summary['report']}")
+    if args.fail_under is not None and (summary.get("score") is None or 100 * summary["score"] < args.fail_under):
+        print(f"FAILED: values found {100 * (summary.get('score') or 0):.1f}% is under --fail-under {args.fail_under}")
+        return 1
     return 0
 
 
@@ -287,6 +393,55 @@ def main(argv: list[str] | None = None) -> int:
     rs = bs.add_parser("rescore", help="score a finished run again and rewrite its report (no model call)")
     rs.add_argument("out", help="the results folder of a run")
     b.set_defaults(fn=_bench)
+
+    e = sub.add_parser("evals", help="eval sets from your own documents and records (and public ones), scored by code")
+    es = e.add_subparsers(dest="evals_cmd", required=True)
+    q = es.add_parser("list", help="your eval sets and the public ones")
+    q.add_argument("--json", action="store_true")
+    q = es.add_parser("init", help="build an eval set from a folder of documents and their true values")
+    q.add_argument("name")
+    q.add_argument("--docs", required=True, help="a folder of documents")
+    q.add_argument("--truth", required=True, help="the true values: a CSV, JSON or JSONL file (one row per document, "
+                                                  "named in a 'file' column), or a folder of <file stem>.json")
+    q.add_argument("--schema", help="a JSON Schema file (default: written from the truth's columns)")
+    q.add_argument("--fields", help="a JSON file mapping truth columns to schema fields (default: drafted by name)")
+    q.add_argument("--id-column", help="the truth column that names the document (default: file, filename, ...)")
+    q.add_argument("--instructions", help="instructions for every system")
+    q.add_argument("--copy", action="store_true", help="copy the documents into the eval set")
+    q = es.add_parser("run", help="run an eval set (yours or a public one) and score it")
+    q.add_argument("name")
+    q.add_argument("--system", help="comma-separated systems (default: readanydoc; see readanydoc bench list)")
+    q.add_argument("--outputs", help="a folder of saved results from any parser, <example id>.json, to score "
+                                     "(no model call)")
+    q.add_argument("--limit", type=int)
+    q.add_argument("--budget", type=float, help="stop starting new documents once this many dollars are spent")
+    q.add_argument("--workers", type=int, default=4)
+    q.add_argument("--out", help="results folder (default: <eval set>/runs/<time>)")
+    q.add_argument("--yes", action="store_true", help="do not ask before spending")
+    q.add_argument("--fail-under", type=float, metavar="PCT", help="exit 1 when values found is under this percent (CI)")
+    q.add_argument("--show", type=int, default=10, help="wrong values to print (default 10)")
+    q.add_argument("--replay", metavar="DIR", help="record model calls in DIR and answer repeats from it")
+    q = es.add_parser("view", help="open the report of the latest run")
+    q.add_argument("name")
+    q.add_argument("--no-open", action="store_true", help="print the path only")
+    q = es.add_parser("add", help="add one document and its true values")
+    q.add_argument("name")
+    q.add_argument("--doc", required=True)
+    q.add_argument("--expected", required=True, help="the true values as JSON, or @file.json")
+    q.add_argument("--id")
+    q.add_argument("--copy", action="store_true")
+    q = es.add_parser("pending", help="captured extractions waiting for feedback")
+    q.add_argument("name", nargs="?")
+    q = es.add_parser("feedback", help="give the true values for a captured extraction")
+    q.add_argument("id", help="the extraction's id (result.id)")
+    q.add_argument("--expected", help="the true values you checked, as JSON or @file.json")
+    q.add_argument("--correct", action="store_true", help="the whole output was checked and is right")
+    q.add_argument("--drop", action="store_true", help="discard the captured extraction")
+    q.add_argument("--name", help="the eval set (default: found by id)")
+    q = es.add_parser("pull", help="download a public eval set into the cache")
+    q.add_argument("name")
+    q.add_argument("--limit", type=int)
+    e.set_defaults(fn=_evals)
 
     args = ap.parse_args(argv)
     return args.fn(args)

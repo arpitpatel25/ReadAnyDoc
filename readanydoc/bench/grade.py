@@ -5,7 +5,8 @@ the same value:
 
 - numbers: equal within 0.5% (or 0.01 for small values), whatever the printed form ("$1,575.00", "1.575,00",
   "60.000" as sixty thousand, "(200)" as -200);
-- dates: the same day, whatever the format ("2026-03-09", "09/03/2026" read both ways, "March 9, 2026");
+- dates: the same day, whatever the format ("2026-03-09", "09/03/2026" read both ways, "March 9, 2026",
+  "9-Mar-2026", "9th March 26");
 - booleans: equal;
 - text: equal after case, spacing and punctuation are ignored, or, for text longer than 20 characters, a fuzzy
   match of 90 or more (rapidfuzz ``token_sort_ratio``).
@@ -88,12 +89,16 @@ def dates(v: Any) -> set:
         a, b, y = int(m[1]), int(m[2]), int(m[3])
         y = y + 2000 if y < 100 else y
         out |= {(y, a, b), (y, b, a)}
-    m = re.fullmatch(r"(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})", s) or None
+    m = re.fullmatch(r"(\d{4})[/.](\d{1,2})[/.](\d{1,2})", s)
+    if m:
+        out.add((int(m[1]), int(m[2]), int(m[3])))
+    sep, year = r"\.?[\s\-/.]+", lambda y: int(y) + 2000 if len(y) == 2 else int(y)
+    m = re.fullmatch(rf"(\d{{1,2}})(?:st|nd|rd|th)?{sep}([a-z]+){sep}(\d{{4}}|\d{{2}})", s)  # 28-Mar-2026, 1st March 26
     if m and m[2] in _MONTHS:
-        out.add((int(m[3]), _MONTHS[m[2]], int(m[1])))
-    m = re.fullmatch(r"([a-z]+)\.?\s+(\d{1,2})\s+(\d{4})", s)
+        out.add((year(m[3]), _MONTHS[m[2]], int(m[1])))
+    m = re.fullmatch(rf"([a-z]+){sep}(\d{{1,2}})(?:st|nd|rd|th)?{sep}(\d{{4}}|\d{{2}})", s)
     if m and m[1] in _MONTHS:
-        out.add((int(m[3]), _MONTHS[m[1]], int(m[2])))
+        out.add((year(m[3]), _MONTHS[m[1]], int(m[2])))
     valid = set()
     for y, mo, d in out:
         try:

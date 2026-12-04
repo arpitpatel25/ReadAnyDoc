@@ -4,6 +4,9 @@ Compare ReadAnyDoc with Reducto, with a plain model call, or with its own other 
 your own documents. Each system uses your own key. Every score comes from code comparing the output with an answer
 key; no model judges anything.
 
+To build a test set from your own documents and the values you already hold for them, and keep it growing from
+live use, see [Eval sets from your own documents](evals.md).
+
 ```bash
 pip install "readanydoc[engine]"
 export ANTHROPIC_API_KEY=...        # for ReadAnyDoc and for a plain model call

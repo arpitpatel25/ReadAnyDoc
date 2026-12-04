@@ -101,6 +101,8 @@ class Citation(BaseModel):
 
 
 class ExtractResult(BaseModel):
+    id: str = Field("", description="this extraction's id; pass it to readanydoc.evals.add_feedback when the "
+                                    "extraction was captured into an eval set")
     data: Any = Field(description="an instance of the schema class when one was given and the result validates; "
                                   "otherwise a dict")
     citations: dict[str, list[Citation]] = Field(default_factory=dict,
@@ -154,7 +156,7 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
             alternatives: Union[bool, list[str]] = False, derived_values: bool = True,
             part_tokens: Optional[int] = None, parse: bool = True,
             fill_required: Union[bool, str, list[str]] = "choices",
-            left_out_warnings: bool = True) -> ExtractResult:
+            left_out_warnings: bool = True, eval_set: Optional[str] = None) -> ExtractResult:
     """Extract the fields of ``schema`` (a JSON Schema dict or a pydantic model class) from a document.
 
     ``instructions`` is the system prompt for the extraction model. ``array_extract`` processes long documents in
@@ -179,6 +181,10 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
     ``left_out_warnings`` (default True): ``warnings`` also lists printed values the output left out, a field
     that is empty while the document prints a value for it, or a table row missing from a list that took the
     table's other rows. Found by code, no model call; ``False`` turns it off. The same checks are in ``review``.
+
+    ``eval_set`` (or the environment variable ``READANYDOC_EVAL_SET``): keep this document and its output, on your
+    machine, as a candidate for that eval set. It becomes a scored example once
+    ``readanydoc.evals.add_feedback(result.id, expected=...)`` gives the true values (see ``readanydoc.evals``).
     """
     from .tasks import extract as extract_task
     from .tasks.llm import get_llm
@@ -209,6 +215,7 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
         if not parse and type(llm).__name__ != "AnthropicAPILLM":
             raise ValueError("parse=False needs an Anthropic API extraction model (it sends the PDF as a document)")
         raw = extract_task.run(doc, config, llm=llm, options=None if parse else {"direct": direct})
+        run_id = _capture_for_evals(eval_set, path, json_schema, raw, citations, instructions, source, filename)
     result = raw.get("result")
     if isinstance(result, list) and len(result) == 1:  # Reducto's shape without citations: one object per document
         result = result[0]
@@ -219,12 +226,27 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
             data = schema_class.model_validate(data)
         except Exception as e:  # keep the extracted values; say why they are not an instance
             warnings.append(f"result does not validate against {schema_class.__name__}: {e}")
-    return ExtractResult(data=data, citations=cites, usage=_usage(doc, time.time() - t0), warnings=warnings,
-                         review=raw.get("review") or [],
+    return ExtractResult(id=run_id, data=data, citations=cites, usage=_usage(doc, time.time() - t0),
+                         warnings=warnings, review=raw.get("review") or [],
                          alternatives=raw.get("alternatives") or {}, raw=raw)
 
 
 # ---------------------------------------------------------------- internals
+
+def _capture_for_evals(eval_set: Optional[str], path: str, json_schema: dict, raw: dict, citations: bool,
+                       instructions: Optional[str], source: Any, filename: Optional[str]) -> str:
+    """The extraction's id; with an eval set named (argument or READANYDOC_EVAL_SET), the document and its output
+    are kept as a candidate while the local file still exists."""
+    from .evals import store
+    run_id = store.new_run_id()
+    if eval_set or os.environ.get("READANYDOC_EVAL_SET"):
+        result = raw.get("result")
+        if isinstance(result, list) and len(result) == 1:
+            result = result[0]
+        name = filename or (os.path.basename(str(source)) if isinstance(source, (str, os.PathLike)) else None)
+        store.capture_extraction(eval_set, run_id, path, json_schema, _unwrap(result, citations)[0], instructions, name)
+    return run_id
+
 
 def _run_pipeline(path: str, *, mode: str, model: str, effort: Optional[str], model_options: Optional[dict],
                   handwriting_model: Optional[str], handwriting_effort: Optional[str],
