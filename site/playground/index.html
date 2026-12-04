@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes tick{from{transform:scale(1.3)}}
 .body{flex:1;overflow:auto;min-height:0}
 .sec{position:sticky;top:0;z-index:1;padding:9px 18px 5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8E8E88;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid #F0EFEC}
-.row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 18px;border-bottom:1px solid #F3F2EF;cursor:pointer;animation:rowin .3s cubic-bezier(.2,.8,.2,1) both}
+.row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 18px;border-bottom:1px solid #F3F2EF;cursor:pointer;animation:rowin var(--rin,.3s) cubic-bezier(.2,.8,.2,1) both}
 @keyframes rowin{from{opacity:0;transform:translateX(14px);background:var(--cite)}}
 .row.hot{background:var(--green-soft)}
 .row.low.hot{background:var(--amber-soft)}
@@ -262,6 +262,7 @@ function load(i){
 function start(me,d){
   const H=page.clientHeight,items=[...d.cites].sort((a,b)=>(a.b[0][1]-b.b[0][1])||(a.b[0][0]-b.b[0][0]));
   const D=Math.min(6500,Math.max(2200,1400+items.length*30));
+  fields.style.setProperty('--rin',items.length>120?'.06s':'.3s');
   // boxes (hidden until the beam passes them)
   const boxes={};
   items.forEach(c=>c.b.forEach(([l,t,w,h])=>{const b=document.createElement('div');b.className='box'+(c.conf==='low'||flagFor(d,c.k)?' low':'')+(c.area?' area':'');b.dataset.k=c.k;
