@@ -104,6 +104,7 @@ nav:
       - File types: guides/file-types.md
       - Test it yourself: guides/testing.md
       - Eval sets from your documents: guides/evals.md
+      - Public eval sets: guides/eval-sets.md
       - LangChain and LlamaIndex: guides/integrations.md
   - Use cases:
     - Overview: use-cases/index.md

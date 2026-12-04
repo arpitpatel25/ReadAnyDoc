@@ -140,3 +140,12 @@ def test_partial_truth_scores_only_its_fields(world):
     ds.add_example(world / "invoices" / "inv-1.pdf", {"total": 1575})
     row = evals.run("part", outputs=world / "outs")["systems"]["outputs-outs"]
     assert row["recall"] == 1.0 and row["precision"] == 1.0  # invoice_no and issued are not judged
+
+
+def test_the_public_sets_page_matches_the_catalogue():
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    assert subprocess.run([sys.executable, str(root / "scripts" / "eval_sets_doc.py"), "--check"]).returncode == 0, \
+        "docs/guides/eval-sets.md is out of date: uv run python scripts/eval_sets_doc.py"

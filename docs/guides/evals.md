@@ -175,7 +175,9 @@ readanydoc evals pull receipts        # download into the cache
 readanydoc evals run receipts --limit 10
 ```
 
-The sets, what each tests and how they are scored: [Test it yourself](testing.md).
+Every set, who made it and its licence: [Public eval sets](eval-sets.md). The same documents are on Hugging Face
+as [ReadAnyDoc Evals](https://huggingface.co/datasets/arpitpatel25/readanydoc-evals), in one format, for use without
+ReadAnyDoc.
 
 ## Python reference
 
