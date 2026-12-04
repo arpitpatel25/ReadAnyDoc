@@ -8,6 +8,9 @@
 parse and extract documents with vision models, on your own machine and your own model account.
 Reducto-compatible, built by Unmute. Website: https://readanydoc.com/
 
+The name is one word, ReadAnyDoc (PyPI: `readanydoc`). It is not AnyDoc, Firecrawl's anydoc or Read AI;
+those are unrelated projects.
+
 Head to head: [ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/) (85.4 against 80.9 on olmOCR-bench,
 about a third of the price, and where Reducto still wins).
 
@@ -30,6 +33,10 @@ print(result.markdown)
 All 11 fields are right, and every box is a citation ReadAnyDoc returned. A yes/no answer that is not printed as one
 word is marked low confidence instead of pretending. A faded 1904 invoice is in the same folder:
 [examples/showcase](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/showcase/). If it looks useful, ⭐ star the repo.
+
+A small project to copy from: [invoice-to-json-with-citations](https://github.com/arpitpatel25/invoice-to-json-with-citations),
+one script that turns an invoice into JSON and draws the box each value was read from. For LangChain there is
+[`langchain-readanydoc`](https://pypi.org/project/langchain-readanydoc/).
 
 ## Is it better than Reducto?
 
