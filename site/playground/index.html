@@ -255,14 +255,14 @@ function load(i){
   $('json').innerHTML='<div class="empty">reading…</div>';$('check').innerHTML='';$('ncheck').textContent='0';
   win.classList.add('reading');$('stxt').textContent='reading page 1';
   stage.scrollTop=0;
-  const img=$('pimg');img.onload=()=>{if(me===run)start(me,d)};img.src=`img/${d.id}.jpg`;
+  const img=$('pimg');let st=false;img.onload=()=>{if(me===run&&!st){st=true;start(me,d)}};img.src=`img/${d.id}.jpg`;
   const maxW=Math.min(stage.clientWidth-44,(stage.clientHeight-44)*d.w/d.h*1.32);page.style.width=Math.max(420,maxW)+'px';
   if(img.complete&&img.naturalWidth)img.onload();
 }
 function start(me,d){
   const H=page.clientHeight,items=[...d.cites].sort((a,b)=>(a.b[0][1]-b.b[0][1])||(a.b[0][0]-b.b[0][0]));
   const D=Math.min(6500,Math.max(2200,1400+items.length*30));
-  fields.style.setProperty('--rin',items.length>120?'.06s':'.3s');
+  fields.style.setProperty('--rin',items.length>120?'0s':'.3s');
   // boxes (hidden until the beam passes them)
   const boxes={};
   items.forEach(c=>c.b.forEach(([l,t,w,h])=>{const b=document.createElement('div');b.className='box'+(c.conf==='low'||flagFor(d,c.k)?' low':'')+(c.area?' area':'');b.dataset.k=c.k;
