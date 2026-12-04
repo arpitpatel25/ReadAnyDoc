@@ -41,6 +41,8 @@ jobs:
         run: python3 scripts/site_llms.py _site
       - name: Add logos next to well-known names
         run: python3 scripts/brand_logos.py _site
+      - name: Add Cloudflare Web Analytics
+        run: python3 scripts/web_analytics.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
