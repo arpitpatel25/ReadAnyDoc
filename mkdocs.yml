@@ -159,6 +159,7 @@ nav:
     - Unstructured alternatives, open source: compare/unstructured-alternatives.md
     - Chunkr alternatives after the shutdown: compare/chunkr-alternatives.md
     - Extend alternatives: compare/extend-alternatives.md
+    - Extraction APIs with citations and bounding boxes: compare/extraction-apis-citations-bounding-boxes.md
     - Switch in one URL: migrate/from-reducto.md
     - Compatibility, route by route: migrate/compatibility.md
     - Differences and limits: migrate/differences.md
