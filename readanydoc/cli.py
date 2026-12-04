@@ -217,7 +217,11 @@ def _evals(args: argparse.Namespace) -> int:
             return 2
         if input("Run it? [y/N] ").strip().lower() not in ("y", "yes"):
             return 1
-    summary = evals.run_prepared(plan, budget_usd=args.budget, workers=args.workers)
+    try:
+        summary = evals.run_prepared(plan, budget_usd=args.budget, workers=args.workers)
+    except RuntimeError as err:  # no system can run (a key is not set)
+        print(f"Not run: {err}")
+        return 2
     print()
     for name, r in summary["systems"].items():
         if r.get("recall") is None:
