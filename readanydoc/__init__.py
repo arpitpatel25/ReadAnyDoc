@@ -3,7 +3,7 @@
 Use it as a library (``readanydoc.parse``, ``readanydoc.extract``) or run the server (``readanydoc serve``).
 """
 
-__version__ = "0.4.10"
+__version__ = "0.4.11"
 
 from .library import (Block, BoundingBox, Citation, ExtractResult, ParseResult, Usage,  # noqa: E402
                       extract, parse)

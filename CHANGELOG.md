@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.11 (2026-12-04)
+
+Documentation only; parsing and extraction are unchanged from 0.4.10.
+
+- The newest package page carries the results as of 4 December 2026 (olmOCR-bench 85.4 against Reducto's 80.9,
+  OmniDocBench text error 0.050, layout block types 83.4%). Pages of older versions on PyPI keep the numbers of their
+  day (0.4.6 shows 84.3); the current numbers are always at https://readanydoc.com/docs/resources/benchmarks/.
+- Reducto's speed given as about 4 s a page everywhere, matching the median in BENCHMARKS.md (some pages said 5).
+- README: consulting is available (arpit@readanydoc.com); the software stays free, with no paid tier.
+
 ## 0.4.10 (2026-12-01)
 
 Documentation and metadata only; parsing and extraction are unchanged from 0.4.9.
