@@ -611,3 +611,23 @@ those values, grows it from live use, and scores any system by the bench's code 
   feedback as approval and as correction, `--fail-under`, `assert_eval` under pytest, and a public set.
 - Not done: capture in the HTTP server; a Hugging Face organisation for the public sets (they stay pinned to their
   sources).
+- `enhance.read_figures` (off by default, and it stays off: most documents carry their content in text and tables,
+  and it costs a model call per figure). A plain parse writes one line about a figure; measured on 24 generated
+  figures with known answers (305 facts: flowcharts, organisation charts, system diagrams, bar, line and pie charts,
+  tables as images, timelines) that keeps 32% of the facts, and 10 of 39 arrows on three flowcharts of a WHO
+  guideline checked by hand. With the setting on: 96.7% and 38 of 39. Timelines are the weak kind (72%): bar ends
+  read against month labels.
+- One instruction for every figure, naming output forms (connections as `A -> B`, values as a table, other text),
+  not figure types. A branch per type (flowchart, bar chart, Gantt...) never ends; the forms are few. It matched
+  the chart-only reader on bar and pie charts.
+- Figures are found by the layout model's picture boxes plus the figure blocks located as ink, not by the words of
+  the reader's note. The older figure prompt (`enhance.agentic`) only reaches blocks `is_figure` recognises, a word
+  list without "flowchart" in it: on eight WHO figure pages it reached one figure of seven. That path is unchanged.
+- The reading replaces the blocks inside the figure's box (the note, the labels copied out one by one) instead of
+  being added next to them: with both on the page, extraction from one WHO flowchart fell from 10 of 11 arrows to 4,
+  the two versions disagreeing. Replaced blocks are kept in `page.properties` and put back when the stage runs
+  again without the setting. A reading shorter than 60% of the text it would replace is dropped.
+- Reading the whole page for its figure, without a crop, was tried: equal on clean pages, 10 of 16 arrows in one of
+  two runs on a dense page. The crop at 200 dpi was stable.
+- Not measured: figures in scans and photos, figures the layout model misses (2 of 25 on the WHO guideline), speed.
+

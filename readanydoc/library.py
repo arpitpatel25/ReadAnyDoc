@@ -125,18 +125,21 @@ def parse(source: Source, *, mode: str = "engine", model: str = DEFAULT_MODEL, e
           model_options: Optional[dict[str, Any]] = None, handwriting_model: Optional[str] = _UNSET,
           handwriting_effort: Optional[str] = None, handwriting_options: Optional[dict[str, Any]] = None,
           pages: Optional[list[int]] = None, citations: bool = False, filename: Optional[str] = None,
-          options: Optional[dict[str, Any]] = None, timeout: Optional[float] = None) -> ParseResult:
+          options: Optional[dict[str, Any]] = None, timeout: Optional[float] = None,
+          read_figures: bool = False) -> ParseResult:
     """Parse a document (a path, or bytes with ``filename``) into typed blocks.
 
     ``options`` takes any Reducto parse option (``retrieval``, ``formatting``, ``settings``, ...) as in the HTTP API.
     ``timeout`` (seconds) raises ``readanydoc.pipeline.PipelineTimeout`` when the document takes longer.
+    ``read_figures=True`` reads every figure in full (a flowchart's connections, a chart's values, a diagram's
+    labels) with one more model call per figure; off by default, when a figure gets a one-line note.
     """
     t0 = time.time()
     with _local_file(source, filename) as path:
         doc = _run_pipeline(path, mode=mode, model=model, effort=effort, model_options=model_options,
                             handwriting_model=handwriting_model, handwriting_effort=handwriting_effort,
                             handwriting_options=handwriting_options, pages=pages, citations=citations,
-                            options=options, timeout=timeout)
+                            options=_with_read_figures(options, read_figures), timeout=timeout)
     from .serialize import to_parse_response
     raw = to_parse_response(doc)
     raw.setdefault("usage", {})["model_usage"] = _model_usage(doc)
@@ -156,7 +159,8 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
             alternatives: Union[bool, list[str]] = False, derived_values: bool = True,
             part_tokens: Optional[int] = None, parse: bool = True,
             fill_required: Union[bool, str, list[str]] = "choices",
-            left_out_warnings: bool = True, eval_set: Optional[str] = None) -> ExtractResult:
+            left_out_warnings: bool = True, eval_set: Optional[str] = None,
+            read_figures: bool = False) -> ExtractResult:
     """Extract the fields of ``schema`` (a JSON Schema dict or a pydantic model class) from a document.
 
     ``instructions`` is the system prompt for the extraction model. ``array_extract`` processes long documents in
@@ -197,7 +201,8 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
         if parse:
             doc = _run_pipeline(path, mode=mode, model=model, effort=effort, model_options=model_options,
                                 handwriting_model=handwriting_model, handwriting_effort=handwriting_effort,
-                                handwriting_options=handwriting_options, pages=pages, citations=False, options=None,
+                                handwriting_options=handwriting_options, pages=pages, citations=False,
+                                options=_with_read_figures(None, read_figures),
                                 timeout=timeout)
         else:  # one stage: no parsing; words for citations from the PDF text layer or local OCR (no model)
             from .textlayer import one_stage_document
@@ -246,6 +251,15 @@ def _capture_for_evals(eval_set: Optional[str], path: str, json_schema: dict, ra
         name = filename or (os.path.basename(str(source)) if isinstance(source, (str, os.PathLike)) else None)
         store.capture_extraction(eval_set, run_id, path, json_schema, _unwrap(result, citations)[0], instructions, name)
     return run_id
+
+
+def _with_read_figures(options: Optional[dict], on: bool) -> Optional[dict]:
+    """``options`` with ``enhance.read_figures`` switched on (the caller's own dict is not changed)."""
+    if not on:
+        return options
+    out = dict(options or {})
+    out["enhance"] = {**(out.get("enhance") or {}), "read_figures": True}
+    return out
 
 
 def _run_pipeline(path: str, *, mode: str, model: str, effort: Optional[str], model_options: Optional[dict],

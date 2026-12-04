@@ -7,6 +7,8 @@ Runs at the start of the Shape stage. Figure blocks always get the box of the dr
   saved; the API layer puts the file in the server's file store and writes its link to ``image_url``.
 - ``enhance.agentic[{scope: "figure", prompt}]``: one model call per figure with the crop and the prompt; the
   answer is what the Figure block shows.
+- ``enhance.read_figures``: every figure is read in full, one model call each, and the Figure block holds what
+  it says (connections, values, text) in place of the reader's one-line note. See ``read.py``.
 - ``enhance.agentic[{scope: "figure", advanced_chart_agent: true}]`` or ``enhance.advanced_chart_agent``: one
   model call per figure; a chart comes back as series data (``chart_data``: a link to a JSON file) and the block
   shows the legend and a data table. Not a chart: the block is left as it was.
@@ -77,8 +79,9 @@ def wants(request: Optional[dict[str, Any]]) -> dict[str, Any]:
         if isinstance(entry, dict) and entry.get("scope") == "figure":
             prompt = entry.get("prompt") or prompt
             chart = chart or bool(entry.get("advanced_chart_agent"))
+    full = enhance.get("read_figures") is True  # read every figure in full (figures/read.py); off by default
     return {"figure_images": "figure" in images, "table_images": "table" in images, "prompt": prompt, "chart": chart,
-            "any": bool(images & {"figure", "table"}) or bool(prompt) or chart}
+            "read": full, "any": bool(images & {"figure", "table"}) or bool(prompt) or chart or full}
 
 
 def is_figure(region: Region) -> bool:
@@ -209,8 +212,9 @@ def locate_figures(doc: Document, page: Page, figures: list[Region]) -> dict[str
     return out
 
 
-def crop(doc: Document, page: Page, box: locate.Box, out: Path, pad: float = 0.006) -> Optional[str]:
-    image = page_image(doc, page, dpi=CROP_DPI)
+def crop(doc: Document, page: Page, box: locate.Box, out: Path, pad: float = 0.006,
+         dpi: int = CROP_DPI) -> Optional[str]:
+    image = page_image(doc, page, dpi=dpi)
     if image is None:
         return None
     w, h = image.size
@@ -402,6 +406,8 @@ def process(doc: Document, request: Optional[dict[str, Any]], reader_spec: Optio
     clear(doc)
     for page in doc.pages:  # blocks added by an earlier run of this stage on the same document
         page.regions = [r for r in page.regions if not r.meta.get("from_layout")]
+    from . import read
+    read.restore(doc)  # blocks an earlier run with enhance.read_figures replaced by a figure's full reading
     stats = {"figures": 0, "located": 0, "figure_images": 0, "table_images": 0, "calls": 0, "charts": 0}
     layout_figures = layout_figures and any(p.properties.get("layout_detections") for p in doc.pages)
     if not want["any"] and not layout_figures and not any(is_figure(r) for r in doc.iter_regions()):
@@ -538,4 +544,10 @@ def _process(doc: Document, want: dict[str, Any], stats: dict[str, Any], reader_
                 stats["charts"] += 1
             if ans.get("content"):
                 r.meta["figure_content"] = ans["content"]
+    if want.get("read"):
+        from . import read
+        try:
+            read.run(doc, stats, reader_spec, llm, out_dir, crop, _cached_call, llm_spec)
+        except Exception as e:  # reading figures is an extra: never fail the parse for it
+            stats.setdefault("errors", []).append(f"{type(e).__name__}: {e}"[:200])
     return stats

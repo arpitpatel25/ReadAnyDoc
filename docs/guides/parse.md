@@ -69,9 +69,53 @@ curl -s -X POST http://localhost:8000/parse -H "content-type: application/json" 
 | `settings.persist_results`, `force_url_result` | bool | Keep the result past the expiry, or always return a URL |
 | `enhance.agentic` | `[{scope, prompt}]` for `figure`, `table`, `text` | A prompt applied to every block of that type, edited in place |
 | `enhance.advanced_chart_agent` | bool | Chart data extracted from figures, with consistency checks |
+| `enhance.read_figures` | bool, default `false` | Every figure read in full: see [Figures](#figures) |
 | `spreadsheet.*` | `clustering`, `split_large_tables`, `include`, `exclude`, `max_cell_count` | Excel and CSV handling |
 
 The full field-by-field comparison with Reducto is in [Compatibility](../migrate/compatibility.md).
+
+## Figures
+
+By default a figure becomes one `Figure` block with a one-line note saying what it is. That is enough when the
+document's content is in its text and tables. When the content is in the figures (the arrows of a flowchart, the
+numbers of a chart, the boxes of an organisation chart), switch on `read_figures`:
+
+```python
+result = readanydoc.parse("guideline.pdf", read_figures=True)
+data = readanydoc.extract("guideline.pdf", schema, read_figures=True)
+```
+
+```bash
+readanydoc parse guideline.pdf --read-figures
+```
+
+Over HTTP it is `"enhance": {"read_figures": true}`.
+
+Each figure is then cut out of the page and read on its own, and its `Figure` block holds what the figure says:
+
+- **Connections** (flowcharts, decision trees, organisation charts, system diagrams): a list with one line per
+  arrow, `- Credit check -> Approve loan [Yes]`.
+- **Values** (bar, line and pie charts, timelines, tables printed as images): a Markdown table. Printed numbers are
+  copied; a value that had to be read off an axis is marked `(estimated)`, and the block has `estimated` set.
+- **Other text** in the figure, transcribed.
+
+There is one instruction for every kind of figure, not one per chart type. A logo or a photograph still gets one
+sentence.
+
+What to know before switching it on:
+
+- **Cost:** one more model call per figure, about the price of reading a page. Pages without figures cost and read
+  exactly as before.
+- **Which figures:** the ones the layout model marks as pictures and that cover at least 1.5% of the page, so
+  logos and icons are skipped. At most 50 per document, largest first (`READANYDOC_READ_FIGURES_MAX`); the result
+  carries a warning when some were left out.
+- **What it replaces:** the reader's note about the figure, and the labels it had copied out of the figure one by
+  one, become the one `Figure` block. If the reading says less than the page already did, the page is left as it
+  was.
+- **Estimates:** values read from a position (a bar with no number on it, the months of a timeline) are the weak
+  case. Treat anything marked `(estimated)` as approximate.
+- It does not change `enhance.advanced_chart_agent` or a figure prompt of your own (`enhance.agentic`): a figure one
+  of those answered is left to it.
 
 ## Block types
 
