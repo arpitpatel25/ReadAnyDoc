@@ -39,7 +39,7 @@ On accuracy and price, yes on most of what we measured; on speed, no.
   pages, small print, and long documents (long reports: 56% of table rows found against 9%; 10-Q filings: 79% of
   values against 49%).
 - **Level:** tables (88.84 against 88.85 on Reducto's own table benchmark), forms, invoices, headers and footers.
-- **Behind:** speed (20-50 s a page against about 5 s), formulas, and page layout by about 1 point.
+- **Behind:** speed (20-50 s a page against about 4 s), formulas, and page layout by about 1 point.
 - **Price:** about $0.003-0.005 a page on your own model account against $0.010.
 
 Same documents and same requests to both, scored by each benchmark's own grader. Full head-to-head:
@@ -51,7 +51,7 @@ ReadAnyDoc against Reducto on public benchmarks (olmOCR-bench with 0.4.7, OmniDo
 benchmark's own grader or from code (no AI judge). Details, per-document scores and caveats:
 [BENCHMARKS.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md).
 
-Scores change between versions. This table is as of 4 December 2026 (version 0.4.10). If you are reading an older
+Scores change between versions. This table is as of 4 December 2026 (version 0.4.11). If you are reading an older
 copy of this page, such as an earlier version's page on PyPI, the current numbers are at
 [readanydoc.com/docs/resources/benchmarks](https://readanydoc.com/docs/resources/benchmarks/).
 
@@ -236,7 +236,7 @@ independent evidence. Design decisions and their reasons: [docs/decisions.md](ht
 
 ## Limits
 
-- Slower than Reducto: 20-50 s per page here against about 5 s.
+- Slower than Reducto: 20-50 s per page here against about 4 s.
 - About 1% of pages in large public benchmarks are declined by the model provider (content filtering). Those
   pages fall back to plain OCR text at `low` confidence, or to a second model if you set
   `READANYDOC_REFUSAL_READER`; the response says so in `warnings`.
@@ -297,3 +297,5 @@ ReadAnyDoc is free. The license is Apache-2.0: no subscription, no per-page fee,
 own model provider for the pages it reads, about $0.003-0.005 a page with the default settings
 ([pricing in full](https://readanydoc.com/docs/resources/pricing/)). The layout model (Docling "heron") and the
 PP-OCR weights are Apache-2.0 too.
+
+Consulting is available if you want help setting ReadAnyDoc up for your documents or pipeline: arpit@readanydoc.com.

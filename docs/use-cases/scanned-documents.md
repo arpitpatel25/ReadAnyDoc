@@ -41,7 +41,7 @@ of both tools. [Method and results](../resources/benchmarks.md).
 What this says: scans with printed text and tables are in good shape; faded, stained and handwritten archive pages
 are not, for anyone. Plan for a person to check them, and use the warnings and `[illegible]` marks to decide which.
 
-Where ReadAnyDoc loses: Reducto is slightly ahead on scanned forms and several times faster (about 5 seconds a page against 20-50), and handwritten
+Where ReadAnyDoc loses: Reducto is slightly ahead on scanned forms and several times faster (about 4 seconds a page against 20-50), and handwritten
 pages cost more with ReadAnyDoc (up to about $0.03 a page, because they go to a stronger model).
 
 ## Tips
