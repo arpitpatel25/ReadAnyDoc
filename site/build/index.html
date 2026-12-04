@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How we built ReadAnyDoc</title>
-<meta name="description" content="Four days, 5,300 benchmark pages and 272 experiments: how we tried to replace a purpose-built document model with an off-the-shelf one, and what happened.">
+<meta name="description" content="Four days, 5,300 benchmark pages and 272 experiments: how we tried to replace a purpose-built document model with an off-the-shelf one, what happened, and what has shipped since.">
 <meta property="og:title" content="How we built ReadAnyDoc">
 <meta property="og:description" content="Four days, 5,300 benchmark pages and 272 experiments, written down.">
 <link rel="canonical" href="https://arpitpatel25.github.io/ReadAnyDoc/build/">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=16">
+<link rel="stylesheet" href="../style.css?v=17">
 </head>
 <body>
 <header class="nav">
@@ -57,9 +57,9 @@
 <main class="build">
 <article class="build-col">
 <header>
-<p class="kicker">How we built it, 11 to 14 November 2026</p>
+<p class="kicker">How we built it, 11 to 14 November 2026, and what came after</p>
 <h1>We tried to replace a purpose-built document model with an off-the-shelf one. Here is everything that happened.</h1>
-<p>Four days, more than 5,300 benchmark pages, 272 experiments and about $165 in total. Most of our ideas failed. The biggest surprise came at the very end. What we ended up with is an open-source document API that works as a drop-in for Reducto, runs on a general model you can swap out, and costs a half to a ninth of the price.</p>
+<p>Four days, more than 5,300 benchmark pages and 272 experiments. Most of our ideas failed. The biggest surprise came at the very end. Three weeks of releases have followed, and the last two chapters bring the numbers up to date. What we ended up with is an open-source document API that works as a drop-in for Reducto, runs on a general model you can swap out, and costs a half to a ninth of the price.</p>
 </header>
 
 <section class="ch" id="ch-1">
@@ -169,51 +169,68 @@
 </div>
 <p>It was a hard result to take. But look at what it says.</p>
 <div class="pull">Plain Haiku, untouched, ties Reducto's purpose-built model on its own benchmark, at an eighth of the price. That is the bet from Chapter 1, confirmed.</div>
-<p>And the engine's real job, adding structure on top of the plain model, <b>held up</b>, including on the thousands of pages we had never seen. The same Haiku reads the page in both columns below; the only difference is our engine:</p>
+<p>And the engine's real job, adding structure on top of the plain model, <b>held up</b>, including on the thousands of pages we had never seen. The same Haiku reads the page in both columns below; the only difference is our engine. These are the numbers from that day, 14 November; Chapter 8 has what changed since:</p>
 <table>
-<tr><th>What the engine adds on top of plain Haiku</th><th class="n">Plain Haiku</th><th class="n">Our engine</th><th class="n">Engine gain</th><th class="n">Reducto r-1</th></tr>
+<tr><th>What the engine adds on top of plain Haiku</th><th class="n">Plain Haiku</th><th class="n">Our engine, 14 Nov</th><th class="n">Engine gain</th><th class="n">Reducto r-1</th></tr>
 <tr><td>Layout: block types right (OmniDocBench)</td><td class="n">55.6</td><td class="n">78.3</td><td class="n best">+22.7</td><td class="n">84.6</td></tr>
 <tr><td>Layout: boxes in the right place</td><td class="n">26.5</td><td class="n">61.1</td><td class="n best">+34.6</td><td class="n">67.2</td></tr>
 <tr><td>Form question paired with its answer (FUNSD)</td><td class="n">71.6</td><td class="n">77.4</td><td class="n best">+5.8</td><td class="n">78.6</td></tr>
 <tr><td>Headers and footers kept apart (olmOCR)</td><td class="n">70.4</td><td class="n">81.2</td><td class="n best">+10.8</td><td class="n">90.1</td></tr>
 <tr><td>olmOCR overall</td><td class="n">82.2</td><td class="n">84.2</td><td class="n best">+2.0</td><td class="n">80.9</td></tr>
 </table>
-<p>On structure, where plain Haiku was weakest, the engine closes most of the gap to Reducto: about four fifths on layout and forms, and more than half on headers and footers. Reducto is still ahead there, and we say so. On general pages the engine goes past it. All of this costs about half of Reducto's price.</p>
+<p>On structure, where plain Haiku was weakest, the engine closed most of the gap to Reducto: about four fifths on layout and forms, and more than half on headers and footers. Reducto was still ahead there, and we said so. On general pages the engine went past it. All of this costs about half of Reducto's price.</p>
 <div class="pull">And because the engine never touches the model, it gets better on its own: every improvement in the next Haiku arrives with the structure work already on top.</div>
 </section>
 
 <section class="ch" id="ch-8">
 <div class="num">Chapter 8</div>
-<h2>Where we landed</h2>
+<h2>Then we kept shipping</h2>
+<p>The four days ended on 14 November with the first public release. The three weeks since have followed the same rule: a change ships only if a complete benchmark improves and nothing else gets worse. The current release is 0.4.12, from 4 December 2026.</p>
+<div class="beats">
+<b class="ok">Extraction<span class="sep">:</span></b> <span>We measured extraction against Reducto the same way: public sets with answer keys, scored by code. On long reports we return 56.4% of the table rows against Reducto's 9.1%, and on quarterly filings we find 79.1% of the values against 48.9%. Invoices, credit agreements and sports tables are level. Reducto is more precise on quarterly filings (86.2% against 60.8%), because we write more values than the answer key holds.</span>
+<b class="ok">Headers<span class="sep">:</span></b> <span>Release 0.4.7: the page read now labels running headers, footers and page numbers itself, in the same one call per page. Headers and footers went from 81.1 to 90.3, level with Reducto's 90.1, and olmOCR overall from 84.3 to 85.4. The table tests on the same benchmark fell from 92.2 to 89.8, mostly run-to-run variation; Reducto scores 92.7 there.</span>
+<b class="ok">Big pages<span class="sep">:</span></b> <span>Release 0.4.8: very large page images used to fail, and are now shrunk before reading. On OmniDocBench text error went from 0.073 to 0.050, tables from 87.0 to 88.1 and reading-order error from 0.162 to 0.142, ahead of Reducto on all three. Tidier block labels moved layout from 82.1 to 83.4 (Reducto 84.6).</span>
+<b class="ok">Confidence<span class="sep">:</span></b> <span>Confidence on extracted values is now measured, not assumed: on quarterly filings, values marked high were right 94% of the time and values marked low 79%.</span>
+<b class="got">No gain<span class="sep">:</span></b> <span>Tested the same way and left unchanged: cross-page tables, cleaning up degraded scans, contract cross-references, and deleting conflicting values in quarterly filings, which lowered the values found from 92.7% to 83.4%.</span>
+</div>
+<div class="meanwhile"><span class="t">Meanwhile, the product</span>The newest addition does not change the parser at all. <code>readanydoc evals</code> builds an eval set from a team's own documents and the true values they already hold, and scores ReadAnyDoc, or any other parser's saved outputs, by code on your own machine. 16 public sets come with it, each credited to the people who made it, and the same documents are on Hugging Face as one dataset, <a href="https://huggingface.co/datasets/arpitpatel25/readanydoc-evals">ReadAnyDoc Evals</a>. We have not published our own scores on the six newest sets yet. Each set, its maker and its licence are listed in <a href="../docs/guides/eval-sets/">the docs</a>.</div>
+</section>
+
+<section class="ch" id="ch-9">
+<div class="num">Chapter 9</div>
+<h2>Where we stand</h2>
 <table>
-<tr><th>Complete public benchmarks</th><th class="n">Reducto r-1</th><th class="n">Plain Haiku</th><th class="n">ReadAnyDoc 0.4.5</th></tr>
+<tr><th>Complete public benchmarks</th><th class="n">Reducto r-1</th><th class="n">Plain Haiku</th><th class="n">ReadAnyDoc</th></tr>
 <tr><td>Tables (RD-TableBench, 1,000)</td><td class="n">88.85</td><td class="n">88.20</td><td class="n">88.84</td></tr>
-<tr><td>General pages (olmOCR, 1,403)</td><td class="n">80.9</td><td class="n">82.2</td><td class="n best">84.3</td></tr>
+<tr><td>General pages (olmOCR, 1,403)</td><td class="n">80.9</td><td class="n">82.2</td><td class="n best">85.4</td></tr>
+<tr><td>Headers and footers kept apart (olmOCR)</td><td class="n">90.1</td><td class="n">70.4</td><td class="n">90.3</td></tr>
 <tr><td>Text error, lower is better (OmniDocBench, 1,651)</td><td class="n">0.095</td><td class="n">0.081</td><td class="n best">0.050</td></tr>
-<tr><td>Layout block types (OmniDocBench)</td><td class="n best">84.6</td><td class="n">55.6</td><td class="n">79.0</td></tr>
+<tr><td>Layout block types (OmniDocBench)</td><td class="n best">84.6</td><td class="n">55.6</td><td class="n">83.4</td></tr>
 <tr><td>Forms (FUNSD, 199)</td><td class="n best">78.6</td><td class="n">71.6</td><td class="n">77.4</td></tr>
 <tr><td>Long-report table rows found (LongExtract, 6)</td><td class="n">9.1%</td><td class="n">-</td><td class="n best">56.4%</td></tr>
 <tr><td>Quarterly filings, values found (ExtractBench, 5)</td><td class="n">48.9%</td><td class="n">-</td><td class="n best">79.1%</td></tr>
 <tr><td><b>Price per page</b></td><td class="n">$0.010</td><td class="n best">$0.001–0.002</td><td class="n">$0.003–0.005</td></tr>
 </table>
+<p class="small">ReadAnyDoc was measured on olmOCR-bench with release 0.4.7, on OmniDocBench with 0.4.8 and on the rest with 0.4.5. The releases since, up to the current 0.4.12, added test sets, evals and documentation.</p>
 <ul>
 <li><b>The thesis holds.</b> Plain Haiku, untouched, matches Reducto's purpose-built r-1 on tables and beats it on general pages and text accuracy, for <b>a fifth to a ninth of the price</b>. For many documents, the plain model alone is enough.</li>
-<li><b>The engine beats plain Haiku wherever structure matters:</b> +23 to +35 on layout, +6 on forms, +11 on headers and footers, +2 on general pages. It costs about half Reducto's price, and it improves as the model improves.</li>
-<li><b>Reducto still wins</b> on fine layout, formulas and headers and footers, and it is several times faster. We say so.</li>
+<li><b>The engine beats plain Haiku wherever structure matters:</b> +28 to +38 on layout, +6 on forms, +20 on headers and footers, +3 on general pages. It costs about half Reducto's price, and it improves as the model improves.</li>
+<li><b>Ahead of Reducto</b> on general pages, text accuracy, reading order and long documents; <b>level</b> on tables, forms and, since 0.4.7, headers and footers.</li>
+<li><b>Reducto still wins</b> on layout (by about a point), formulas, olmOCR's table tests and precision on quarterly filings, and it is several times faster: about 4 seconds a page against our 20 to 50. We say so.</li>
 <li><b>The product is complete:</b> the same API, every task, citations, you choose the model, and it's open source.</li>
 </ul>
 <div class="pull">We didn't build a better model. We built everything around one, so you can swap in the next one.</div>
 </section>
 
 <footer>
-<p class="small">Every number here comes from official graders on public data, run live on all three systems. The full record, with all 28 stages, every benchmark breakdown and all 272 experiments with the reason each was kept or dropped, is in <a href="https://github.com/arpitpatel25/ReadAnyDoc/blob/main/docs/research/journey.md">the research record on GitHub</a>.</p>
+<p class="small">Every benchmark number in Chapters 7 to 9 comes from the benchmark's own grader or an answer key scored by code, on public data. The current results and method are on <a href="../docs/resources/benchmarks/">the benchmarks page</a>. The full record of the first four days, with all 28 stages, every benchmark breakdown and all 272 experiments with the reason each was kept or dropped, is in <a href="https://github.com/arpitpatel25/ReadAnyDoc/blob/main/docs/research/journey.md">the research record on GitHub</a>.</p>
 </footer>
 <p class="build-cta"><a class="btn btn-green" href="../docs/get-started/quickstart/">Try ReadAnyDoc</a><a class="btn btn-line" href="../#benchmarks">See the benchmarks</a></p>
 </article>
 </main>
 <footer class="footer">
   <div class="container footer-in">
-    <div class="footer-brand"><img src="../logo-mark.svg" alt="" width="20" height="20"><span>ReadAnyDoc, built by Unmute</span></div>
+    <div class="footer-brand"><img src="../logo-mark.svg" alt="" width="20" height="20"><span>ReadAnyDoc</span></div>
     <nav aria-label="Footer">
       <a href="https://github.com/arpitpatel25/ReadAnyDoc">GitHub</a>
       <a href="https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md">Benchmarks</a>
