@@ -4,6 +4,28 @@ One line per decision, with the reason, grouped by area in the order they were m
 earlier ones; the first section lists what changed for the first public release. Add a line here when you change
 the document format, a default, or a public interface.
 
+## More public test sets (2026-12-04)
+
+Six sets added to `readanydoc bench`, chosen for document types and conditions the catalogue lacked (forms, scans,
+non-English, government filings, checkboxes, annual reports): `sec-10k`, `forms` (FUNSD), `forms-multilingual`
+(XFUND), `registration-forms` and `ad-buy-forms` (VRDU), `tax-forms` (IRS forms filled with known values). Each is
+pinned (git commit, release tag, or a file hash for the IRS forms) and scored by code. Considered and left out:
+
+- **SROIE (receipts):** no licence on the data; the original needs a competition-site account. CORD already covers
+  receipts.
+- **WildReceipt:** no licence found.
+- **DocILE (invoices):** downloads need a token requested through a form; possible later if the owner requests one.
+- **Kleister-NDA and Kleister-Charity:** no licence in either repository; Charity's PDFs are 12 GB behind git-annex.
+- **DeepForm:** its documents are in VRDU's `ad-buy-forms` with cleaner labels.
+- **FATURA and other synthetic invoice sets:** more of what `invoices` already has.
+- **DocVQA:** questions and answers, not a schema; research licence behind a site account.
+- **FinTabNet, PubTabNet:** table-structure keys, a parsing task (RD-TableBench covers tables), not extraction.
+- **MIDV-2020 (identity documents):** multi-GB archives over FTP only.
+- **Bank statements, pay slips, bills of lading, medical and insurance forms:** no public set with a licence and a
+  field-level answer key was found. The `tax-forms` generator is the pattern to make them from public blank forms.
+- **Government tables published as PDF and CSV:** a good self-grading source, not built yet; sources need a stable,
+  pinnable copy.
+
 ## Quality round: what competitors point at, measured one by one (2026-11-25)
 
 Eight weak spots a competitor's blog posts point at. Each change was kept only if a full benchmark set improved and
@@ -561,3 +583,31 @@ footer lines inside other blocks. Widening the bands (offline, on the saved outp
   ellipsis style, answer-key typos), not order (5 of 165 multi-column failures are order); maths failures are
   formula content, not rendering (403 of 403). Scripts and notes: exp/2026-11-22_header_labels_sonnet/ in the
   workspace.
+
+
+## Eval sets from a user's own data: `readanydoc evals` (2026-12-04)
+Teams choosing or maintaining a parser already hold true values for past documents (what staff typed or approved)
+and rarely use them to measure. `readanydoc.evals` builds an eval set from a folder of documents and an export of
+those values, grows it from live use, and scores any system by the bench's code scorer.
+- A library and plain files only: `readanydoc-evals/<name>/` with `evals.yaml`, `schema.json`, `examples.jsonl`.
+  Nothing is hosted or uploaded. `pyyaml` is a new dependency (for `evals.yaml`).
+- Names and shapes follow the common eval tools so nothing has to be learned: dataset / example / expected /
+  scorer; scorers called as `scorer(output, expected, input=None)` returning a 0 to 1 score with metadata;
+  `init`, `run`, `view`; capture now and `add_feedback(id, ...)` later; a field mapping in the config file.
+- Capture never makes an answer key: an extraction kept with `eval_set=` (or `READANYDOC_EVAL_SET`) is a candidate
+  and is scored only after `add_feedback`. `correct=True` (a person confirmed the output) makes the output the
+  truth; `expected` alone makes only the given fields truth, and only those are scored (`only` on the case).
+- The first field mapping is drafted by code from names (same name, the one field sharing the column's words,
+  rapidfuzz 80+), never by a model, so `init` costs nothing and repeats.
+- `--outputs` scores results that already exist (the object, `{"data": ...}` or Reducto's response), so another
+  parser is measured without running through ReadAnyDoc.
+- `ExtractResult.id` is new (every extraction has one). `extract(..., eval_set=...)` is new. No change to parsing,
+  extraction, prompts or any shipped profile.
+- Date matching in `bench/grade.py` now also reads day-month-name-year with any separator and two-digit years
+  (`28-Mar-2026`, `1st March 26`, `2026/03/28`). Found on the first real run: a right value was marked wrong. It can
+  only turn a wrongly failed date into a pass; published numbers were not re-scored.
+- Checked end to end in a separate project with the package installed from a wheel: `init` from a CSV, a live run
+  (6 invoices), scoring saved outputs of "another parser", capture by argument and by environment variable,
+  feedback as approval and as correction, `--fail-under`, `assert_eval` under pytest, and a public set.
+- Not done: capture in the HTTP server; a Hugging Face organisation for the public sets (they stay pinned to their
+  sources).

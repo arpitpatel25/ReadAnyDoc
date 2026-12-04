@@ -17,6 +17,7 @@ The full documentation is at https://readanydoc.com/docs/ (source in `docs/`, bu
 | Install, first parse, extract into a pydantic class, CLI, server | [README.md](README.md) |
 | Use it as MCP tools in Claude, Cursor and others (`readanydoc mcp`) | [readanydoc/mcp_server.py](readanydoc/mcp_server.py), [MCP guide](https://readanydoc.com/docs/get-started/mcp/) |
 | Where to ask questions or report bugs | [GitHub Discussions](https://github.com/arpitpatel25/ReadAnyDoc/discussions), [issues](https://github.com/arpitpatel25/ReadAnyDoc/issues/new/choose) |
+| Build an eval set from a user's own documents and records, score any parser on it (`readanydoc evals`) | [readanydoc/evals/__init__.py](readanydoc/evals/__init__.py), [Evals guide](https://readanydoc.com/docs/guides/evals/) |
 | Runnable examples | [examples/](examples/) (`parse.py`, `extract_typed.py`, `choose_models.py`, `reducto_sdk.py`) |
 | Every argument of `parse` / `extract` and the result types | [readanydoc/library.py](readanydoc/library.py) (module docstring and the pydantic models) |
 | Modes `engine` and `model-only`: what each runs | [readanydoc/profiles.py](readanydoc/profiles.py) |
@@ -57,6 +58,7 @@ uv run pytest -q          # no network and no API key; about 160 tests skip with
 | Model adapters (Anthropic, OpenAI, OpenAI-compatible) | `readanydoc/readers/`, `readanydoc/tasks/llm.py` |
 | Document model shared by all stages | `readanydoc/model/` |
 | Extract, split, classify, edit | `readanydoc/tasks/` |
+| Test sets and scoring (`bench`), eval sets from a user's own data (`evals`) | `readanydoc/bench/`, `readanydoc/evals/` |
 | HTTP server, jobs, storage, webhooks | `readanydoc/api/` |
 | Reducto response format | `readanydoc/serialize/` |
 | Experimental profiles and development benchmarks (not shipped) | `research/` |

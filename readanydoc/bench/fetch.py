@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import threading
@@ -98,6 +99,69 @@ def hf_rows_one(repo: str, split: str, idx: int, config: str = "default") -> dic
     r = httpx.get(url, timeout=120)
     r.raise_for_status()
     return r.json()["rows"][0]["row"]
+
+
+def pinned_file(url: str, dest: Path, sha256: str) -> Path:
+    """A file from a URL that has no revision in it, checked against the hash it had when the set was made."""
+    import hashlib
+    p = _get(url, dest)
+    got = hashlib.sha256(p.read_bytes()).hexdigest()
+    if got != sha256:
+        p.unlink()
+        raise RuntimeError(f"{url} has changed since the test set was made (sha256 {got[:12]}, expected "
+                           f"{sha256[:12]}); the set cannot be reproduced from it")
+    return p
+
+
+class _Ranges(io.RawIOBase):
+    """A remote file read by HTTP range requests, so that ``zipfile`` can take one member out of a large archive."""
+
+    def __init__(self, url: str):
+        self.client = httpx.Client(follow_redirects=True, timeout=300)
+        self.url, self.pos = url, 0
+        r = self.client.get(url, headers={"Range": "bytes=0-0"})
+        r.raise_for_status()
+        if r.status_code != 206:
+            raise RuntimeError(f"{url} does not serve byte ranges")
+        self.size = int(r.headers["content-range"].rsplit("/", 1)[1])
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self.pos = {0: offset, 1: self.pos + offset, 2: self.size + offset}[whence]
+        return self.pos
+
+    def read(self, n: int = -1) -> bytes:
+        end = self.size if n is None or n < 0 else min(self.size, self.pos + n)
+        if end <= self.pos:
+            return b""
+        r = self.client.get(self.url, headers={"Range": f"bytes={self.pos}-{end - 1}"})
+        r.raise_for_status()
+        self.pos += len(r.content)
+        return r.content
+
+
+def zip_member(url: str, member: str, dest: Path) -> Path:
+    """One file out of a zip archive on the web, without downloading the whole archive."""
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    import zipfile
+    with _lock:
+        if dest.exists() and dest.stat().st_size > 0:
+            return dest
+        data = zipfile.ZipFile(_Ranges(url)).read(member)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        tmp.write_bytes(data)
+        tmp.replace(dest)
+    return dest
 
 
 def sec_companyfacts(cik: int) -> dict:
