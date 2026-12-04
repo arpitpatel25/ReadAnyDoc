@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.13 (unreleased)
+
+Parsing and extraction are unchanged unless the new setting is switched on.
+
+- **`read_figures`: figures read in full, off by default.** A plain parse writes a one-line note about a figure. With
+  `readanydoc.parse(..., read_figures=True)`, `readanydoc.extract(..., read_figures=True)`, `--read-figures`, or
+  `"enhance": {"read_figures": true}` over HTTP (under `parsing` for `/extract`), each figure is cut out of the page
+  and read on its own, and its `Figure` block holds what the figure says: the connections of a flowchart, an
+  organisation chart or a system diagram as a list (`- A -> B [Yes]`), the values of a chart or timeline as a table,
+  other text transcribed. One instruction for every kind of figure. Also on the MCP tools (`read_figures`).
+- Measured on 24 generated figures with known answers (305 facts): 32% of the facts can be recovered from a plain
+  parse, 97% with the setting on; on three flowcharts of a WHO guideline, 10 and 38 of 39 arrows. As scans 97%, as
+  phone photos 95%. Extraction with a schema asking for every arrow or value, 12 pages: 16% and 96%. Timelines are
+  the weak kind (about 70%): values that have to be read from a position are marked `(estimated)`.
+- Cost: one more model call per figure, about half the price of reading a page. Pages without a figure are not
+  touched. At most 50 figures per document (`READANYDOC_READ_FIGURES_MAX`); pictures under 1.5% of the page (logos,
+  icons) keep their note.
+- Guide: https://readanydoc.com/docs/guides/parse/#figures
+
 ## 0.4.12 (2026-12-04)
 
 Parsing and extraction are unchanged from 0.4.11.

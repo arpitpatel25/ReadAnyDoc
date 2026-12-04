@@ -629,5 +629,10 @@ those values, grows it from live use, and scores any system by the bench's code 
   again without the setting. A reading shorter than 60% of the text it would replace is dropped.
 - Reading the whole page for its figure, without a crop, was tried: equal on clean pages, 10 of 16 arrows in one of
   two runs on a dense page. The crop at 200 dpi was stable.
-- Not measured: figures in scans and photos, figures the layout model misses (2 of 25 on the WHO guideline), speed.
+- The same pages as scans (grey, turned, blurred, JPEG) and as phone photos (perspective, uneven light), 13 pages
+  each: 26% and 20% of the facts without the setting, 97% and 95% with it. `extract` with a schema asking for every
+  arrow or value, 12 pages: 23 of 140 without, 134 of 140 with. Over HTTP both `/parse` and `/extract` (`parsing`).
+- Speed, a 12-page document with 6 figures, two runs each: 34 s and 57 s without, 47 s and 49 s with. The figure
+  calls run four at a time after the pages are read; the difference is inside the run-to-run spread.
+- Not measured: figures the layout model misses (2 of 25 on the WHO guideline) keep their one-line note.
 

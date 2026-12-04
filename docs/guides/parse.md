@@ -89,7 +89,8 @@ data = readanydoc.extract("guideline.pdf", schema, read_figures=True)
 readanydoc parse guideline.pdf --read-figures
 ```
 
-Over HTTP it is `"enhance": {"read_figures": true}`.
+Over HTTP it is `"enhance": {"read_figures": true}` on `/parse`, and the same under `"parsing"` on `/extract`. The MCP
+tools `parse_document` and `extract_fields` take `read_figures` too.
 
 Each figure is then cut out of the page and read on its own, and its `Figure` block holds what the figure says:
 
@@ -104,7 +105,7 @@ sentence.
 
 What to know before switching it on:
 
-- **Cost:** one more model call per figure, about the price of reading a page. Pages without figures cost and read
+- **Cost:** one more model call per figure, about half the price of reading a page. Pages without figures cost and read
   exactly as before.
 - **Which figures:** the ones the layout model marks as pictures and that cover at least 1.5% of the page, so
   logos and icons are skipped. At most 50 per document, largest first (`READANYDOC_READ_FIGURES_MAX`); the result
@@ -112,6 +113,7 @@ What to know before switching it on:
 - **What it replaces:** the reader's note about the figure, and the labels it had copied out of the figure one by
   one, become the one `Figure` block. If the reading says less than the page already did, the page is left as it
   was.
+- **Scans and photos** work the same way: the figure is read from the page image.
 - **Estimates:** values read from a position (a bar with no number on it, the months of a timeline) are the weak
   case. Treat anything marked `(estimated)` as approximate.
 - It does not change `enhance.advanced_chart_agent` or a figure prompt of your own (`enhance.agentic`): a figure one

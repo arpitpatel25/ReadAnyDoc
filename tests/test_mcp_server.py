@@ -73,3 +73,6 @@ def test_mcp_extract_lists_the_values_to_check(monkeypatch):
     monkeypatch.setattr(mcp_server, "_path", lambda p: p)
     out = mcp_server.extract_fields("x.pdf", {"type": "object", "properties": {}})
     assert out["to_check"] == review and seen["review"] is True and "alternatives" not in out
+    assert seen["read_figures"] is False  # figures are read in full only when asked
+    mcp_server.extract_fields("x.pdf", {"type": "object", "properties": {}}, read_figures=True)
+    assert seen["read_figures"] is True
