@@ -63,6 +63,9 @@ CHART_PROMPT = (
     "A line, area or scatter series without printed data labels: sample it densely so the shape can be redrawn "
     "from your points: a point at every x tick, at every peak, trough and crossing, and at even steps in between, "
     "at least 25 points per line or area series; for a scatter, every visible point. "
+    "An x that falls on a printed axis label is written exactly as printed (\"2015\", not \"2015.00\"; "
+    "\"1960-64\", not \"1962\"). Values are in the unit the chart prints: 61 for 61%, not 0.61. "
+    '"chart_title" is the title printed in the image, copied exactly; an empty string if the image prints none. '
     '"estimated" is true when values were read off the axis rather than from printed labels. '
     'If the image is not a data chart (a logo, a photo, a diagram, a seal), return {"is_chart": false}.')
 DESCRIBE_SYSTEM = ("You look at one figure cut from a document page and answer the instruction about it. "
@@ -391,7 +394,8 @@ def _ask(llm, want: dict[str, Any], image_path: str) -> dict[str, Any]:
 
 def clear(doc: Document) -> None:
     for r in doc.iter_regions():
-        for k in ("image_path", "figure_content", "chart_data", "is_chart", "figure_box", "chart_verification"):
+        for k in ("image_path", "figure_content", "chart_data", "is_chart", "figure_box", "chart_verification",
+                  "figure_asked"):
             r.meta.pop(k, None)
 
 
@@ -531,6 +535,7 @@ def _process(doc: Document, want: dict[str, Any], stats: dict[str, Any], reader_
         with ThreadPoolExecutor(max_workers=4) as ex:
             answers = list(ex.map(run, jobs))
         for (r, path), ans in zip(jobs, answers):
+            r.meta["figure_asked"] = True  # asked once: the layout pass below does not ask again
             for u in ans["usage"]:
                 stats["calls"] += 1
                 doc.usage.append({**u, "task": "figure"})
@@ -544,6 +549,15 @@ def _process(doc: Document, want: dict[str, Any], stats: dict[str, Any], reader_
                 stats["charts"] += 1
             if ans.get("content"):
                 r.meta["figure_content"] = ans["content"]
+    if want["prompt"] or want["chart"]:
+        # figures the reader described in plain prose (no bracket, no figure word) are figures too: found by the
+        # layout model's picture boxes and asked the same question
+        from . import read
+        try:
+            read.run(doc, stats, reader_spec, llm, out_dir, crop, _cached_call, llm_spec,
+                     ask=lambda llm_, path: _ask(llm_, want, path), key="asked", task="figure")
+        except Exception as e:  # chart data and figure prompts are extras: never fail the parse for them
+            stats.setdefault("errors", []).append(f"{type(e).__name__}: {e}"[:200])
     if want.get("read"):
         from . import read
         try:
