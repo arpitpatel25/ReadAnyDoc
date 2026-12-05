@@ -1,6 +1,6 @@
 ---
 title: Document extraction APIs with citations and bounding boxes, compared
-description: Which document extraction APIs return a source box for every extracted field. Reducto, LlamaExtract, Extend, LandingAI ADE, Azure Document Intelligence, Textract, Claude's citations and the open-source ReadAnyDoc, with what each returns per its own documentation, and measured box accuracy for the two we ran.
+description: Which document extraction APIs return a source box for every extracted field. Reducto, LlamaExtract, Extend, LandingAI ADE, Box Extract, Azure Document Intelligence, Textract, LiteParse, Claude's citations and the open-source ReadAnyDoc, with what each returns per its own documentation, and measured box accuracy for the two we ran.
 ---
 
 # Document extraction APIs with citations and bounding boxes, compared
@@ -10,7 +10,7 @@ We checked: on 20 invoices, 94.9% of ReadAnyDoc's boxes contained the cited valu
 10-Q filings it was 36.6% and 14.9%. Almost every API on this page returns boxes; in the documentation we read, none
 says how often they are right.
 
-Last checked: 4 December 2026. "Per its docs" means we read the vendor's documentation that day and did not run it.
+Last checked: 4 December 2026 (Box Extract and LiteParse added 5 December). "Per its docs" means we read the vendor's documentation that day and did not run it.
 
 ## What each one returns
 
@@ -21,8 +21,10 @@ Last checked: 4 December 2026. "Per its docs" means we read the vendor's documen
 | **Extend** | hosted platform | yes: citations with page number and polygon points, in page points | yes, per-field confidence scores | per its docs |
 | **LlamaExtract** | hosted API | yes when `cite_sources` is on; `advanced_citations` gives "more precise citation bounding boxes" | yes when `confidence_scores` is on | per its docs |
 | **LandingAI ADE** | hosted API | "visual grounding": page numbers and coordinates for each chunk | not checked | per its docs |
+| **Box Extract** (Extract Agent API) | hosted, inside Box | yes: citations to the text used for each metadata field, with bounding boxes; a field can have several (an end date built from a start date and a duration) | not checked | per Box's release note, March 2026 |
 | **Azure Document Intelligence** | cloud service | bounding regions: page number and polygon for each element | not checked today | per its docs |
 | **Amazon Textract** | cloud service | `Geometry` with a `BoundingBox` and polygon for each block | not checked today | per its docs |
+| **LiteParse** (LlamaIndex) | open source (Apache-2.0), local parser | no fields: x, y, width and height for every text item, plus page screenshots; mapping a value to its box is up to you | none | per its docs |
 | **Claude citations** | model API feature | no box: page range and quoted text; not on scans; not together with structured outputs | none | per Anthropic's docs |
 
 Two things the table hides. A box for a *chunk* or *block* is not a box for *your field*: with Textract, Azure
