@@ -81,6 +81,13 @@ example to leave running headers and footers out of the chunk content:
 result = readanydoc.parse("report.pdf", options={"retrieval": {"filter_blocks": ["Header", "Footer"]}})
 ```
 
+`filter_blocks` changes the chunks (what you embed), not the block list: `result.blocks` still lists every block,
+and `result.markdown` joins all of them. To leave headers and footers out of the Markdown too, filter the blocks:
+
+```python
+text = "\n\n".join(b.content for b in result.blocks if b.type not in ("Header", "Footer") and b.content)
+```
+
 See [Parse](../guides/parse.md) for every option.
 
 ## 3. Extract into your own types
