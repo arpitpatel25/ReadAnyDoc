@@ -34,9 +34,14 @@ All 11 fields are right, and every box is a citation ReadAnyDoc returned. A yes/
 word is marked low confidence instead of pretending. A faded 1904 invoice is in the same folder:
 [examples/showcase](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/showcase/). If it looks useful, ⭐ star the repo.
 
-A small project to copy from: [invoice-to-json-with-citations](https://github.com/arpitpatel25/invoice-to-json-with-citations),
-one script that turns an invoice into JSON and draws the box each value was read from. For LangChain there is
-[`langchain-readanydoc`](https://pypi.org/project/langchain-readanydoc/).
+Small projects to copy from:
+[invoice-to-json-with-citations](https://github.com/arpitpatel25/invoice-to-json-with-citations) (an invoice to JSON,
+with the box each value was read from) and
+[bank-statement-to-csv](https://github.com/arpitpatel25/bank-statement-to-csv) (a statement to CSV, with the running
+balance checked row by row). Two short recipes:
+[PDF to RAG chunks with page numbers](https://gist.github.com/arpitpatel25/0cde152425ee7d7fd5e956163ca33c44) and
+[a folder of PDFs with a budget cap](https://gist.github.com/arpitpatel25/9b2e71a588abab28a93e3b0cb0388f03).
+For LangChain there is [`langchain-readanydoc`](https://pypi.org/project/langchain-readanydoc/).
 
 ## Is it better than Reducto?
 
