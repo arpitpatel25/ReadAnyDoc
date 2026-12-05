@@ -1,4 +1,9 @@
-# Migrate from Reducto
+---
+title: "Migrate from Reducto: an open-source, self-hosted Reducto-compatible API"
+description: "ReadAnyDoc is an open-source (Apache-2.0), self-hosted server that speaks Reducto's v3 HTTP API: Reducto's own SDKs work against it with one changed URL. Route-by-route compatibility, price and the differences."
+---
+
+# Migrate from Reducto: a self-hosted, Reducto-compatible API
 
 If you call Reducto today, you can move to ReadAnyDoc without rewriting your integration. ReadAnyDoc's server
 speaks Reducto's v3 HTTP API, and Reducto's own SDKs work against it with one changed URL.
