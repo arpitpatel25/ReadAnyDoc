@@ -1,9 +1,9 @@
 ---
-title: ReadAnyDoc vs Docling, Marker and MinerU, the open-source document parsers compared
-description: ReadAnyDoc vs Docling, Marker and MinerU. Licences, GPU needs, cost, and public benchmark scores (olmOCR-bench ReadAnyDoc 85.4, Marker 76.1, MinerU 75.2; OmniDocBench text error MinerU 0.045, ReadAnyDoc 0.050, Marker 0.157). Which open-source PDF parser to pick.
+title: ReadAnyDoc vs Docling, Marker, MinerU and Unstructured, the open-source document parsers compared
+description: ReadAnyDoc vs Docling, Marker, MinerU and Unstructured. Licences, GPU needs, cost, and public benchmark scores (olmOCR-bench ReadAnyDoc 85.4, Marker 76.1, MinerU 75.2; OmniDocBench text error MinerU 0.045, ReadAnyDoc 0.050, Marker 0.157). Which open-source PDF parser to pick.
 ---
 
-# ReadAnyDoc vs Docling, Marker and MinerU
+# ReadAnyDoc vs Docling, Marker, MinerU and Unstructured
 
 **Open source. Minus the GPU bill.**
 On olmOCR-bench ReadAnyDoc scores **85.4**; the benchmark's authors publish **76.1 for Marker** and **75.2 for
@@ -11,21 +11,30 @@ MinerU**. ReadAnyDoc gets there with no GPU: a vision model you already have an 
 about $0.003-0.005.
 
 It does not win everywhere: MinerU's newest model edges it on OmniDocBench text, and the other three cost nothing
-per page and need no model provider. Last checked: 2 December 2026.
+per page and need no model provider. Last checked: 2 December 2026 (Unstructured column added 5 December).
 
 ## The short answer
 
-| | ReadAnyDoc | Docling | Marker | MinerU |
-|---|---|---|---|---|
-| By | Unmute | IBM / Docling project | Datalab | OpenDataLab |
-| Licence | Apache-2.0 | MIT | Apache-2.0 code; model weights free for research, personal use and startups under $5M, paid above | Apache-2.0 with extra terms (commercial licence above 100M users or $20M monthly revenue) |
-| Reads pages with | a hosted or self-hosted vision LLM, plus local layout and OCR | local layout, table and OCR models | local models, optional LLM pass | local pipeline or its own 1.2B vision model |
-| GPU needed | no | no, faster with one | no for the `fast` mode since 2.2; a GPU for the `balanced` and vision-model modes | recommended for the vision model |
-| Cost per page | about $0.003-0.005 to your model provider | your hardware | your hardware (Datalab also sells a hosted API) | your hardware |
-| Documents leave your network | to the model provider you choose, unless you host the model | no | no | no |
-| Typed extraction with a citation per value | yes | no (positions per element) | no | no |
-| Reducto-compatible HTTP API | yes | no | no | no |
-| GitHub stars | new | 71k | 41k | 85k |
+| | ReadAnyDoc | Docling | Marker | MinerU | Unstructured |
+|---|---|---|---|---|---|
+| By | Unmute | IBM / Docling project | Datalab | OpenDataLab | Unstructured |
+| Licence | Apache-2.0 | MIT | Apache-2.0 code; model weights free for research, personal use and startups under $5M, paid above | Apache-2.0 with extra terms (commercial licence above 100M users or $20M monthly revenue) | Apache-2.0 library; hosted platform closed |
+| Reads pages with | a hosted or self-hosted vision LLM, plus local layout and OCR | local layout, table and OCR models | local models, optional LLM pass | local pipeline or its own 1.2B vision model | local models and OCR in the library; vision models on the platform |
+| GPU needed | no | no, faster with one | no for the `fast` mode since 2.2; a GPU for the `balanced` and vision-model modes | recommended for the vision model | no |
+| Cost per page | about $0.003-0.005 to your model provider | your hardware | your hardware (Datalab also sells a hosted API) | your hardware | your hardware (hosted platform $0.002-0.030 a page) |
+| Documents leave your network | to the model provider you choose, unless you host the model | no | no | no | no (library) |
+| Typed extraction with a citation per value | yes | no (positions per element) | no | no | no (it partitions and chunks) |
+| Reducto-compatible HTTP API | yes | no | no | no | no |
+| GitHub stars | new | 71k | 41k | 85k | 16k |
+
+## Docling vs Marker vs Unstructured: which one?
+
+- **Docling** for layout and tables on your own hardware, MIT licence, no per-page cost.
+- **Marker** for fast Markdown from born-digital PDFs (2.2 runs on a CPU); check the model-weight licence above $5M revenue.
+- **Unstructured** for pipelines: many file types, chunking, and source and destination connectors. It has no row in the tables below: we have not run it, and the published tables we quote do not include it.
+- **ReadAnyDoc** when the pages are hard (scans, dense tables, multi-column) or you need a cited value per field or a Reducto-compatible API, and 20-50 seconds a page is acceptable.
+
+More on the last one: [ReadAnyDoc vs Unstructured](unstructured.md).
 
 ## Public benchmark scores
 
