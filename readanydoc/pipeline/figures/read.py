@@ -11,6 +11,8 @@ a chart, the text of anything else. One prompt for every kind of figure; the mod
   transcribed one by one): those blocks are taken out of the page and kept in ``page.properties`` so that running
   the stage again without the setting brings them back.
 - An answer shorter than the text it would replace is not used: reading a figure may add, never lose.
+- The same finding serves the request's chart reader and figure prompt (``enhance.advanced_chart_agent``,
+  ``enhance.agentic[figure]``): a figure the reader described in plain prose is still a figure (``run(ask=...)``).
 - At most ``max_figures`` per document (``READANYDOC_READ_FIGURES_MAX``, 50), largest first.
 """
 
@@ -147,20 +149,26 @@ def _text_len(regions: list[Region]) -> int:
 
 
 def run(doc: Document, stats: dict[str, Any], reader_spec: Optional[str], llm, out_dir: Path,
-        crop, cached_call, llm_spec) -> None:
+        crop, cached_call, llm_spec, ask=None, key: str = "read", task: str = "figure_read") -> None:
     """Read every figure of ``doc`` and put the answer in its place. ``crop``, ``cached_call`` and ``llm_spec``
-    are the figure stage's own helpers (passed in: this module is imported by it)."""
+    are the figure stage's own helpers (passed in: this module is imported by it).
+
+    ``ask(llm, image_path)`` replaces the full reading with another question about each figure (the request's chart
+    reader or figure prompt): it returns ``{"content", "chart", "verification", "usage": [..], "error"}``. Chart data
+    always takes the figure's place; any other answer only when it says at least as much as the blocks it replaces.
+    Counts go to ``stats[key]``, ``stats[key + "_candidates"]`` ..."""
     jobs: list[tuple[Page, tuple, str]] = []
     for page in doc.pages:
         for i, box in enumerate(boxes(page)):
-            if any(r.meta.get("figure_content") or r.meta.get("chart_data") for r in members(page, box)):
-                continue  # the request's own figure prompt or chart reader already answered for this one
+            if any(r.meta.get("figure_content") or r.meta.get("chart_data") or (ask and r.meta.get("figure_asked"))
+                   for r in members(page, box)):
+                continue  # already answered (or, for the same question, already asked) for this figure
             jobs.append((page, box, str(out_dir / f"read-p{page.index}-{i}.png")))
-    stats["read_candidates"] = len(jobs)
+    stats[f"{key}_candidates"] = len(jobs)
     limit = max_figures()
     if len(jobs) > limit:
         keep = sorted(jobs, key=lambda j: -_area(j[1]))[:limit]
-        stats["read_skipped_over_limit"] = len(jobs) - limit
+        stats[f"{key}_skipped_over_limit"] = len(jobs) - limit
         jobs = [j for j in jobs if j in keep]
     ready = []
     for page, box, path in jobs:
@@ -173,25 +181,31 @@ def run(doc: Document, stats: dict[str, Any], reader_spec: Optional[str], llm, o
         from ...tasks.llm import get_llm
         llm = get_llm(llm_spec(reader_spec))
 
-    def ask(job):
+    def full(llm_, path):
+        text, usage = cached_call(llm_, SYSTEM, PROMPT, path, 6000)
+        return {"content": text, "usage": [usage]}
+    question = ask or full
+
+    def one(job):
         try:
-            return cached_call(llm, SYSTEM, PROMPT, job[2], 6000)
+            return question(llm, job[2])
         except Exception as e:  # a failed figure call never fails the parse
-            return "", {"error": f"{type(e).__name__}: {e}"}
+            return {"usage": [], "error": f"{type(e).__name__}: {e}"}
     with ThreadPoolExecutor(max_workers=4) as ex:
-        answers = list(ex.map(ask, ready))
+        answers = list(ex.map(one, ready))
     done = 0
     before = {p.index: [r for r in p.regions if not r.meta.get("from_layout")] for p in doc.pages}  # for restore()
-    for (page, box, _path), (text, usage) in zip(ready, answers):
-        if "error" in usage:
-            stats.setdefault("errors", []).append(str(usage["error"])[:200])
+    for (page, box, _path), ans in zip(ready, answers):
+        for u in ans.get("usage") or []:
+            stats["calls"] += 1
+            doc.usage.append({**u, "task": task})
+        if ans.get("error"):
+            stats.setdefault("errors", []).append(str(ans["error"])[:200])
             continue
-        stats["calls"] += 1
-        doc.usage.append({**usage, "task": "figure_read"})
-        text = (text or "").strip()
+        text = (ans.get("content") or "").strip()
         inside = members(page, box)
-        if not text or len(" ".join(text.split())) < KEEP_SHARE * _text_len(inside):
-            stats["read_kept_as_was"] = stats.get("read_kept_as_was", 0) + 1
+        if not text or (not ans.get("chart") and len(" ".join(text.split())) < KEEP_SHARE * _text_len(inside)):
+            stats[f"{key}_kept_as_was"] = stats.get(f"{key}_kept_as_was", 0) + 1
             continue
         plain = before[page.index]
         at = min((i for i, r in enumerate(page.regions) if any(r is o for o in inside)), default=None)
@@ -205,14 +219,20 @@ def run(doc: Document, stats: dict[str, Any], reader_spec: Optional[str], llm, o
         holder = Region(type=RegionType.FIGURE, content=text, content_format="markdown", source="figure_read",
                         bbox=BBox(left=box[0], top=box[1], width=box[2], height=box[3], page=page.index),
                         confidence=Confidence.of(0.8),
-                        meta={"from_layout": True, "bbox_source": "layout", "figure_read": True,
+                        meta={"from_layout": True, "bbox_source": "layout", "figure_read": key == "read",
                               "figure_box": [round(v, 4) for v in box], "figure_content": text,
-                              "estimated": "(estimated)" in text, "replaced_blocks": len(inside)})
+                              "estimated": "(estimated)" in text or bool((ans.get("chart") or {}).get("estimated")),
+                              "replaced_blocks": len(inside)})
+        if ans.get("chart"):
+            holder.meta.update(chart_data=ans["chart"], is_chart=True)
+            if ans.get("verification"):
+                holder.meta["chart_verification"] = ans["verification"]
+            stats["charts"] = stats.get("charts", 0) + 1
         page.regions.insert(at, holder)
         page.regions = [r for r in page.regions if id(r) not in gone]
         for i, r in enumerate(page.regions):
             r.order = i
         done += 1
-    stats["read"] = done
+    stats[key] = done
     stats["figures"] += done
     stats["located"] += done
