@@ -23,12 +23,15 @@ def _model_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--handwriting-model", default="claude-sonnet-5-5",
                    help="reader for handwritten pages in engine mode; 'none' reads them like other pages")
     p.add_argument("--pages", help="comma-separated 1-based page numbers")
+    p.add_argument("--read-figures", action="store_true",
+                   help="read every figure in full (flowchart connections, chart values); one more model call per figure")
 
 
 def _common(args: argparse.Namespace) -> dict:
     return {"mode": args.mode, "model": args.model, "effort": args.effort, "model_options": args.model_options,
             "handwriting_model": None if args.handwriting_model.lower() == "none" else args.handwriting_model,
-            "pages": [int(p) for p in args.pages.split(",")] if args.pages else None}
+            "pages": [int(p) for p in args.pages.split(",")] if args.pages else None,
+            **({"read_figures": True} if getattr(args, "read_figures", False) else {})}
 
 
 def _warn(warnings: list[str]) -> None:
