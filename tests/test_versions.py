@@ -14,4 +14,6 @@ def test_versions_agree():
     plugin = json.loads((ROOT / "plugins/readanydoc/.claude-plugin/plugin.json").read_text())
     assert readanydoc.__version__ == v
     assert plugin["version"] == v
+    skills = json.loads((ROOT / "plugins/readanydoc-skills/.claude-plugin/plugin.json").read_text())
+    assert skills["version"] == v
     assert server["version"] == v and all(p.get("version") == v for p in server.get("packages", []))
