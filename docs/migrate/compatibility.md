@@ -1,3 +1,8 @@
+---
+title: "Reducto API compatibility, route by route: ReadAnyDoc (open source, self-hosted)"
+description: "Which of Reducto's 20 v3 API routes the open-source ReadAnyDoc server supports, tested against Reducto's live API with the same requests on 12 November 2026."
+---
+
 # Compatibility, route by route
 
 Every route and parse option was tested against Reducto's live API with the same request (12 November 2026).
