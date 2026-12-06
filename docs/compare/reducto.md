@@ -44,8 +44,15 @@ score is public in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/
 | | layout: block type right, % | 83.4 | **84.6** | Reducto |
 | [RD-TableBench](https://huggingface.co/datasets/reducto/rd-tablebench), 1,000 tables (Reducto's own benchmark) | Reducto's table score | 88.84 | 88.85 | level |
 | [FUNSD](https://guillaumejaume.github.io/FUNSD/), 199 forms | question/answer links found, % | 77.4 | 78.6 | level (inside the interval) |
+| [ParseBench 2](https://github.com/run-llama/ParseBench) (LlamaIndex), 4,317 pages | overall | 85.05 | **85.29** | level |
+| | text | **89.5** | 81.8 | ReadAnyDoc |
+| | tables | **92.7** | 85.1 | ReadAnyDoc |
+| | charts (chart reader on) | 78.9 | **89.5** | Reducto |
+| | visual grounding | 74.3 | **85.8** | Reducto |
 
 On Reducto's own table benchmark the two are level: 88.84 against 88.85.
+
+On ParseBench 2, Reducto's numbers are its default row on the [ParseBench leaderboard](https://github.com/run-llama/ParseBench); its r-1 row scores 87.82 at 1 cent a page. ReadAnyDoc was run with 0.4.13 and the chart reader on, at about 0.54 cents a page, and submitted to the leaderboard on 6 December 2026. Without the chart reader, charts score 39.5.
 
 ## Extraction: who wins what
 
