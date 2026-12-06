@@ -38,6 +38,15 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     uv add "readanydoc[engine]"
     ```
 
+Check the install (no key needed):
+
+```bash
+python -c "import readanydoc; print(readanydoc.__version__)"   # prints the version, e.g. 0.4.13
+readanydoc --help                                               # lists parse, extract, serve, mcp, bench, evals
+```
+
+If both work, the package is installed; everything after this point needs the key.
+
 Set your key:
 
 ```bash
