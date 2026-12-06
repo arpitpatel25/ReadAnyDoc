@@ -26,23 +26,23 @@ of money on clean digital text. Last checked: 2 December 2026.
 
 ## The same facts for each
 
-| Tool | Kind | Licence | Cost per page | olmOCR-bench | OmniDocBench text error (lower is better) | Score measured by |
-|---|---|---|---|---|---|---|
-| PyMuPDF4LLM | library | AGPL-3.0 or commercial | free | not published | not published | - |
-| Docling | library | MIT | free, your hardware | not published | not published | - |
-| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005, to your model provider | 85.4 | 0.050 | us; per-page results public |
-| MinerU | library + its own 1.2B model | Apache-2.0 with extra terms | free, your GPU | 75.2 | 0.045 | the benchmarks' authors |
-| PaddleOCR-VL | local vision model (0.9B) | Apache-2.0 | free, your GPU | 80.0 | 0.040 | the benchmarks' authors |
-| Marker | library | Apache-2.0 code; weights free under $5M funding or revenue | free, your hardware | 76.1 (1.10.1) | 0.157 | the benchmarks' authors |
-| Mistral OCR | hosted API | closed | see Mistral's pricing | 72.0 | 0.097 | the benchmarks' authors |
-| Reducto | hosted API | closed | $0.010 (r-1) | 80.9 | 0.095 | us |
-| LlamaParse | hosted API | closed service | $0.0015-0.0375 by tier | not published | not published | - |
-| MarkItDown | library | MIT | free | not published | not published | - |
+| Tool | Kind | Licence | Cost per page | olmOCR-bench | OmniDocBench text error (lower is better) | ParseBench 2 overall | Score measured by |
+|---|---|---|---|---|---|---|---|
+| PyMuPDF4LLM | library | AGPL-3.0 or commercial | free | not published | not published | not listed | - |
+| Docling | library | MIT | free, your hardware | not published | not published | not listed | - |
+| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005, to your model provider | 85.4 | 0.050 | 85.05 (submitted 6 Dec) | us; per-page results public |
+| MinerU | library + its own 1.2B model | Apache-2.0 with extra terms | free, your GPU | 75.2 | 0.045 | 77.19 (2.5-Pro) | the benchmarks' authors |
+| PaddleOCR-VL | local vision model (0.9B) | Apache-2.0 | free, your GPU | 80.0 | 0.040 | 74.54 (1.8) | the benchmarks' authors |
+| Marker | library | Apache-2.0 code; weights free under $5M funding or revenue | free, your hardware | 76.1 (1.10.1) | 0.157 | not listed (Datalab's hosted API: 84.53) | the benchmarks' authors |
+| Mistral OCR | hosted API | closed | see Mistral's pricing | 72.0 | 0.097 | 69.58 (4.1) | the benchmarks' authors |
+| Reducto | hosted API | closed | $0.010 (r-1) | 80.9 | 0.095 | 85.29 (r-1: 87.82) | us |
+| LlamaParse | hosted API | closed service | $0.0015-0.0375 by tier | not published | not published | 86.63-91.69 by tier | - |
+| MarkItDown | library | MIT | free | not published | not published | not listed | - |
 
-Scores from different sources are not a ranking: tool versions and benchmark revisions differ, and several of these
-tools have newer releases than the version scored. Both benchmarks are public:
-[olmOCR-bench](https://github.com/allenai/olmocr) (1,403 hard pages, unit tests) and
-[OmniDocBench](https://github.com/opendatalab/OmniDocBench).
+ParseBench 2 numbers are the [LlamaIndex leaderboard](https://github.com/run-llama/ParseBench) rows (ReadAnyDoc's with the chart reader on, pending their re-score). Scores from different sources are not a ranking: tool versions and benchmark revisions differ, and several of these
+tools have newer releases than the version scored. All three benchmarks are public:
+[olmOCR-bench](https://github.com/allenai/olmocr) (1,403 hard pages, unit tests),
+[OmniDocBench](https://github.com/opendatalab/OmniDocBench) and ParseBench 2 (4,317 pages, six dimensions).
 
 ## What matters for RAG, beyond a score
 
