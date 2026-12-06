@@ -64,7 +64,7 @@ ReadAnyDoc against Reducto on public benchmarks (olmOCR-bench with 0.4.7, OmniDo
 benchmark's own grader or from code (no AI judge). Details, per-document scores and caveats:
 [BENCHMARKS.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md).
 
-Scores change between versions. This table is as of 4 December 2026 (version 0.4.12). If you are reading an older
+Scores change between versions. This table is as of 6 December 2026 (version 0.4.13). If you are reading an older
 copy of this page, such as an earlier version's page on PyPI, the current numbers are at
 [readanydoc.com/docs/resources/benchmarks](https://readanydoc.com/docs/resources/benchmarks/).
 
@@ -77,6 +77,7 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | OmniDocBench, layout: block types right | **84.6%** | 83.4% |
 | RD-TableBench (1,000 tables) | 88.85 | 88.84 |
 | FUNSD, form question/answer pairs (199 forms) | **78.6** | 77.4 |
+| [ParseBench 2](https://github.com/run-llama/ParseBench), overall (4,317 pages, chart reader on, 0.4.13) | **85.29** | 85.05 |
 | Cost per page | $0.010 | $0.003-0.005 |
 
 **Extraction** (share of the answer key found, cost per document)
