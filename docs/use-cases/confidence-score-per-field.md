@@ -9,12 +9,13 @@ description: Three ways to get a per-field confidence score when you extract dat
 Ask an LLM to add `"confidence": 0.97` next to each value and it will, for right and wrong values alike. A score
 is only useful if it comes from evidence, and if someone has measured how often values with that score are right.
 
-There are three places a per-field score can come from.
+There are four places a per-field score can come from.
 
 | Source of the score | What it measures | Where you get it |
 |---|---|---|
 | OCR engine | how sure the engine is about the characters it read | cloud OCR services: Amazon Textract returns a `Confidence` from 0 to 100 on each block, Azure Document Intelligence returns a confidence score on each field (their docs, read 3 Dec 2026) |
 | The model's own number | nothing you can check | any LLM, if you ask. Do not use it to skip review |
+| Agreement between several reads | whether repeated answers to the same request agree | Box Extract builds its per-field score by aggregating multiple LLM responses and measuring consistency (Box support article, January 2026); LlamaExtract returns a score per field and notes that 0.8 does not always mean 80% correct, so test your cutoff (its docs, read 7 Dec 2026) |
 | Evidence for the value | the value was found on the page, two reads agree, it does not conflict with another value | an extractor that returns citations |
 
 The first kind answers "were the characters read correctly", not "is this the right field". A crisp, perfectly read
