@@ -72,6 +72,7 @@ class Enhance(_M):
     agentic: list[Union[TableAgentic, FigureAgentic, TextAgentic]] = Field(default_factory=list)
     advanced_chart_agent: bool = False
     summarize_figures: bool = True
+    read_figures: bool = False  # ReadAnyDoc's own: read every figure in full, one model call per figure
     intelligent_ordering: bool = False
 
 

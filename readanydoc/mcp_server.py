@@ -32,14 +32,17 @@ def _path(path: str) -> str:
     return str(p.resolve())
 
 
-def parse_document(path: str, mode: str = "engine", pages: Optional[list[int]] = None) -> dict[str, Any]:
+def parse_document(path: str, mode: str = "engine", pages: Optional[list[int]] = None,
+                   read_figures: bool = False) -> dict[str, Any]:
     """Parse a local document (PDF, image, DOCX, XLSX, PPTX ...) into Markdown.
 
     path: file on this computer. mode: "engine" (default, most accurate) or "model-only" (one model read per
-    page, faster). pages: 1-based page numbers to read; all pages when omitted.
+    page, faster). pages: 1-based page numbers to read; all pages when omitted. read_figures: true to read every
+    figure in full (the arrows of a flowchart, the values of a chart) with one more model call per figure; by
+    default a figure gets a one-line note.
     """
     import readanydoc
-    res = readanydoc.parse(_path(path), mode=mode, pages=pages)
+    res = readanydoc.parse(_path(path), mode=mode, pages=pages, read_figures=read_figures)
     return {"markdown": res.markdown, "pages": res.pages, "warnings": res.warnings,
             "cost_usd": res.usage.cost_usd, "seconds": res.usage.seconds}
 
@@ -47,7 +50,8 @@ def parse_document(path: str, mode: str = "engine", pages: Optional[list[int]] =
 def extract_fields(path: str, schema: dict[str, Any], instructions: Optional[str] = None,
                    array_extract: bool = False, mode: str = "engine", review: bool = True,
                    alternatives: bool = False, part_tokens: Optional[int] = None,
-                   parse_first: bool = True, fill_required: Any = "choices") -> dict[str, Any]:
+                   parse_first: bool = True, fill_required: Any = "choices",
+                   read_figures: bool = False) -> dict[str, Any]:
     """Extract structured values from a local document into a JSON Schema, with citations.
 
     schema: a JSON Schema object (type "object" with properties). instructions: optional guidance for the
@@ -57,14 +61,16 @@ def extract_fields(path: str, schema: dict[str, Any], instructions: Optional[str
     (default 30,000). parse_first: false to skip parsing (the model reads the file itself: about half the cost and
     faster, less accurate, fewer citations). fill_required: which required fields always get a value: "choices"
     (default, yes/no and enum fields), true (numbers and text too: the model may guess, each guess is flagged in
-    to_check as filled_because_required), a list of field paths, or false (nothing forced).
+    to_check as filled_because_required), a list of field paths, or false (nothing forced). read_figures: true
+    when the values are in figures (flowchart arrows, chart values): each figure is read in full first, one more
+    model call per figure.
     """
     import readanydoc
     if isinstance(schema, str):
         schema = json.loads(schema)
     res = readanydoc.extract(_path(path), schema, instructions=instructions, array_extract=array_extract, mode=mode,
                              review=review, alternatives=alternatives, part_tokens=part_tokens, parse=parse_first,
-                             fill_required=fill_required)
+                             fill_required=fill_required, read_figures=read_figures)
     data = res.data.model_dump() if hasattr(res.data, "model_dump") else res.data
     cites = {k: [c.model_dump(exclude_none=True) for c in v] for k, v in res.citations.items()}
     return {"data": data, "citations": cites, "warnings": res.warnings,
