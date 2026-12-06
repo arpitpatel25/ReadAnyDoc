@@ -18,7 +18,7 @@ import readanydoc
 result = readanydoc.parse("handbook.pdf")
 markdown = result.markdown              # the whole document
 for block in result.blocks:             # or block by block, with type and position
-    print(block.type, block.bbox.page, block.content[:80])
+    print(block.type, block.bbox.page if block.bbox else None, block.content[:80])
 ```
 
 ## Tips
