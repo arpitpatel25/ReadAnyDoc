@@ -113,3 +113,34 @@ def test_the_python_argument_and_the_command_line_flag_set_the_request_option():
     p = argparse.ArgumentParser()
     cli._model_args(p)
     assert "read_figures" not in cli._common(p.parse_args([])) and cli._common(p.parse_args(["--read-figures"]))["read_figures"] is True
+
+
+CHART = {"is_chart": True, "chart_type": "bar", "chart_title": "Output",
+         "axes": {"x": {"label": "Quarter"}, "y_primary": {"label": "Units", "min": 0, "max": 300}},
+         "series": [{"label": "Plant A", "type": "bar", "data": [{"x": "Q1", "value": 120}, {"x": "Q2", "value": 200}]}]}
+CHARTS = {"enhance": {"agentic": [{"scope": "figure", "advanced_chart_agent": True}]}}
+
+
+def test_the_chart_reader_reaches_a_chart_the_reader_wrote_up_as_plain_prose(tmp_path):
+    for note_box in (True, False):
+        doc = make_doc(tmp_path, note_box)
+        doc.pages[0].regions[2].content = "Output rose in both quarters, with plant A ahead."  # no figure words
+        assert not figures.is_figure(doc.pages[0].regions[2])
+        llm = FakeLLM([CHART])
+        stats = figures.process(doc, CHARTS, llm=llm, out_dir=tmp_path / "out")
+        got = contents(doc)
+        assert len(llm.calls) == 1 and stats["charts"] == 1 and stats["asked"] == 1
+        assert [t for t, _ in got] == ["Title", "Text", "Figure", "Text", "Table"]  # prose and labels became the chart
+        fig = doc.pages[0].regions[2]
+        assert fig.meta["is_chart"] and fig.meta["chart_data"]["series"][0]["data"][1]["value"] == 200
+        assert "| Q2 | 200 |" in fig.content and [u["task"] for u in doc.usage] == ["figure"]
+        assert "read" not in stats and read.STASH in doc.pages[0].properties
+
+
+def test_a_picture_that_is_not_a_chart_is_left_as_the_reader_wrote_it(tmp_path):
+    doc = make_doc(tmp_path)
+    before = contents(doc)
+    llm = FakeLLM([{"is_chart": False}])
+    stats = figures.process(doc, CHARTS, llm=llm, out_dir=tmp_path / "out")
+    assert contents(doc) == before and stats.get("charts", 0) == 0
+    assert len(llm.calls) == 1  # the note and the picture box are one figure: asked once

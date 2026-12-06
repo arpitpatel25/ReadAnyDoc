@@ -18,6 +18,13 @@ Parsing and extraction are unchanged unless the new setting is switched on.
   touched. At most 50 figures per document (`READANYDOC_READ_FIGURES_MAX`); pictures under 1.5% of the page (logos,
   icons) keep their note.
 - Guide: https://readanydoc.com/docs/guides/parse/#figures
+- **The chart reader (`advanced_chart_agent`) finds every chart.** It used to read only figures the page reader had
+  called a figure; a chart the reader wrote up as a plain sentence ("Bar chart comparing 2022 and 2024...") was never
+  read. It now also reads each picture the layout model found. Its instructions now say: write x values that sit on
+  a printed axis label exactly as printed, keep the chart's own unit (61 for 61%, not 0.61), and take the title only
+  from the image. ParseBench charts (568 pages): 39.5 to 78.9; visual grounding 73.5 to 74.3; ChartParse-Bench (58
+  charts) 0.80 to 0.82. Cost with the chart reader on: about 0.25 to 0.36 cents a page on chart pages. A parse
+  without the chart reader is unchanged.
 
 ## 0.4.12 (2026-12-04)
 
