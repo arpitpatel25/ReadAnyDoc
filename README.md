@@ -36,9 +36,11 @@ word is marked low confidence instead of pretending. A faded 1904 invoice is in 
 
 Small projects to copy from:
 [invoice-to-json-with-citations](https://github.com/arpitpatel25/invoice-to-json-with-citations) (an invoice to JSON,
-with the box each value was read from) and
+with the box each value was read from),
 [bank-statement-to-csv](https://github.com/arpitpatel25/bank-statement-to-csv) (a statement to CSV, with the running
-balance checked row by row). Three short recipes:
+balance checked row by row) and
+[insurance-claim-form-to-json](https://github.com/arpitpatel25/insurance-claim-form-to-json) (a photographed claim
+form, handwriting and ticked boxes included, to JSON). Three short recipes:
 [PDF to RAG chunks with page numbers](https://gist.github.com/arpitpatel25/0cde152425ee7d7fd5e956163ca33c44),
 [a folder of PDFs with a budget cap](https://gist.github.com/arpitpatel25/9b2e71a588abab28a93e3b0cb0388f03),
 and [key terms from a long contract with a source for every value](https://gist.github.com/arpitpatel25/ea5f0051aaced483a62077cf681797c6).
