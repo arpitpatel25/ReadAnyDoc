@@ -25,6 +25,7 @@ Last checked: 4 December 2026 (Box Extract and LiteParse added 5 December). "Per
 | **Azure Document Intelligence** | cloud service | bounding regions: page number and polygon for each element | not checked today | per its docs |
 | **Amazon Textract** | cloud service | `Geometry` with a `BoundingBox` and polygon for each block | not checked today | per its docs |
 | **LiteParse** (LlamaIndex) | open source (Apache-2.0), local parser | no fields: x, y, width and height for every text item, plus page screenshots; mapping a value to its box is up to you | none | per its docs |
+| **OpenDataLoader PDF** | open source (Apache-2.0), local parser; needs Java 11+ | no fields: a box and type for every element (heading, paragraph, table, image) in its JSON output; mapping a value to its box is up to you | none | per its README |
 | **Claude citations** | model API feature | no box: page range and quoted text; not on scans; not together with structured outputs | none | per Anthropic's docs |
 
 Two things the table hides. A box for a *chunk* or *block* is not a box for *your field*: with Textract, Azure
