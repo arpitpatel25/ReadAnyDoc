@@ -1,6 +1,6 @@
 # ReadAnyDoc
 
-> ReadAnyDoc: open-source document parsing for LLMs, a Reducto alternative. Parsing and extraction on vision models (Claude Haiku 5.5 by default): typed blocks, tables, Markdown, form fields, word-level citations, extraction into your own schema. A Python library (`pip install readanydoc`), an MCP server and a Reducto-compatible HTTP server. Apache-2.0, built by Unmute. Public benchmarks against Reducto: 85.4 vs 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public; Reducto leads on tables, 92.7 vs 89.8): https://readanydoc.com/docs/compare/reducto/ . Website: https://readanydoc.com/
+> ReadAnyDoc: open-source document parsing for LLMs, a Reducto alternative. Parsing and extraction on vision models (Claude Haiku 5.5 by default): typed blocks, tables, Markdown, form fields, word-level citations, extraction into your own schema. A Python library (`pip install readanydoc`), an MCP server and a Reducto-compatible HTTP server. Apache-2.0, built by Unmute. Public benchmarks against Reducto: 85.4 vs 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public; Reducto leads on tables, 92.7 vs 89.8): https://readanydoc.com/docs/compare/reducto/ . ParseBench 2 (LlamaIndex, 4,317 pages): 85.05 with the chart reader on, against Reducto's 85.29, at about 0.54 cents a page; submitted to the leaderboard 6 December 2026. Website: https://readanydoc.com/
 
 ReadAnyDoc is a developer library for reading documents into structured data. It is not Firecrawl's AnyDoc, not the R function read.any, and not a PDF reader app.
 
@@ -9,6 +9,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [MCP server](https://readanydoc.com/docs/get-started/mcp/): `readanydoc mcp`, parse and extract as tools
 - [README](README.md): install, parse, extract into a pydantic class, modes, model choice, CLI, server
 - [Examples](examples/): runnable scripts
+- Small example projects, each tested on a sample: [invoice to JSON with a box per value](https://github.com/arpitpatel25/invoice-to-json-with-citations), [bank statement to CSV with a balance check](https://github.com/arpitpatel25/bank-statement-to-csv), [insurance claim form photo (handwriting, checkboxes) to JSON](https://github.com/arpitpatel25/insurance-claim-form-to-json), [contract key terms with a source for every value](https://gist.github.com/arpitpatel25/ea5f0051aaced483a62077cf681797c6)
 - [Library reference](readanydoc/library.py): every argument and result type
 - [How to show where an extracted value came from on the page](https://readanydoc.com/docs/use-cases/show-source-on-page/): three ways with working Python
 - [How to extract fields from scanned invoices as JSON in Python](https://readanydoc.com/docs/use-cases/scanned-invoices-to-json/): schema, scan in, JSON with a source per value, arithmetic check; 99.8% of values on 20 invoices at $0.0045
