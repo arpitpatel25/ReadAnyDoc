@@ -21,7 +21,7 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     ```
 
     Adds the small layout and OCR models that run on your CPU.
-    About 310 MB on disk for 64 packages (measured: 0.4.10, Python 3.13, macOS on Apple silicon); the largest
+    About 370 MB on disk for 65 packages, virtual environment included (measured: 0.4.12, Python 3.13, macOS on Apple silicon); the largest
     are `onnxruntime` and `opencv`. The first parse then downloads another 100-200 MB of model weights, once.
 
 === "Model only"
@@ -79,6 +79,13 @@ example to leave running headers and footers out of the chunk content:
 
 ```python
 result = readanydoc.parse("report.pdf", options={"retrieval": {"filter_blocks": ["Header", "Footer"]}})
+```
+
+`filter_blocks` changes the chunks (what you embed), not the block list: `result.blocks` still lists every block,
+and `result.markdown` joins all of them. To leave headers and footers out of the Markdown too, filter the blocks:
+
+```python
+text = "\n\n".join(b.content for b in result.blocks if b.type not in ("Header", "Footer") and b.content)
 ```
 
 See [Parse](../guides/parse.md) for every option.

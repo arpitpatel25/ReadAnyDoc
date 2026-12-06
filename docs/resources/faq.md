@@ -2,6 +2,11 @@
 
 ## General
 
+**Is ReadAnyDoc the same as AnyDoc or Read AI?**
+No. ReadAnyDoc (one word, PyPI: `readanydoc`) is an open-source document parser and intelligent document processing
+(IDP) library from Unmute: it turns PDFs, scans and forms into Markdown and typed data with a citation for every
+value. AnyDoc, Firecrawl's anydoc and Read AI are unrelated products.
+
 **Is it really free?**
 Yes. ReadAnyDoc is Apache-2.0. You pay only your model provider for the calls it makes; every result reports what
 they cost. Details: [Pricing and license](pricing.md).
