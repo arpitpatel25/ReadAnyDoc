@@ -112,6 +112,7 @@ tables, and reads a short part again.
 |---|---|---|---|
 | olmOCR-bench, 1,403 pages | 82.2 | **85.4** | 80.9 |
 | Long reports, table rows found (LongExtract, 6) | not run | **56.4%** | 9.1% |
+| ParseBench 2 tables (LlamaIndex, official scorer) | not run | **92.69** | 85.13 (r-1: 91.08) |
 | Price per page | $0.001-0.002 | $0.003-0.005 | $0.010 |
 
 All measured by us; details in [benchmarks](../resources/benchmarks.md).
@@ -122,7 +123,8 @@ All measured by us; details in [benchmarks](../resources/benchmarks.md).
   background job.
 - **Still not every row.** 56.4% on long reports means rows are still missed. Keep the check in step 2 whatever you
   use.
-- **Tables:** on olmOCR-bench's table tests Reducto scores 92.7 and ReadAnyDoc 89.8.
+- **Tables are mixed:** on olmOCR-bench's table tests Reducto scores 92.7 and ReadAnyDoc 89.8; on ParseBench 2's
+  table tests it is the other way round (92.69 against 85.13).
 
 ## Questions
 
