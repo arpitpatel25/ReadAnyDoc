@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.13 (unreleased)
+## 0.4.13 (2026-12-06)
 
 Parsing and extraction are unchanged unless the new setting is switched on.
 
