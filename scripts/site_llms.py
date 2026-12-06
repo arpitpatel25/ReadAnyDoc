@@ -52,6 +52,10 @@ def main(out: str) -> None:
     for md in pages:
         parts.append(f"\n\n---\nSource: {page_url(md)}\n\n{strip_front_matter(md.read_text())}\n")
     (site / "llms-full.txt").write_text("".join(parts))
+    # Agents also try the docs folder (a coding agent asked for /docs/llms.txt on 6 Dec and got a 404).
+    if (site / "docs").is_dir():
+        (site / "docs" / "llms.txt").write_text(llms)
+        (site / "docs" / "llms-full.txt").write_text("".join(parts))
 
     skill = ROOT / "plugins/readanydoc/skills/read-documents/SKILL.md"
     if skill.exists():
