@@ -19,6 +19,7 @@ The full documentation is at https://readanydoc.com/docs/ (source in `docs/`, bu
 | Where to ask questions or report bugs | [GitHub Discussions](https://github.com/arpitpatel25/ReadAnyDoc/discussions), [issues](https://github.com/arpitpatel25/ReadAnyDoc/issues/new/choose) |
 | Build an eval set from a user's own documents and records, score any parser on it (`readanydoc evals`) | [readanydoc/evals/__init__.py](readanydoc/evals/__init__.py), [Evals guide](https://readanydoc.com/docs/guides/evals/) |
 | The public eval sets: what each tests, who made it, its licence; the same documents on Hugging Face | [Public eval sets](https://readanydoc.com/docs/guides/eval-sets/) (written by `scripts/eval_sets_doc.py` from [readanydoc/bench/catalog.py](readanydoc/bench/catalog.py)), [ReadAnyDoc Evals](https://huggingface.co/datasets/arpitpatel25/readanydoc-evals) |
+| Reading figures in full (flowchart arrows, chart values): the `read_figures` setting, off by default | [Parse: Figures](https://readanydoc.com/docs/guides/parse/#figures); code in [readanydoc/pipeline/figures/read.py](readanydoc/pipeline/figures/read.py), measured by `research/benchmarks/figure_read_eval.py` |
 | Runnable examples | [examples/](examples/) (`parse.py`, `extract_typed.py`, `choose_models.py`, `reducto_sdk.py`) |
 | Every argument of `parse` / `extract` and the result types | [readanydoc/library.py](readanydoc/library.py) (module docstring and the pydantic models) |
 | Modes `engine` and `model-only`: what each runs | [readanydoc/profiles.py](readanydoc/profiles.py) |

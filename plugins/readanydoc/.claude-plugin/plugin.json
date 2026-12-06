@@ -1,6 +1,6 @@
 {
   "name": "readanydoc",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "description": "Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for every value. Open-source alternative to Reducto, on your own Anthropic key. Public benchmarks: 85.4 vs Reducto 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public).",
   "author": {
     "name": "Unmute"

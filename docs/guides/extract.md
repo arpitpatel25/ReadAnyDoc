@@ -189,6 +189,7 @@ These are opt-in; a client that sends none of them behaves as on Reducto, plus t
 | `instructions.examples` | Up to 5 example outputs, shown to the model as format examples. A returned value that equals an example and is not in the document is removed and reported |
 | `settings.relevance_filter: true` | For documents of 4+ pages, one cheap call picks the pages that matter for your schema first. 80% cheaper with the same answers on an 86-page packet |
 | `settings.request_pages: true` | The model may ask for more pages or search for a phrase (up to 3 rounds) before it answers. For cross-referenced contracts |
+| `parsing.enhance.read_figures: true` (Python: `read_figures=True`) | For values that are in figures: every figure is read in full before extraction (a flowchart's arrows, a chart's numbers), one more model call per figure. See [Parse: Figures](parse.md#figures) |
 
 ## Tips
 
