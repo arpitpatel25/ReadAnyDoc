@@ -6,7 +6,9 @@ citations). Follow these steps in order. Ask the user only where a step says so.
 
 ## 1. Check the machine
 
-- Python 3.10 or newer: `python3 --version`. If missing, tell the user and stop.
+- Python 3.12 or 3.13: `python3 --version`. pip refuses to install on 3.14 and on 3.11 or older. If the default is
+  3.14, use `python3.13 -m venv .venv` (or `uv venv --python 3.13`). If neither 3.12 nor 3.13 is available, tell
+  the user and stop.
 - Prefer the project's own tool: `uv` if the project has `uv.lock`, `poetry` if `poetry.lock`, otherwise `pip` in
   the project's virtual environment. Do not install into the system Python.
 - Optional: Tesseract OCR improves scanned pages (`brew install tesseract` on macOS,
@@ -28,6 +30,8 @@ ReadAnyDoc calls Claude Haiku 5.5 with the user's own key.
 - If `ANTHROPIC_API_KEY` is already set in the environment or the project's `.env`, use it. Do not print it.
 - Otherwise ask the user to add it themselves to `.env` (create the file if needed and make sure `.env` is in
   `.gitignore`). Never ask them to paste the key into the chat, and never write a key into source code.
+- ReadAnyDoc reads the key from the environment of the process; it does not load `.env` by itself. Load it before
+  running, for example `set -a; source .env; set +a` in the shell, or `python-dotenv` in the project's code.
 - OpenAI or a local OpenAI-compatible model can be used instead: see
   https://readanydoc.com/docs/concepts/models/.
 
