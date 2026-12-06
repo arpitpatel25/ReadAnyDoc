@@ -1,6 +1,6 @@
 {
   "name": "readanydoc-skills",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "description": "Teaches Claude Code to parse PDFs, scans, photos and Office files into Markdown and extract typed fields with a citation for every value, using the open-source readanydoc command line (pip install readanydoc). No MCP server. Runs on your own Anthropic key.",
   "author": {
     "name": "Unmute"
