@@ -93,3 +93,4 @@ The cents of the total at the bottom are faded on the paper. ReadAnyDoc writes `
 - [bank-statement-to-csv](https://github.com/arpitpatel25/bank-statement-to-csv): a bank statement to CSV, with the running balance checked row by row.
 - [PDF to RAG chunks with page numbers](https://gist.github.com/arpitpatel25/0cde152425ee7d7fd5e956163ca33c44): about 10 lines.
 - [A folder of PDFs with a budget cap](https://gist.github.com/arpitpatel25/9b2e71a588abab28a93e3b0cb0388f03): stops when the spend limit is reached.
+- [Key terms from a long contract](https://gist.github.com/arpitpatel25/ea5f0051aaced483a62077cf681797c6): parties, dates, fees and notice periods, each with its page, quote and confidence.
