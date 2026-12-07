@@ -7,8 +7,8 @@ citations). Follow these steps in order. Ask the user only where a step says so.
 ## 1. Check the machine
 
 - Python 3.12 or 3.13: `python3 --version`. pip refuses to install on 3.14 and on 3.11 or older. If the default is
-  3.14, use `python3.13 -m venv .venv` (or `uv venv --python 3.13`). If neither 3.12 nor 3.13 is available, tell
-  the user and stop.
+  3.14, use `python3.13 -m venv .venv` (or `uv venv --python 3.13`), then `source .venv/bin/activate`. If neither
+  3.12 nor 3.13 is available, tell the user and stop.
 - Prefer the project's own tool: `uv` if the project has `uv.lock`, `poetry` if `poetry.lock`, otherwise `pip` in
   the project's virtual environment. Do not install into the system Python.
 - Optional: Tesseract OCR improves scanned pages (`brew install tesseract` on macOS,
@@ -43,8 +43,11 @@ Use any small PDF or image the user has, or ask for one. Then:
 readanydoc parse path/to/file.pdf --markdown | head -40
 ```
 
-Text and tables in Markdown mean the setup works. A run on one page costs well under one cent. If it fails, see
-https://readanydoc.com/docs/resources/faq/.
+Text and tables in Markdown mean the setup works, but only if no page fell back: without a working key a text PDF
+still prints plain Markdown (no tables) and does not raise. So also check the warnings: a line containing
+`unusable; PDF text layer used instead` means the model read failed on that page (most often a missing or wrong
+key); fix the key and run
+again. A run on one page costs well under one cent. If it fails, see https://readanydoc.com/docs/resources/faq/.
 
 ## 5. Ask how they want to use it
 
