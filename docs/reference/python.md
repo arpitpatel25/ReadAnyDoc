@@ -25,6 +25,7 @@ readanydoc.parse(
     filename=None,               # needed with bytes
     options=None,                # any Reducto parse option (retrieval, formatting, settings, ...)
     timeout=None,                # seconds
+    read_figures=False,          # read every figure in full (chart values, diagram links): see the Parse guide
 ) -> ParseResult
 ```
 
@@ -52,6 +53,15 @@ readanydoc.extract(
     filename=None,
     settings=None,               # any further Reducto extract setting
     timeout=None,
+    review=False,
+    alternatives=False,          # bool or list of field names
+    derived_values=True,
+    part_tokens=None,
+    parse=True,
+    fill_required="choices",     # bool, "choices" or list of field names
+    left_out_warnings=True,
+    eval_set=None,
+    read_figures=False,          # as in parse()
 ) -> ExtractResult
 ```
 
