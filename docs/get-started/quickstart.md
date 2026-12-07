@@ -151,7 +151,8 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 | Problem | Fix |
 |---|---|
 | `pip` says no matching distribution, or "requires a different Python" | You are on Python 3.14 or older than 3.12. Use 3.12 or 3.13 |
-| `authentication_error` or 401 from the provider | `ANTHROPIC_API_KEY` is wrong, or belongs to another provider |
+| `result.warnings` mention `authentication_error` or 401 | `ANTHROPIC_API_KEY` is wrong, or belongs to another provider. The parse does not raise: text-layer pages come back as plain text, scanned pages empty |
+| A scanned page or photo comes back empty, no error | Usually no key or a wrong key: a scan has no text layer to fall back to. Check `result.warnings`, fix the key, run again |
 | No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: each page's model read is tried three times (with no key each try fails at once, so this takes no extra time), then the library returns that page's text layer and records why in `result.warnings`. Set the key and run again |
 | A warning that the layout model is not installed | Install the engine extra: `pip install "readanydoc[engine]"` |
 | The first parse is slow | Model weights are downloading once; later runs are normal speed |
