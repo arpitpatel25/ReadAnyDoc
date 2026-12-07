@@ -42,7 +42,7 @@ Check the install (no key needed):
 
 ```bash
 python -c "import readanydoc; print(readanydoc.__version__)"   # prints the version, e.g. 0.4.13
-readanydoc --help                                               # lists parse, extract, serve, mcp, bench, evals
+readanydoc --help                                               # lists parse, extract, serve, cleanup, mcp, bench, evals
 ```
 
 If both work, the package is installed; everything after this point needs the key.
@@ -161,8 +161,9 @@ A missing key does not raise an exception on a PDF that has its own text. The pa
 
 ```python
 result = readanydoc.parse("invoice.pdf")
-if any("text layer used instead" in w for w in result.warnings):
-    raise RuntimeError("the model did not read this file: " + result.warnings[-1])
+fallback = [w for w in result.warnings if "text layer used instead" in w]
+if fallback:
+    raise RuntimeError("the model did not read this file: " + fallback[0])
 ```
 
 The warning mentions a `claude_cli` and a `cached` reader. Both are development-only readers. With the default settings the library never switches to them on its own, and it does not use a Claude command-line tool installed on your machine; they run only if you set `READANYDOC_READER` to one of them yourself. Set the key instead, or point `READANYDOC_READER` at another model ([configuration](../deploy/configuration.md)).
