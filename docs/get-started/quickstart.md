@@ -7,7 +7,8 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
 ## Prerequisites
 
 - Python 3.12 or 3.13. **Not 3.14 yet**: `pip` refuses to install on it. If `python3 --version` says 3.14, create
-  the environment with 3.13: `python3.13 -m venv .venv` (or `uv venv --python 3.13`).
+  the environment with 3.13: `python3.13 -m venv .venv` (or `uv venv --python 3.13`), then activate it with
+  `source .venv/bin/activate`.
 - An Anthropic API key ([console.anthropic.com](https://console.anthropic.com)). For OpenAI models, an OpenAI key.
 - Optional: [Tesseract](https://github.com/tesseract-ocr/tesseract) (`brew install tesseract` or
   `apt install tesseract-ocr`). The engine uses it for word positions on scanned pages when it is installed.
@@ -45,7 +46,8 @@ python -c "import readanydoc; print(readanydoc.__version__)"   # prints the vers
 readanydoc --help                                               # lists parse, extract, serve, cleanup, mcp, bench, evals
 ```
 
-If both work, the package is installed; everything after this point needs the key.
+If both work, the package is installed. Reading pages with the model needs the key; without one a text PDF falls back to
+its text layer (plain text, no tables) with a warning instead of an error, so check the warnings on your first run.
 
 Set your key:
 
