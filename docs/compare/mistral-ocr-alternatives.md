@@ -10,7 +10,7 @@ That is its olmOCR-bench score as published by the benchmark's authors, with tab
 If those are your documents, these are the alternatives, each with a public score where one exists.
 
 We make ReadAnyDoc, one of the tools on this list, so read it the way you would read any vendor's list: the table
-gives the same facts for every row, ours included, and says where each number comes from. Last checked: 1 December 2026.
+gives the same facts for every row, ours included, and says where each number comes from. Last checked: 8 December 2026.
 
 ## At a glance
 
@@ -34,6 +34,8 @@ public: [olmOCR-bench](https://github.com/allenai/olmocr), [OmniDocBench](https:
 Open source. A vision model you already have an account with (Claude Haiku 5.5 by default) reads each page, and an
 engine adds positions, table checks and a citation for every extracted value. About $0.003-0.005 a page.
 On olmOCR-bench: tables 89.8, old scans 52.9, long tiny text 94.1.
+On [ParseBench 2](https://github.com/run-llama/ParseBench), LlamaIndex's public benchmark (4,317 pages, their
+scorer): 85.05 overall, next to Reducto's 85.29; our row is waiting for their re-score.
 **Weak spots:** 20-50 seconds a page, so far slower than Mistral OCR; behind on formulas.
 [ReadAnyDoc vs Mistral OCR](mistral-ocr.md)
 
