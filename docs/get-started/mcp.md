@@ -61,6 +61,10 @@ citations"* or *"Parse ~/Documents/report.pdf and summarise the tables on page 3
 
 The official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.arpitpatel25/readanydoc`.
 
+## Compared with other PDF MCP servers
+
+Docling MCP, MarkItDown MCP, pdf-mcp and LlamaCloud MCP side by side: [MCP servers for parsing PDFs](../compare/pdf-mcp-servers.md).
+
 ## Notes
 
 - Files are read from the local disk only; the server does not fetch URLs.

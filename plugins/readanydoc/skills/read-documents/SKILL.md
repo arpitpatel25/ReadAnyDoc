@@ -30,4 +30,4 @@ The `readanydoc` MCP server gives you two tools for files on this computer:
 
 - "no such file": check the path with the user.
 - An authentication error: the server needs `ANTHROPIC_API_KEY` in the environment Claude Code was started from.
-- Setup and options: https://arpitpatel25.github.io/ReadAnyDoc/docs/get-started/mcp/
+- Setup and options: https://readanydoc.com/docs/get-started/mcp/

@@ -96,9 +96,13 @@ class Citation(BaseModel):
     content: str
     bbox: Optional[BoundingBox] = None
     confidence: Optional[str] = None
+    score: Optional[float] = Field(default=None, description="how likely the value is right, 0-1 (the API's "
+                                   "granular_confidence.extract_confidence)")
 
 
 class ExtractResult(BaseModel):
+    id: str = Field("", description="this extraction's id; pass it to readanydoc.evals.add_feedback when the "
+                                    "extraction was captured into an eval set")
     data: Any = Field(description="an instance of the schema class when one was given and the result validates; "
                                   "otherwise a dict")
     citations: dict[str, list[Citation]] = Field(default_factory=dict,
@@ -108,7 +112,7 @@ class ExtractResult(BaseModel):
     review: list[dict[str, Any]] = Field(default_factory=list,
                                          description="with review=True: values to check, each {field, flag, detail} "
                                                      "(not_found_on_page, ambiguous_date, struck_through, "
-                                                     "list_may_be_incomplete, ...); found by code, no model call")
+                                                     "printed_but_empty, row_not_extracted, ...); found by code, no model call")
     alternatives: dict[str, list[dict[str, Any]]] = Field(
         default_factory=dict, description="with alternatives=True (or a list of field paths): other values the "
                                           "document gives for a field, by path, each {value, note, citations}")
@@ -121,18 +125,21 @@ def parse(source: Source, *, mode: str = "engine", model: str = DEFAULT_MODEL, e
           model_options: Optional[dict[str, Any]] = None, handwriting_model: Optional[str] = _UNSET,
           handwriting_effort: Optional[str] = None, handwriting_options: Optional[dict[str, Any]] = None,
           pages: Optional[list[int]] = None, citations: bool = False, filename: Optional[str] = None,
-          options: Optional[dict[str, Any]] = None, timeout: Optional[float] = None) -> ParseResult:
+          options: Optional[dict[str, Any]] = None, timeout: Optional[float] = None,
+          read_figures: bool = False) -> ParseResult:
     """Parse a document (a path, or bytes with ``filename``) into typed blocks.
 
     ``options`` takes any Reducto parse option (``retrieval``, ``formatting``, ``settings``, ...) as in the HTTP API.
     ``timeout`` (seconds) raises ``readanydoc.pipeline.PipelineTimeout`` when the document takes longer.
+    ``read_figures=True`` reads every figure in full (a flowchart's connections, a chart's values, a diagram's
+    labels) with one more model call per figure; off by default, when a figure gets a one-line note.
     """
     t0 = time.time()
     with _local_file(source, filename) as path:
         doc = _run_pipeline(path, mode=mode, model=model, effort=effort, model_options=model_options,
                             handwriting_model=handwriting_model, handwriting_effort=handwriting_effort,
                             handwriting_options=handwriting_options, pages=pages, citations=citations,
-                            options=options, timeout=timeout)
+                            options=_with_read_figures(options, read_figures), timeout=timeout)
     from .serialize import to_parse_response
     raw = to_parse_response(doc)
     raw.setdefault("usage", {})["model_usage"] = _model_usage(doc)
@@ -150,7 +157,10 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
             pages: Optional[list[int]] = None, filename: Optional[str] = None,
             settings: Optional[dict[str, Any]] = None, timeout: Optional[float] = None, review: bool = False,
             alternatives: Union[bool, list[str]] = False, derived_values: bool = True,
-            part_tokens: Optional[int] = None, parse: bool = True) -> ExtractResult:
+            part_tokens: Optional[int] = None, parse: bool = True,
+            fill_required: Union[bool, str, list[str]] = "choices",
+            left_out_warnings: bool = True, eval_set: Optional[str] = None,
+            read_figures: bool = False) -> ExtractResult:
     """Extract the fields of ``schema`` (a JSON Schema dict or a pydantic model class) from a document.
 
     ``instructions`` is the system prompt for the extraction model. ``array_extract`` processes long documents in
@@ -164,6 +174,21 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
     extraction model): the pages are not parsed first; the model reads the file itself (a PDF, or the pages of an
     image), and citations are found by code in the PDF's own words or, for scans and images, in local OCR words.
     About half the cost and 2.5 times faster on a 43-page report, but less accurate: see docs/decisions.md.
+
+    ``fill_required``: which required fields always get a value. ``"choices"`` (default): required yes/no and enum
+    fields (the document's terms decide them; "Net 30" means last day of month = false). ``True``: also every
+    required number and text field. A list of field paths (``["customer.tax_id", "items[].amount"]``): the choices
+    and these fields. ``False``: none, a value the document does not give stays null. Forcing numbers or text makes
+    the model guess when the document does not give the value: each such value not printed in the document is
+    flagged ``filled_because_required`` in ``review``. Not forced: a field stays null and is listed in ``warnings``.
+
+    ``left_out_warnings`` (default True): ``warnings`` also lists printed values the output left out, a field
+    that is empty while the document prints a value for it, or a table row missing from a list that took the
+    table's other rows. Found by code, no model call; ``False`` turns it off. The same checks are in ``review``.
+
+    ``eval_set`` (or the environment variable ``READANYDOC_EVAL_SET``): keep this document and its output, on your
+    machine, as a candidate for that eval set. It becomes a scored example once
+    ``readanydoc.evals.add_feedback(result.id, expected=...)`` gives the true values (see ``readanydoc.evals``).
     """
     from .tasks import extract as extract_task
     from .tasks.llm import get_llm
@@ -176,7 +201,8 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
         if parse:
             doc = _run_pipeline(path, mode=mode, model=model, effort=effort, model_options=model_options,
                                 handwriting_model=handwriting_model, handwriting_effort=handwriting_effort,
-                                handwriting_options=handwriting_options, pages=pages, citations=False, options=None,
+                                handwriting_options=handwriting_options, pages=pages, citations=False,
+                                options=_with_read_figures(None, read_figures),
                                 timeout=timeout)
         else:  # one stage: no parsing; words for citations from the PDF text layer or local OCR (no model)
             from .textlayer import one_stage_document
@@ -186,12 +212,15 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
             "settings": {**(settings or {}), "citations": {"enabled": citations}, "array_extract": array_extract,
                          **({"review": True} if review else {}), **({"alternatives": alternatives} if alternatives else {}),
                          **({} if derived_values else {"derived_values": False}),
-                         **({"part_tokens": part_tokens} if part_tokens else {})},
+                         **({"part_tokens": part_tokens} if part_tokens else {}),
+                         **({} if left_out_warnings else {"left_out_warnings": False}),
+                         **({} if fill_required == "choices" else {"fill_required": fill_required})},
         }
         llm = get_llm(make_spec(extract_model or model, extract_effort or effort, extract_options))
         if not parse and type(llm).__name__ != "AnthropicAPILLM":
             raise ValueError("parse=False needs an Anthropic API extraction model (it sends the PDF as a document)")
         raw = extract_task.run(doc, config, llm=llm, options=None if parse else {"direct": direct})
+        run_id = _capture_for_evals(eval_set, path, json_schema, raw, citations, instructions, source, filename)
     result = raw.get("result")
     if isinstance(result, list) and len(result) == 1:  # Reducto's shape without citations: one object per document
         result = result[0]
@@ -202,12 +231,36 @@ def extract(source: Source, schema: Union[dict[str, Any], type[BaseModel]], *, i
             data = schema_class.model_validate(data)
         except Exception as e:  # keep the extracted values; say why they are not an instance
             warnings.append(f"result does not validate against {schema_class.__name__}: {e}")
-    return ExtractResult(data=data, citations=cites, usage=_usage(doc, time.time() - t0), warnings=warnings,
-                         review=raw.get("review") or [],
+    return ExtractResult(id=run_id, data=data, citations=cites, usage=_usage(doc, time.time() - t0),
+                         warnings=warnings, review=raw.get("review") or [],
                          alternatives=raw.get("alternatives") or {}, raw=raw)
 
 
 # ---------------------------------------------------------------- internals
+
+def _capture_for_evals(eval_set: Optional[str], path: str, json_schema: dict, raw: dict, citations: bool,
+                       instructions: Optional[str], source: Any, filename: Optional[str]) -> str:
+    """The extraction's id; with an eval set named (argument or READANYDOC_EVAL_SET), the document and its output
+    are kept as a candidate while the local file still exists."""
+    from .evals import store
+    run_id = store.new_run_id()
+    if eval_set or os.environ.get("READANYDOC_EVAL_SET"):
+        result = raw.get("result")
+        if isinstance(result, list) and len(result) == 1:
+            result = result[0]
+        name = filename or (os.path.basename(str(source)) if isinstance(source, (str, os.PathLike)) else None)
+        store.capture_extraction(eval_set, run_id, path, json_schema, _unwrap(result, citations)[0], instructions, name)
+    return run_id
+
+
+def _with_read_figures(options: Optional[dict], on: bool) -> Optional[dict]:
+    """``options`` with ``enhance.read_figures`` switched on (the caller's own dict is not changed)."""
+    if not on:
+        return options
+    out = dict(options or {})
+    out["enhance"] = {**(out.get("enhance") or {}), "read_figures": True}
+    return out
+
 
 def _run_pipeline(path: str, *, mode: str, model: str, effort: Optional[str], model_options: Optional[dict],
                   handwriting_model: Optional[str], handwriting_effort: Optional[str],
@@ -303,7 +356,8 @@ def _unwrap(value: Any, with_citations: bool, path: str = "") -> tuple[Any, dict
     citations (keyed by field path)."""
     cites: dict[str, list[Citation]] = {}
     if isinstance(value, dict) and with_citations and set(value) <= {"value", "citations"} and "value" in value:
-        found = [Citation(content=c.get("content") or "", bbox=_bbox(c.get("bbox")), confidence=c.get("confidence"))
+        found = [Citation(content=c.get("content") or "", bbox=_bbox(c.get("bbox")), confidence=c.get("confidence"),
+                          score=(c.get("granular_confidence") or {}).get("extract_confidence"))
                  for c in value.get("citations") or []]
         if found:
             cites[path] = found

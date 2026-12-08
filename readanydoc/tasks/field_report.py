@@ -7,7 +7,12 @@ Each check names a field and a reason a reader should look at it:
   and month order, a negative in parentheses, "amounts in thousands", a percentage returned as a fraction);
 - ``struck_through``: every place the value is printed is crossed out; ``void_page``: its page is stamped VOID;
 - ``segments_disagree``: two parts of a long document gave different values;
-- ``list_may_be_incomplete``: a list has fewer items than the rows with an amount in the table it was read from;
+- ``filled_because_required``: a number or text field filled because ``fill_required`` asks for it, and not
+  printed in the document as returned: it may be a guess;
+- ``printed_but_empty``: a field is empty, but the document prints a value for it that nothing in the output took
+  (``coverage``);
+- ``row_not_extracted``: a list took some rows of a table, and another item row of it is in no output value
+  (``coverage``; replaces ``list_may_be_incomplete``);
 - ``unreadable``: the model's reply for the field could not be read.
 
 Nothing here changes a value.
@@ -203,11 +208,17 @@ def amount_rows(content: str) -> int:
     c = content or ""
     if re.search(r"<tr\b", c, re.I):
         n = 0
-        for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", c, re.I | re.S):
+        rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", c, re.I | re.S)
+        width = max((len(re.findall(r"<t[dh]\b", r, re.I)) for r in rows), default=0)
+        for row in rows:
+            if len(re.findall(r"<t[dh]\b", row, re.I)) < width:  # a label spanning the columns: a total row
+                continue
             if re.search(r"<th\b", row, re.I):
                 continue
             cells = [" ".join(re.sub(r"<[^>]+>", " ", x).split()) for x in re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)]
             if any(_SUMMARY_ROW.search(x) for x in cells if x) or not any(_AMOUNT.search(x) for x in cells if x):
+                continue
+            if cells and not cells[0]:  # no item name in the first column: a total under the items ("| Monthly | 5,800")
                 continue
             n += 1
         return n
@@ -217,8 +228,21 @@ def amount_rows(content: str) -> int:
     return sum(1 for ln in body if not _SUMMARY_ROW.search(ln) and _AMOUNT.search(ln))
 
 
+def _norm(path: tuple) -> str:
+    return ".".join(str(p) for p in path if isinstance(p, str))
+
+
+def _category(leaf: Any) -> bool:
+    """An enum or const field: a category the model picks (a pricing model, a billing cadence code), which is not
+    printed on the page as such, so "not printed" says nothing about it."""
+    if not isinstance(leaf, dict):
+        return False
+    nodes = [leaf] + [b for b in (leaf.get("anyOf") or leaf.get("oneOf") or []) if isinstance(b, dict)]
+    return any("const" in n or isinstance(n.get("enum"), list) for n in nodes)
+
+
 def review(value: Any, schema: Any, cites: dict, ex: Any, *, conflicts: list, unreadable: set,
-           pages: list[PageRef]) -> list[dict]:
+           pages: list[PageRef], filled: Any = ()) -> list[dict]:
     """[{"field", "flag", "detail"}] for the values a reader should check (see the module docstring)."""
     out: list[dict] = []
     void = void_pages(pages)
@@ -228,12 +252,15 @@ def review(value: Any, schema: Any, cites: dict, ex: Any, *, conflicts: list, un
         if item not in out:
             out.append(item)
 
-    for path, v, _ in S.iter_leaves(value, schema):
+    for path, v, _leaf in S.iter_leaves(value, schema):
         if not path or v is None or isinstance(v, bool):
             continue
         key = S.path_str(path)
         good = [c for c in cites.get(path) or [] if c.get("confidence") == "high"]
-        if not good:
+        if not good and _norm(path) in filled:
+            add(key, "filled_because_required", "not printed in the document as returned; filled because the "
+                "schema requires it (fill_required): it may be a guess")
+        elif not good and not _category(_leaf):
             add(key, "not_found_on_page", "not printed in the document as returned: worked out, converted or assumed")
         for c in good[:1]:
             for flag, note in format_flags(v, c.get("content"), (c.get("parentBlock") or {}).get("content", "")):
@@ -251,25 +278,29 @@ def review(value: Any, schema: Any, cites: dict, ex: Any, *, conflicts: list, un
     for f in sorted(unreadable):
         add(f, "unreadable", "the model's reply for this field could not be read; it may be in the document")
 
-    def lists(v: Any, s: Any, path: tuple) -> None:
-        s = S.branch_for(s, v) if isinstance(s, dict) else s
-        if isinstance(v, list) and S.is_array(s):
-            if v and all(isinstance(it, dict) for it in v):
-                tables = {}
-                for p_, cs in cites.items():
-                    if len(p_) > len(path) and p_[:len(path)] == path:
-                        for c in cs:
-                            blk = c.get("parentBlock") or {}
-                            if blk.get("type") == "Table" and blk.get("content"):
-                                tables[blk["content"]] = True
-                rows = sum(amount_rows(t) for t in tables)
-                if rows >= 2 and len(v) < rows:
-                    add(S.path_str(path), "list_may_be_incomplete",
-                        f"{len(v)} items, but the table they come from has {rows} rows with an amount")
-            return  # lists inside list items cite the same table: not checked again
-        if isinstance(v, dict) and S.is_object(s):
-            for k, x in v.items():
-                lists(x, s["properties"].get(k, {}), path + (k,))
+    for f in left_out(value, schema, ex):
+        add(f["field"] or "", f["flag"], f["detail"])
+    return out
 
-    lists(value, schema, ())
+
+def left_out(value: Any, schema: Any, ex: Any) -> list[dict]:
+    """Printed values the output did not take (``coverage``, code only): [{"field", "flag", "detail"}]."""
+    from . import coverage
+    pages_ = [{"number": p.number, "regions": [{"label": r.label, "type": r.region.type.value,
+                                                "content": r.region.content} for r in p.regions]}
+              for p in (getattr(ex, "pages", None) or [])]
+    return coverage.check(value, schema, pages_)
+
+
+def left_out_warnings(found: list[dict]) -> list[str]:
+    """One ``warnings`` line per field and flag of ``left_out``: these are on by default, so a field the
+    document prints many times (a date in every signature block) is reported once, with a count."""
+    groups: dict[tuple, list[str]] = {}
+    for f in found:
+        groups.setdefault((f["flag"], f["field"] or ""), []).append(f["detail"])
+    out = []
+    for (flag, field), details in groups.items():
+        more = f" (and {len(details) - 1} more like it)" if len(details) > 1 else ""
+        what = "may be missing a printed value" if flag == "printed_but_empty" else "may be missing a table row"
+        out.append(f"{field or 'output'}: {what}: {details[0]}{more}")
     return out

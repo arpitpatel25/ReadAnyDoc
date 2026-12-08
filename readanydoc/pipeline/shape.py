@@ -177,6 +177,10 @@ class Shape(Stage):
                      "warning")
             opts.table_output_format = "dynamic"
         request = self.opt("request") or {}
+        if self.opt("labels", True):
+            from .shaping import labels
+            doc.meta["labels"] = labels.tidy(doc, kv_min=int(self.opt("labels_kv_min", 3)),
+                                             page_numbers=bool(self.opt("labels_page_numbers", True)))
         from . import figures
         if self.opt("figures", True):
             try:
@@ -188,6 +192,10 @@ class Shape(Stage):
                                         describe=bool(self.opt("layout_figures_describe", False))
                                         and enhance.get("summarize_figures", True) is not False)
                 doc.meta["figures"] = stats
+                if stats.get("read_skipped_over_limit"):
+                    doc.note(self.name, f"read_figures: {stats['read_skipped_over_limit']} figure(s) over the limit of "
+                                        "figures read per document were left with their one-line note "
+                                        "(READANYDOC_READ_FIGURES_MAX)", "warning")
                 if stats["figures"] and stats["located"] < stats["figures"]:
                     # a warning only when the request asked for figure images, descriptions or chart data: an
                     # unboxed logo in a plain parse changes nothing, and warnings that do not matter teach

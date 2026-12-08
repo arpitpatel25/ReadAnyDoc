@@ -4,28 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReadAnyDoc: the open-source alternative to Reducto</title>
-<meta name="description" content="Parse and extract PDFs, scans and forms with Claude or any vision model. Same API as Reducto, runs on your own model account, open source.">
-<meta property="og:title" content="ReadAnyDoc: the open-source alternative to Reducto">
-<meta property="og:description" content="Parse and extract PDFs, scans and forms with Claude or any vision model. Same API as Reducto. Open source.">
+<meta name="description" content="ReadAnyDoc: open-source document parsing for LLMs, a Reducto alternative. Parse and extract PDFs, scans and forms with Claude or any vision model, with a citation for every value. Same API as Reducto.">
+<meta property="og:title" content="ReadAnyDoc: open-source document parsing, powered by Claude Haiku">
+<meta property="og:description" content="For teams who'd rather own their parser. PDFs, scans and forms into markdown and JSON, with a citation for every value. Open source.">
 <meta name="msvalidate.01" content="5C9C8BA1920292FF603F58426FE837D6">
-<link rel="canonical" href="https://arpitpatel25.github.io/ReadAnyDoc/">
+<link rel="canonical" href="https://readanydoc.com/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://arpitpatel25.github.io/ReadAnyDoc/">
+<meta property="og:url" content="https://readanydoc.com/">
 <meta property="og:site_name" content="ReadAnyDoc">
-<meta property="og:image" content="https://arpitpatel25.github.io/ReadAnyDoc/og.png">
+<meta property="og:image" content="https://readanydoc.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ReadAnyDoc: the open-source alternative to Reducto. A Loan Estimate with a citation box on every extracted value.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ReadAnyDoc: the open-source alternative to Reducto">
-<meta name="twitter:description" content="Parse and extract PDFs, scans and forms with Claude or any vision model, with a citation for every value. Same API as Reducto. Open source.">
-<meta name="twitter:image" content="https://arpitpatel25.github.io/ReadAnyDoc/og.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ReadAnyDoc", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux, Windows", "description": "Open-source document parsing and extraction: PDFs, scans and forms to Markdown, tables and typed data with a citation for every value. Claude Haiku or any vision model. Reducto-compatible API.", "url": "https://arpitpatel25.github.io/ReadAnyDoc/", "downloadUrl": "https://pypi.org/project/readanydoc/", "codeRepository": "https://github.com/arpitpatel25/ReadAnyDoc", "license": "https://www.apache.org/licenses/LICENSE-2.0", "softwareVersion": "0.1.2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://arpitpatel25.github.io/ReadAnyDoc/og.png"}</script>
+<meta name="twitter:title" content="ReadAnyDoc: open-source document parsing, powered by Claude Haiku">
+<meta name="twitter:description" content="For teams who'd rather own their parser. PDFs, scans and forms into markdown and JSON, with a citation for every value. Open source.">
+<meta name="twitter:image" content="https://readanydoc.com/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ReadAnyDoc", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux, Windows", "description": "Open-source document parsing and extraction: PDFs, scans and forms to Markdown, tables and typed data with a citation for every value. Claude Haiku or any vision model. Reducto-compatible API.", "url": "https://readanydoc.com/", "downloadUrl": "https://pypi.org/project/readanydoc/", "codeRepository": "https://github.com/arpitpatel25/ReadAnyDoc", "license": "https://www.apache.org/licenses/LICENSE-2.0", "softwareVersion": "0.4.7", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://readanydoc.com/og.png"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="flow.css?v=1">
 </head>
 <body>
 
@@ -34,6 +35,8 @@
     <a class="brand" href="./"><img src="logo-mark.svg" alt="" width="26" height="26">ReadAnyDoc</a>
     <nav class="nav-links" aria-label="Main">
       <a href="#product">Product</a>
+      <a href="#extraction">Extraction</a>
+      <a href="playground/">Playground</a>
       <a href="#benchmarks">Benchmarks</a>
       <a href="build/">How we built it</a>
       <a href="docs/">Docs</a>
@@ -64,18 +67,21 @@
   <div class="container hero-grid">
     <div class="hero-copy">
     <a class="pill" href="https://github.com/arpitpatel25/ReadAnyDoc"><span class="pill-dot"></span>Open source under Apache-2.0</a>
-    <h1 class="reveal">The open-source alternative to Reducto.</h1>
-    <p class="hero-sub">The document parser built around Claude Haiku, or any model you choose. Turn PDFs, scans and
-      forms into structured data, with a citation back to the page for every value.</p>
+    <h1 class="reveal h1-long">Turn any complex document into AI-ready data with Claude Haiku.</h1>
+    <p class="hero-sub">ReadAnyDoc is an open-source document parser. Any PDF, scan or form becomes markdown and
+      typed JSON, with a citation back to the page for every value. It runs on your own key at $0.003&ndash;0.005 a page,
+      and you can swap in any model you like.</p>
     <div class="actions">
       <a class="btn btn-green" href="docs/get-started/quickstart/">Get started</a>
-      <a class="btn btn-line" href="#benchmarks">See the benchmarks</a>
+      <a class="btn btn-line" href="playground/">Watch it read a page</a>
+      <a class="btn btn-line" href="docs/compare/reducto/">ReadAnyDoc vs Reducto</a>
     </div>
     <p class="agent-hint">Using Claude Code, Codex or Cursor? <a href="#agent">Let your agent set it up</a> with one prompt.</p>
     
     <dl class="stats">
-      <div><dt>84.2</dt><dd>olmOCR-bench, best of the three</dd></div>
-      <div><dt>½</dt><dd>about half Reducto's price per page</dd></div>
+      <div><dt>6&times;</dt><dd>more table rows than Reducto on long reports</dd></div>
+      <div><dt>79%</dt><dd>of values found on 10-Q filings, Reducto 49%</dd></div>
+      <div><dt>4&ndash;14&times;</dt><dd>cheaper per document than Reducto</dd></div>
       <div><dt>1 URL</dt><dd>to switch from Reducto</dd></div>
     </dl>
   </div>
@@ -144,8 +150,8 @@
     <div class="three">
       <div>
         <h3>Same API as Reducto</h3>
-        <p>Point Reducto's own SDK at your ReadAnyDoc server. Parse, extract, split, classify, edit, jobs and webhooks
-          answer in the same format, so the code you have keeps working.</p>
+        <p>Point Reducto's own SDK at your ReadAnyDoc server. Parse, extract, split combined PDFs, classify,
+          fill in forms, run batch jobs with webhooks: all in the same format, so the code you have keeps working.</p>
       </div>
       <div>
         <h3>Your model, your account</h3>
@@ -161,47 +167,335 @@
   </div>
 </section>
 
-<section class="section section-warm">
-  <div class="container">
-    <h2 class="display">One library for every document task.</h2>
-    <div class="features">
-      <div><h3>Parse</h3><p>Pages become typed blocks (text, tables, form fields, figures) with their positions, plus Markdown for your LLM or search index.</p></div>
-      <div><h3>Extract</h3><p>Hand it a pydantic class or a JSON schema. Get it back filled in, with a citation for every value.</p></div>
-      <div><h3>Split</h3><p>Find where each document starts and ends inside one combined PDF.</p></div>
-      <div><h3>Classify</h3><p>Label documents by type, with the text that supports the label.</p></div>
-      <div><h3>Edit</h3><p>Fill in PDF forms, including flat and scanned ones.</p></div>
-      <div><h3>Jobs and webhooks</h3><p>Send large batches in the background and get notified as each one finishes.</p></div>
+<section class="flow" id="how" aria-labelledby="flow-title">
+  <div class="container flow-head">
+    <h2 class="display" id="flow-title">What happens to a page, step by step.</h2>
+    <p class="lead">Claude does the reading. Everything around it, from sizing up the file to citing each value, is
+      ReadAnyDoc. Scroll to follow one invoice through all nine steps.</p>
+  </div>
+
+  <div class="container flow-grid">
+    <div class="flow-sticky">
+      <div class="stage" data-step="1" aria-hidden="true">
+
+        <!-- the pages -->
+        <div class="pg pg-back pg-3"><div class="pg-in">
+          <div class="mini-h"></div><div class="mini-l"></div><div class="mini-l s"></div><div class="mini-l"></div>
+          <div class="mini-l s"></div><div class="mini-l"></div>
+          <div class="ft"><span>Northwind Freight Ltd., registered in England</span><span>Page 3 of 3</span></div>
+        </div></div>
+        <div class="pg pg-back pg-2"><div class="pg-in">
+          <div class="mini-t"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="mini-l"></div><div class="mini-l s"></div>
+          <div class="ft"><span>Northwind Freight Ltd., registered in England</span><span>Page 2 of 3</span></div>
+        </div></div>
+
+        <div class="pg pg-1"><div class="pg-in">
+          <div class="b b-title" style="--x:8;--y:6;--w:46;--h:10">
+            <small class="gw">Northwind Freight Ltd.</small>
+            <strong class="gw">Invoice</strong>
+          </div>
+          <div class="b b-kv" style="--x:60;--y:6;--w:32;--h:12">
+            <p><span class="gw">Invoice no.</span> <b class="gw" data-c="1">INV-2041</b></p>
+            <p><span class="gw">Issued</span> <b class="gw" data-c="2">01 Mar 2026</b></p>
+            <p><span class="gw">Due</span> <b class="gw">31 Mar 2026</b></p>
+          </div>
+          <div class="b b-to" style="--x:8;--y:21;--w:44;--h:11">
+            <p class="lbl gw">Bill to</p>
+            <p><b class="gw" data-c="3">Harbor Supply Co.</b></p>
+            <p class="gw">14 Quay Street, Bristol BS1 4DJ</p>
+          </div>
+          <div class="b b-table" style="--x:8;--y:37;--w:84;--h:29">
+            <table>
+              <thead><tr><th class="gw">Description</th><th class="gw">Qty</th><th class="gw">Rate</th><th class="gw">Amount</th></tr></thead>
+              <tbody>
+                <tr><td class="gw">Freight to Bremen</td><td class="gw">1</td><td class="gw">1,200.00</td><td class="gw">1,200.00</td></tr>
+                <tr><td class="gw">Customs handling</td><td class="gw">1</td><td class="gw">85.00</td><td class="gw">85.00</td></tr>
+                <tr><td class="gw">Cargo insurance</td><td class="gw">1</td><td class="gw">27.50</td><td class="gw">27.50</td></tr>
+                <tr><td class="gw">Pallet wrap</td><td class="gw">0</td><td class="gw">4.00</td><td class="gw">0.00</td></tr>
+              </tbody>
+            </table>
+            <span class="grid-line" style="--gx:52"></span><span class="grid-line" style="--gx:64"></span><span class="grid-line" style="--gx:80"></span>
+          </div>
+          <div class="b b-note" style="--x:8;--y:70;--w:36;--h:10">
+            <p class="gw">Payment within 30 days.</p>
+            <p class="gw">Thank you for shipping with us.</p>
+          </div>
+          <div class="b b-sum" style="--x:52;--y:69;--w:40;--h:14">
+            <p><span class="gw">Subtotal</span><span class="gw">1,312.50</span><i class="ok ok-1"></i></p>
+            <p><span class="gw">VAT 20%</span><span class="gw">262.50</span></p>
+            <p class="due"><span class="gw">Total due</span><span class="gw" data-c="4">£1,575.00</span><i class="ok ok-2"></i></p>
+          </div>
+          <div class="b ft" style="--x:8;--y:92;--w:84;--h:3"><span class="gw">Northwind Freight Ltd., registered in England</span><span class="gw">Page 1 of 3</span></div>
+
+          <!-- layout boxes (step 3) -->
+          <div class="rg" data-t="Title" style="--x:7;--y:5;--w:48;--h:12;--d:0"></div>
+          <div class="rg" data-t="Key-value" style="--x:59;--y:5;--w:34;--h:14;--d:1"></div>
+          <div class="rg" data-t="Text" style="--x:7;--y:20;--w:46;--h:13;--d:2"></div>
+          <div class="rg" data-t="Table" style="--x:7;--y:36;--w:86;--h:31;--d:3"></div>
+          <div class="rg" data-t="Text" style="--x:7;--y:69;--w:38;--h:12;--d:4"></div>
+          <div class="rg" data-t="Key-value" style="--x:51;--y:68;--w:42;--h:16;--d:5"></div>
+          <div class="rg" data-t="Page footer" style="--x:7;--y:91;--w:86;--h:5;--d:6"></div>
+
+          <div class="beam"></div>
+          <div class="readband"></div>
+        </div></div>
+
+        <!-- step 7 annotations -->
+        <div class="asm asm-ft"><span>Running footer on 3 pages: labelled, kept out of the text</span></div>
+        <div class="asm asm-tb"><span>Table continues on page 2: linked</span></div>
+
+        <!-- the panel -->
+        <div class="panel">
+          <div class="pv" data-for="1">
+            <p class="pv-k">Input</p>
+            <div class="file">
+              <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+              <div><b>invoice.pdf</b><small>3 pages, 248 KB</small></div>
+            </div>
+            <p class="pv-k">Opens the same way</p>
+            <ul class="chips">
+              <li>Scans</li><li>Phone photos</li><li>Word</li><li>Excel</li><li>PowerPoint</li><li>CSV</li><li>Email</li><li>TIFF</li><li>HEIC</li>
+            </ul>
+            <p class="pv-note">Word, Excel, CSV and email are read straight from the file, with no model call.</p>
+          </div>
+
+          <div class="pv" data-for="2">
+            <p class="pv-k">Page 1 signals</p>
+            <dl class="sig">
+              <div style="--i:0"><dt>Text layer</dt><dd>Found</dd></div>
+              <div style="--i:1"><dt>Agrees with local OCR</dt><dd>Yes</dd></div>
+              <div style="--i:2"><dt>Page kind</dt><dd>Born digital</dd></div>
+              <div style="--i:3"><dt>Rotation</dt><dd>Upright</dd></div>
+              <div style="--i:4"><dt>Handwriting</dt><dd>None</dd></div>
+              <div style="--i:5"><dt>Script</dt><dd>Latin</dd></div>
+            </dl>
+            <p class="pv-note">A text layer that disagrees with OCR (wrong encoding, a stale scan layer) is never trusted.</p>
+          </div>
+
+          <div class="pv" data-for="3">
+            <p class="pv-k">Regions found</p>
+            <ul class="det">
+              <li style="--c:var(--t-title)"><i></i>Title<b>1</b></li>
+              <li style="--c:var(--t-kv)"><i></i>Key-value<b>2</b></li>
+              <li style="--c:var(--t-text)"><i></i>Text<b>2</b></li>
+              <li style="--c:var(--t-table)"><i></i>Table<b>1</b></li>
+              <li style="--c:var(--t-foot)"><i></i>Page footer<b>1</b></li>
+            </ul>
+            <p class="pv-note">Heron, an open layout model, on your own CPU. No upload, no model bill.</p>
+          </div>
+
+          <div class="pv" data-for="4">
+            <p class="pv-k reader"><span class="dot"></span>Claude Haiku 5.5 reading page 1</p>
+            <pre class="md"><code><span style="--i:0"># Invoice</span>
+<span style="--i:1">Northwind Freight Ltd.</span>
+<span style="--i:2">Invoice no. INV-2041</span>
+<span style="--i:3">Issued 01 Mar 2026</span>
+<span style="--i:4">**Bill to** Harbor Supply Co.</span>
+<span style="--i:5">&lt;table&gt;</span>
+<span style="--i:6">  &lt;tr&gt;&lt;th&gt;Description&lt;/th&gt;…</span>
+<span style="--i:7">  &lt;tr&gt;&lt;td&gt;Freight to Bremen&lt;/td&gt;…</span>
+<span style="--i:8">&lt;/table&gt;</span>
+<span style="--i:9">Total due £1,575.00</span>
+<span style="--i:10" class="fur">&lt;page-number&gt;Page 1 of 3&lt;/page-number&gt;</span></code></pre>
+            <p class="pv-note">Scans get zoomed re-reads. Handwritten pages go to Sonnet 5.5.</p>
+          </div>
+
+          <div class="pv" data-for="5">
+            <p class="pv-k">Checks, run by code</p>
+            <ul class="chk">
+              <li style="--i:0"><i></i><span>Every row has 4 columns</span></li>
+              <li style="--i:1"><i></i><span>1,200.00 + 85.00 + 27.50 + 0.00 = <b>1,312.50</b></span></li>
+              <li style="--i:2"><i></i><span>1,312.50 + 262.50 = <b>1,575.00</b></span></li>
+              <li style="--i:3"><i></i><span>Table read again on its own: cells agree</span></li>
+              <li style="--i:4"><i></i><span>No cut-off text, no repeated lines</span></li>
+            </ul>
+            <p class="pv-note">A failed check becomes a warning in the result. A character only changes when the text layer, or two more reads plus OCR, agree against the model.</p>
+          </div>
+
+          <div class="pv" data-for="6">
+            <p class="pv-k">One cited value</p>
+            <div class="cite-card">
+              <p class="cv">£1,575.00</p>
+              <dl>
+                <div><dt>Page</dt><dd>1</dd></div>
+                <div><dt>Box</dt><dd>0.80, 0.79, 0.12, 0.02</dd></div>
+                <div><dt>Words from</dt><dd>PDF text layer</dd></div>
+                <div><dt>Confidence</dt><dd class="hi">High</dd></div>
+              </dl>
+            </div>
+            <p class="pv-note">Scans use local OCR instead (Tesseract, with PP-OCR filling gaps). Every word is claimed by one block only.</p>
+          </div>
+
+          <div class="pv" data-for="8">
+            <p class="pv-k">Response, Reducto's format</p>
+            <pre class="md json"><code><span style="--i:0">{ "result": { "chunks": [{</span>
+<span style="--i:1">  "blocks": [{</span>
+<span style="--i:2">    "type": "Table",</span>
+<span style="--i:3">    "bbox": { "page": 1, "left": 0.08,</span>
+<span style="--i:4">              "top": 0.37, "width": 0.84 },</span>
+<span style="--i:5">    "content": "&lt;table&gt;…&lt;/table&gt;",</span>
+<span style="--i:6">    "confidence": "high"</span>
+<span style="--i:7">  }, …]</span>
+<span style="--i:8">}]}}</span></code></pre>
+            <p class="pv-note">Point Reducto's SDK at your server: one URL changes, the code stays.</p>
+          </div>
+
+          <div class="pv" data-for="9">
+            <p class="pv-k">Your schema in, cited values out</p>
+            <pre class="md json"><code><span style="--i:0">{</span>
+<span style="--i:1">  "number": "INV-2041", <em>1</em></span>
+<span style="--i:2">  "issued": "2026-03-01", <em>2</em></span>
+<span style="--i:3">  "customer": "Harbor Supply Co.", <em>3</em></span>
+<span style="--i:4">  "total": 1575.0 <em>4</em></span>
+<span style="--i:5">}</span></code></pre>
+            <p class="pv-note">Code checks the answer against the schema and re-asks only for the fields that fail. Each value keeps the box it came from.</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="Steps">
+        <button type="button" data-go="1">Open</button><button type="button" data-go="2">Triage</button><button type="button" data-go="3">Layout</button><button type="button" data-go="4">Read</button><button type="button" data-go="5">Check</button><button type="button" data-go="6">Cite</button><button type="button" data-go="7">Assemble</button><button type="button" data-go="8">Shape</button><button type="button" data-go="9">Extract</button>
+      </nav>
     </div>
+
+    <ol class="flow-steps">
+      <li data-step="1">
+        <h3>Open the file</h3>
+        <p>PDFs, scans, photos, Office files and email. Office files are read directly; everything else becomes page images.</p>
+      </li>
+      <li data-step="2">
+        <h3>Size up each page</h3>
+        <p>Local checks on every page: is the text layer real, is it a scan, is it handwritten or sideways? That decides how it's read.</p>
+      </li>
+      <li data-step="3">
+        <h3>Find the parts of the page</h3>
+        <p>An open layout model on your CPU boxes the title, text, tables and footers. The boxes are evidence, never a replacement for the text.</p>
+      </li>
+      <li data-step="4">
+        <h3>Read the page with Claude</h3>
+        <p>Claude Haiku 5.5 reads each page into Markdown and HTML tables. Scans get zoomed re-reads; handwriting goes to Sonnet 5.5.</p>
+      </li>
+      <li data-step="5">
+        <h3>Check the work</h3>
+        <p>Code, not another prompt, checks the read: table columns line up, totals add up, nothing is cut off. Failures become warnings.</p>
+      </li>
+      <li data-step="6">
+        <h3>Cite every word</h3>
+        <p>Every word is matched to its position on the page, so every block, cell and value has a box you can show.</p>
+      </li>
+      <li data-step="7">
+        <h3>Put the document together</h3>
+        <p>Repeated headers and footers are kept out of the text, headings form one tree, and tables that cross pages are linked.</p>
+      </li>
+      <li data-step="8">
+        <h3>Shape the output</h3>
+        <p>The result comes back in Reducto's JSON format, with a type, box and confidence on every block. Existing code just works.</p>
+      </li>
+      <li data-step="9">
+        <h3>Extract what you need</h3>
+        <p>Pass a JSON Schema or pydantic class. Get it back filled in, checked, with the box each value came from.</p>
+        <a class="btn btn-green flow-cta" href="docs/get-started/quickstart/">Parse your first document</a>
+      </li>
+    </ol>
   </div>
 </section>
 
-<section class="section" id="how">
+<section class="section section-line" id="extraction">
   <div class="container">
-    <h2 class="display">What happens to each page.</h2>
-    <p class="lead">The model does the reading. ReadAnyDoc does everything a model alone does not: it checks the work,
-      finds where every value sits, and returns it in the shape you asked for.</p>
-    <ol class="pipe">
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="3"/><path d="M14 13h12M14 19h12M14 25h7"/></svg>
-        <h3>Open</h3><p>PDF, scan, photo, Word, Excel, PowerPoint or email, split into pages.</p>
-      </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="7" width="13" height="11" rx="2"/><rect x="22" y="7" width="13" height="26" rx="2"/><rect x="5" y="22" width="13" height="11" rx="2"/></svg>
-        <h3>Look</h3><p>A small layout model on your CPU finds tables, forms, figures and headers.</p>
-      </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z"/><circle cx="20" cy="20" r="4.5"/></svg>
-        <h3>Read</h3><p>Claude reads each page. Scans get zoomed re-reads that must agree before a digit changes.</p>
-      </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14"/><path d="M13.5 20.5l4.5 4.5 8.5-9"/></svg>
-        <h3>Check</h3><p>Table grids and printed totals are verified without a model. Problems become warnings.</p>
-      </li>
-      <li>
-        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 13V6h7M27 6h7v7M34 27v7h-7M13 34H6v-7"/><path d="M14 20h12"/></svg>
-        <h3>Cite</h3><p>Every word and table cell is matched to its position, so every value can show its source.</p>
-      </li>
-    </ol>
+    <h2 class="display">Long documents, read to the last row.</h2>
+    <p class="lead">Give it a schema, as a pydantic class or a JSON Schema. ReadAnyDoc reads every page, asks the model
+      for every field, and returns your exact shape with the place on the page each value came from. Below is one real
+      run, step by step: ADP's 43-page quarterly report.</p>
+
+    <div class="xflow" data-step="1">
+      <div class="xflow-steps" role="tablist" aria-label="One extraction, step by step">
+        <button role="tab" id="xs-1" aria-selected="true" aria-controls="xp-1" data-s="1"><b>1</b>Read the pages</button>
+        <button role="tab" id="xs-2" aria-selected="false" aria-controls="xp-2" data-s="2" tabindex="-1"><b>2</b>Split into parts</button>
+        <button role="tab" id="xs-3" aria-selected="false" aria-controls="xp-3" data-s="3" tabindex="-1"><b>3</b>Group the fields</button>
+        <button role="tab" id="xs-4" aria-selected="false" aria-controls="xp-4" data-s="4" tabindex="-1"><b>4</b>Ask the model</button>
+        <button role="tab" id="xs-5" aria-selected="false" aria-controls="xp-5" data-s="5" tabindex="-1"><b>5</b>Merge and check</button>
+        <button role="tab" id="xs-6" aria-selected="false" aria-controls="xp-6" data-s="6" tabindex="-1"><b>6</b>Cite every value</button>
+      </div>
+
+      <div class="xflow-stage">
+        <div class="xf-doc" aria-hidden="true">
+          <div class="xf-head"><b>ADP, quarterly report (10-Q)</b><span>43 pages</span></div>
+          <div class="xf-pages"></div>
+          <div class="xf-legend"><span class="p1">Part 1</span><span class="p2">Part 2</span><span class="p3">Part 3</span><span class="p4">Part 4</span></div>
+        </div>
+
+        <div class="xf-work">
+          <div class="xf-pane" id="xp-1" role="tabpanel" aria-labelledby="xs-1">
+            <h3>Every page is read first.</h3>
+            <p>Claude reads up to 16 pages at a time. A small layout model on your CPU marks the tables and forms, so each
+              page comes back as typed blocks with their positions. Page 3, for example:</p>
+            <div class="xf-block"><span>Table</span>
+              <table><tr><td>Revenues, other than interest on funds held for clients and PEO revenues</td><td>3,114.8</td></tr>
+                <tr><td>Interest on funds held for clients</td><td>272.8</td></tr>
+                <tr><td>PEO revenues</td><td>1,660.8</td></tr></table></div>
+          </div>
+
+          <div class="xf-pane" id="xp-2" role="tabpanel" aria-labelledby="xs-2" hidden>
+            <h3>Long documents are cut into parts.</h3>
+            <p>Accuracy drops when a model reads too much at once, so the pages are split into parts of about 30,000
+              tokens. This report becomes four parts.</p>
+            <ul class="xf-partlist">
+              <li class="p1"><b>Part 1</b>pages 1 to 12</li><li class="p2"><b>Part 2</b>pages 13 to 24</li>
+              <li class="p3"><b>Part 3</b>pages 25 to 36</li><li class="p4"><b>Part 4</b>pages 37 to 43</li>
+            </ul>
+          </div>
+
+          <div class="xf-pane" id="xp-3" role="tabpanel" aria-labelledby="xs-3" hidden>
+            <h3>Your schema is split into groups of fields.</h3>
+            <p>This schema asks for the company, the balance sheet, the income statement, cash flows and other
+              disclosures, each by period and segment. It is too big for one call, so it becomes 12 groups of up to 40
+              fields. Every group answers in the same small format, which the model API enforces.</p>
+            <div class="xf-groups"></div>
+          </div>
+
+          <div class="xf-pane" id="xp-4" role="tabpanel" aria-labelledby="xs-4" hidden>
+            <h3>Every part is asked about every group.</h3>
+            <p>Four parts times twelve groups: 48 calls. The first call of each part stores that part in the prompt
+              cache; the other 44 read it from there at a tenth of the price.</p>
+            <div class="xf-matrix"></div>
+            <div class="xf-key"><span class="w">stores the part</span><span class="r">reads it from the cache</span></div>
+          </div>
+
+          <div class="xf-pane" id="xp-5" role="tabpanel" aria-labelledby="xs-5" hidden>
+            <h3>The answers become your exact schema.</h3>
+            <p>Code puts every answer back in its place, keeps a row found in two parts once, and checks the result
+              against your schema.</p>
+<pre class="xf-json"><code>"income_statement": {
+  "revenue": [
+    { "value": "5048.4", "unit": "USD", "scale": 1000000,
+      "data_period": "FY2025 Q2", "segment_type": "company" },
+    <span class="c">... 15 more rows, by period and segment</span>
+  ],</code></pre>
+            <ul class="xf-checks">
+              <li class="ok">Passes your JSON Schema</li>
+              <li class="ok">Rows found in two parts kept once</li>
+              <li class="warn">Warning: required field 'other_disclosures' was not found in the document</li>
+            </ul>
+          </div>
+
+          <div class="xf-pane" id="xp-6" role="tabpanel" aria-labelledby="xs-6" hidden>
+            <h3>Every value points back to the page.</h3>
+            <p>Citations are found by code in the page's own words, not written by the model. Click a value in your
+              app and land on the table it came from.</p>
+            <div class="xf-cite">
+              <div class="xf-mini" aria-hidden="true"><i></i><i></i><i></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i></i><b class="box"></b></div>
+              <div class="xf-cite-val"><code>income_statement.revenue[0].value</code><strong>5048.4</strong><span>page 3, the revenues table</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="xflow-foot">
+        <button class="btn btn-line btn-sm xf-play" type="button">Play all steps</button>
+        <p>This run: 43 pages, 48 model calls, $0.23, about 4 minutes. Reducto's Extract on the same report: $0.86.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -240,47 +534,62 @@ out.citations[<span class="s">"loan_amount"</span>]
 <section class="section section-warm" id="benchmarks">
   <div class="container">
     <h2 class="display">Measured against Reducto, in public.</h2>
-    <p class="lead">Five public benchmarks, about 4,250 pages and 10 long documents. The same files went to all three
-      systems and each benchmark's own grader scored them. No AI judge. Higher is better unless marked.</p>
+    <p class="lead">ReadAnyDoc against Reducto on public test sets, the same files and the same requests to both.
+      Each benchmark's own grader or plain code scored the output. No AI judge. Higher is better unless marked.</p>
     <div class="charts">
       <figure class="chart">
-        <figcaption><b>olmOCR-bench</b><span>overall score, higher is better</span></figcaption>
-        <div class="bar"><span>Reducto</span><i style="--v:80.9"></i><em>80.9</em></div>
-        <div class="bar"><span>Model only</span><i style="--v:82.2"></i><em>82.2</em></div>
-        <div class="bar us"><span>Engine</span><i style="--v:84.2"></i><em>84.2</em></div>
+        <figcaption><b>Long reports</b><span>table rows extracted, 6 reports (LongExtract)</span></figcaption>
+        <div class="bar"><span>Reducto</span><i style="--v:9.1"></i><em>9.1%</em></div>
+        <div class="bar us"><span>ReadAnyDoc</span><i style="--v:56.4"></i><em>56.4%</em></div>
       </figure>
       <figure class="chart">
-        <figcaption><b>Forms (FUNSD)</b><span>question and answer pairs found</span></figcaption>
-        <div class="bar"><span>Reducto</span><i style="--v:78.6"></i><em>78.6</em></div>
-        <div class="bar"><span>Model only</span><i style="--v:71.6"></i><em>71.6</em></div>
-        <div class="bar us"><span>Engine</span><i style="--v:77.4"></i><em>77.4</em></div>
+        <figcaption><b>10-Q and 10-K filings</b><span>answer-key values found, 5 filings (ExtractBench)</span></figcaption>
+        <div class="bar"><span>Reducto</span><i style="--v:48.9"></i><em>48.9%</em></div>
+        <div class="bar us"><span>ReadAnyDoc</span><i style="--v:79.1"></i><em>79.1%</em></div>
       </figure>
       <figure class="chart">
-        <figcaption><b>Price per page</b><span>US dollars, lower is better</span></figcaption>
-        <div class="bar"><span>Reducto</span><i style="--v:100"></i><em>$0.010</em></div>
-        <div class="bar"><span>Model only</span><i style="--v:15"></i><em>$0.0015</em></div>
-        <div class="bar us"><span>Engine</span><i style="--v:40"></i><em>$0.004</em></div>
+        <figcaption><b>Cost per filing</b><span>US dollars, lower is better</span></figcaption>
+        <div class="bar"><span>Reducto</span><i style="--v:100"></i><em>$1.24</em></div>
+        <div class="bar us"><span>ReadAnyDoc</span><i style="--v:27"></i><em>$0.34</em></div>
       </figure>
     </div>
+    <h3 class="bench-h">Extraction</h3>
     <div class="table-wrap">
       <table class="bench">
         <thead>
-          <tr><th>Benchmark</th><th>Reducto</th><th>ReadAnyDoc<small>model only</small></th><th>ReadAnyDoc<small>engine</small></th></tr>
+          <tr><th>Test set</th><th>Reducto</th><th>ReadAnyDoc</th></tr>
         </thead>
         <tbody>
-          <tr><td><a href="https://huggingface.co/datasets/allenai/olmOCR-bench">olmOCR-bench</a><small>1,403 pages, overall score</small></td><td>80.9</td><td>82.2</td><td class="best">84.2</td></tr>
-          <tr><td><a href="https://github.com/opendatalab/OmniDocBench">OmniDocBench</a><small>1,651 pages, text error, lower is better</small></td><td>0.095</td><td class="best">0.081</td><td class="best">0.081</td></tr>
-          <tr><td><a href="https://huggingface.co/datasets/reducto/rd-tablebench">RD-TableBench</a><small>1,000 tables, Reducto's own benchmark</small></td><td class="best">88.9</td><td>88.2</td><td>88.2</td></tr>
-          <tr><td><a href="https://guillaumejaume.github.io/FUNSD/">FUNSD</a><small>199 scanned forms, question and answer pairs</small></td><td class="best">78.6</td><td>71.6</td><td>77.4</td></tr>
-          <tr><td><a href="https://github.com/opendatalab/OmniDocBench">OmniDocBench layout</a><small>block types right</small></td><td class="best">84.6</td><td>55.6</td><td>78.3</td></tr>
-          <tr><td><a href="https://github.com/micro1-research/longextract-bench">LongExtract</a><small>10 long documents, table rows extracted</small></td><td>53.9</td><td>75.4</td><td class="best">75.9</td></tr>
-          <tr class="price"><td>Price per page</td><td>$0.010</td><td class="best">$0.001–0.002</td><td>$0.003–0.005</td></tr>
+          <tr><td><a href="https://github.com/micro1-research/longextract-bench">Long reports</a><small>6 reports, table rows extracted</small></td><td>9.1%</td><td class="best">56.4%</td></tr>
+          <tr><td><a href="https://github.com/ContextualAI/extract-bench">10-Q and 10-K filings</a><small>5 filings of 43 to 82 pages, values found</small></td><td>48.9%</td><td class="best">79.1%</td></tr>
+          <tr><td><a href="https://github.com/ContextualAI/extract-bench">Research papers</a><small>3 papers, values found</small></td><td>49.9%</td><td class="best">68.4%</td></tr>
+          <tr><td><a href="https://github.com/ContextualAI/extract-bench">Credit agreements</a><small>3 agreements of 97 to 218 pages</small></td><td>83.3%</td><td>82.2%</td></tr>
+          <tr><td><a href="https://huggingface.co/datasets/drew-ipp/invoice-extraction-benchmark">Invoices</a><small>20: photos, scans, handwriting, credit notes</small></td><td>99.8%</td><td>99.8%</td></tr>
+          <tr><td><a href="https://huggingface.co/datasets/theatticusproject/cuad">Commercial contracts (CUAD)</a><small>10 contracts, against lawyers' answers</small></td><td>not run</td><td>86.5%</td></tr>
+          <tr class="price"><td>Cost per document</td><td>$0.027 to $2.83</td><td class="best">$0.0045 to $0.44</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="bench-h">Parsing</h3>
+    <div class="table-wrap">
+      <table class="bench">
+        <thead>
+          <tr><th>Benchmark</th><th>Reducto</th><th>ReadAnyDoc</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="https://huggingface.co/datasets/allenai/olmOCR-bench">olmOCR-bench</a><small>1,403 pages, overall score</small></td><td>80.9</td><td class="best">85.4</td></tr>
+          <tr><td><a href="https://github.com/opendatalab/OmniDocBench">OmniDocBench</a><small>1,651 pages, text error, lower is better</small></td><td>0.095</td><td class="best">0.050</td></tr>
+          <tr><td><a href="https://huggingface.co/datasets/reducto/rd-tablebench">RD-TableBench</a><small>1,000 tables, Reducto's own benchmark</small></td><td>88.85</td><td>88.84</td></tr>
+          <tr><td><a href="https://guillaumejaume.github.io/FUNSD/">FUNSD</a><small>199 scanned forms, question and answer pairs</small></td><td class="best">78.6</td><td>77.4</td></tr>
+          <tr><td><a href="https://github.com/opendatalab/OmniDocBench">OmniDocBench layout</a><small>block types right</small></td><td class="best">84.6</td><td>83.4</td></tr>
+          <tr class="price"><td>Price per page</td><td>$0.010</td><td class="best">$0.003&ndash;0.005</td></tr>
         </tbody>
       </table>
     </div>
     <div class="bench-foot">
-      <p>Reducto is still ahead on page layout, formulas, removing headers and footers, and speed (about 5 seconds a page
-        against 20 to 50). We publish those next to our wins.</p>
+      <p>Reducto is still ahead on page layout, formulas, precision on quarterly filings
+        (we write more values than the answer key holds), and speed (a few seconds a page against 20 to 50). We publish
+        those next to our wins.</p>
       <p class="links-row"><a href="https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md">Full results and method</a><a href="https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results">Every score, document by document</a></p>
     </div>
   </div>
@@ -333,7 +642,8 @@ client = Reducto(api_key=<span class="s">"..."</span>,
       <li><a href="build/#ch-5"><span class="ch-n">Chapter 5</span><h3>272 ideas, and most of them failed</h3><p>What the model does not give you: layout, forms, checks and citations. 75 ideas were dropped outright.</p></a></li>
       <li><a href="build/#ch-6"><span class="ch-n">Chapter 6</span><h3>Meanwhile, making it usable in real work</h3><p>Citations, confidence, long contracts, handwriting and large schemas, built from what teams ask for.</p></a></li>
       <li><a href="build/#ch-7"><span class="ch-n">Chapter 7</span><h3>Then the full benchmarks overturned our results</h3><p>On all 1,000 tables our lead disappeared. Only the complete benchmarks count.</p></a></li>
-      <li><a href="build/#ch-8"><span class="ch-n">Chapter 8</span><h3>Where we landed</h3><p>Ahead on reading, level on tables and forms, behind on layout and speed, at half the price.</p></a></li>
+      <li><a href="build/#ch-8"><span class="ch-n">Chapter 8</span><h3>Then we kept shipping</h3><p>Headers and footers now level with Reducto, very large pages fixed, and evals on your own documents.</p></a></li>
+      <li><a href="build/#ch-9"><span class="ch-n">Chapter 9</span><h3>Where we stand</h3><p>Ahead on reading, level on tables and forms, behind on layout and speed, at half the price.</p></a></li>
     </ol>
     <p class="actions"><a class="btn btn-green" href="build/">Read how we built it</a><a class="btn btn-line" href="docs/research/journey/">Every experiment, stage by stage</a></p>
   </div>
@@ -342,8 +652,14 @@ client = Reducto(api_key=<span class="s">"..."</span>,
 <section class="section" id="faq">
   <div class="container faq">
     <h2 class="display">Questions.</h2>
-    <details><summary>Is it really free?</summary><p>Yes. ReadAnyDoc is Apache-2.0. You pay only your model provider for the
-      calls it makes, and every result tells you what those calls cost.</p></details>
+    <details><summary>Is ReadAnyDoc the same as AnyDoc or Read AI?</summary><p>No. ReadAnyDoc (one word, PyPI:
+      <code>readanydoc</code>) is an open-source document parser and intelligent document processing (IDP) library from
+      Unmute: it turns PDFs, scans and forms into Markdown and typed data with a citation for every value. AnyDoc,
+      Firecrawl's anydoc and Read AI are unrelated products.</p></details>
+    <details><summary>What does ReadAnyDoc cost, and what is the license?</summary><p>ReadAnyDoc is free, open-source software
+      under the Apache-2.0 license. There is no subscription, no per-page fee and no paid tier. You pay only your model
+      provider for the calls it makes, about $0.003-0.005 a page with the default settings, and every result tells you
+      what those calls cost. <a href="docs/resources/pricing/">Pricing and license in full</a>.</p></details>
     <details><summary>Which models can I use?</summary><p>Any Claude model, OpenAI models, or a model you host behind an
       OpenAI-compatible server such as vLLM. Choose the model, effort and request options per call. The benchmarks use
       Claude Haiku 5.5, with Sonnet 5.5 for handwriting.</p></details>
@@ -396,18 +712,21 @@ client = Reducto(api_key=<span class="s">"..."</span>,
 
 <footer class="footer">
   <div class="container footer-in">
-    <div class="footer-brand"><img src="logo-mark.svg" alt="" width="20" height="20"><span>ReadAnyDoc, built by Unmute</span></div>
+    <div class="footer-brand"><img src="logo-mark.svg" alt="" width="20" height="20"><span>ReadAnyDoc</span></div>
     <nav aria-label="Footer">
       <a href="https://github.com/arpitpatel25/ReadAnyDoc">GitHub</a>
       <a href="https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md">Benchmarks</a>
       <a href="docs/">Documentation</a>
+      <a href="docs/resources/pricing/">Pricing</a>
       <a href="https://github.com/arpitpatel25/ReadAnyDoc/discussions">Community</a>
       <a href="https://github.com/arpitpatel25/ReadAnyDoc/blob/main/LICENSE">License</a>
     </nav>
+    <a class="footer-badge" href="https://www.opensourcealternatives.to/" rel="noopener"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="22" loading="lazy"></a>
   </div>
 </footer>
 
-<script src="site.js?v=11"></script>
+<script src="site.js?v=13"></script>
+<script src="flow.js?v=1"></script>
 <script data-goatcounter="https://readanydoc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

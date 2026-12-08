@@ -16,4 +16,4 @@ The plugin pins ReadAnyDoc to an exact commit of this repository. It runs withou
 Then ask, for example: *"Extract the invoice number, date and total from ~/Downloads/invoice.pdf with citations"*.
 
 Includes the `readanydoc` MCP server (tools `parse_document`, `extract_fields`) and a `read-documents` skill that
-tells Claude when and how to use them. More: https://arpitpatel25.github.io/ReadAnyDoc/
+tells Claude when and how to use them. More: https://readanydoc.com/

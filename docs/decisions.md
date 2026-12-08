@@ -4,6 +4,114 @@ One line per decision, with the reason, grouped by area in the order they were m
 earlier ones; the first section lists what changed for the first public release. Add a line here when you change
 the document format, a default, or a public interface.
 
+## More public test sets (2026-12-04)
+
+Six sets added to `readanydoc bench`, chosen for document types and conditions the catalogue lacked (forms, scans,
+non-English, government filings, checkboxes, annual reports): `sec-10k`, `forms` (FUNSD), `forms-multilingual`
+(XFUND), `registration-forms` and `ad-buy-forms` (VRDU), `tax-forms` (IRS forms filled with known values). Each is
+pinned (git commit, release tag, or a file hash for the IRS forms) and scored by code. Considered and left out:
+
+- **SROIE (receipts):** no licence on the data; the original needs a competition-site account. CORD already covers
+  receipts.
+- **WildReceipt:** no licence found.
+- **DocILE (invoices):** downloads need a token requested through a form; possible later if the owner requests one.
+- **Kleister-NDA and Kleister-Charity:** no licence in either repository; Charity's PDFs are 12 GB behind git-annex.
+- **DeepForm:** its documents are in VRDU's `ad-buy-forms` with cleaner labels.
+- **FATURA and other synthetic invoice sets:** more of what `invoices` already has.
+- **DocVQA:** questions and answers, not a schema; research licence behind a site account.
+- **FinTabNet, PubTabNet:** table-structure keys, a parsing task (RD-TableBench covers tables), not extraction.
+- **MIDV-2020 (identity documents):** multi-GB archives over FTP only.
+- **Bank statements, pay slips, bills of lading, medical and insurance forms:** no public set with a licence and a
+  field-level answer key was found. The `tax-forms` generator is the pattern to make them from public blank forms.
+- **Government tables published as PDF and CSV:** a good self-grading source, not built yet; sources need a stable,
+  pinnable copy.
+
+## Quality round: what competitors point at, measured one by one (2026-11-25)
+
+Eight weak spots a competitor's blog posts point at. Each change was kept only if a full benchmark set improved and
+nothing else got worse; extraction requests were held identical (replayed) so only the change moved the numbers.
+
+- **Oversized pages: kept.** Images over 50 MP or 15,000 px are shrunk to a working copy (the model reads at most
+  about 1.5 MP anyway); an image over the API's 5 MB or 8,000 px is resized before sending. The 37 OmniDocBench
+  pages that failed now parse: text edit 0.073 -> 0.050, tables (TEDS) 87.0 -> 88.1, reading order 0.162 -> 0.142.
+- **Layout labels: kept** (`pipeline/shaping/labels.py`). Key Value only on pages with 3+ of them (a bold lead-in in
+  prose is Text); a page number the read left out is added from the text layer, or local OCR on scans. All 1,651
+  OmniDocBench pages: layout recall 82.1 -> 83.4, precision 85.7 -> 86.3; FUNSD form links unchanged (77.4%); text
+  and reading order unchanged. Parse output only: extraction prompts are unchanged.
+- **Charts: kept.** Line, area and scatter series without data labels are sampled densely (25+ points). Chart
+  benchmark (58 charts): 0.71 -> 0.83, series found 79% -> 93%, value error unchanged (4.7%), about $0.001 more a chart.
+- **Calibrated confidence: kept** (`tasks/confidence.py`). The raw citation score barely predicts a wrong value
+  (10-Qs: 95% right either way). A value that conflicts with another for the same metric, period and segment is the
+  signal: 2,601 values on 16 10-Qs (XBRL) and 100 CUAD contracts, held out by document, 10-Q "high" values are
+  94.3% right and "low" 79.3% (before: 89.2% "high", almost nothing "low"). Labels are only lowered; a low label
+  that means "box may be in the wrong place" is kept.
+- **Left-out warnings on financial filings: no change yet.** On 10-Qs only 8% of "may be missing" warnings point at
+  a value the filing tagged and the output lacks (10 of 120), about 13 a filing. Two code fixes were tried (ignore
+  words many lists share; flag a table row only when one list owns the table): warnings fell 207 -> 168 but caught
+  fewer real misses (37% -> 22%), so both were reverted. Most of the noise is the row rule on statements read
+  metric by metric; still open.
+- **10-Q conflicting values: flagged, not deleted.** 147 of 228 conflicts are all real printed numbers (a sub-line
+  filed under the total); deleting the extras lowers values found (92.7% -> 83.4%). Accounting identities settle
+  only 10 of 228. They become "low" confidence instead.
+- **Cross-page tables: no change.** The linker re-joins 99.7% of split tables that repeat their header and 90.4%
+  without; 1,224 of 1,226 merges exact. A stricter number check lost recall.
+- **Degraded scans: no change.** Image cleanup before OCR moved olmOCR old-scans by less than run-to-run noise.
+- **Contract cross-references: no change.** On 100 CUAD contracts (86.6% recall, as before) the misses are clause
+  yes/no judgements the labels disagree with, not references to other sections.
+
+## Left-out values are warned by default (2026-11-20)
+
+- `printed_but_empty` and `row_not_extracted` go into `warnings` on every extraction, not only with `review`:
+  a silent miss is the worst case for a user, the check is code only (no model call, no cost), and it fires
+  about 0.1 times per document on real outputs. One line per field and flag, with a count for repeats.
+- The rest of review stays opt-in: `not_found_on_page` fires on every value worked out by rule (about 5 per
+  contract), which is noise for most callers.
+- `left_out_warnings: false` turns it off. The response shape is unchanged (only `warnings` lines are added), so a
+  Reducto client is unaffected.
+
+## Review flags values the output left out (2026-11-19)
+
+- The model sometimes drops a printed value (a billing contact) and review was silent. Now two code-only flags,
+  `printed_but_empty` and `row_not_extracted`, compare what the document prints with what the output took; they
+  replace `list_may_be_incomplete`, which only counted rows.
+- Flags, not fixes: the output is never changed. A model call that lists missing values was kept out (one more call
+  on every document); a re-ask for flagged fields only is possible later.
+- Measured on 47 documents of five kinds with planted misses; numbers in the extraction guide. No flag is not a
+  guarantee, and the docs say so.
+
+## Required yes/no and enum fields are answered (2026-11-19)
+
+- 0.3.0 kept every value the document does not give as null, also for a required field. A user's schema with a
+  required boolean then failed its own validation on 4 of 5 forms, against the "enforced output" promise.
+- Now a required, non-nullable yes/no or enum field has no "" choice in the reply schema (and is marked "always
+  answer" in the coded format): the model picks the value the document's terms mean (on these forms "Net 30" means
+  last_day_of_month = false, as in the answer key). Forced answers do not count as content: an optional section
+  with nothing else found is still null, and a list item with only forced answers is dropped.
+- Numbers and text are still never forced by default, since that would mean making a value up; a required one
+  left empty is reported in `warnings`.
+- 0.4.3: `fill_required` lets the user choose, per field (`True`, a list of paths, `False`). Forced numbers and text
+  are asked for in the field's description (the grammar cannot force text without allowing made-up text), and a
+  forced value not printed in the document is flagged `filled_because_required`. Measured on the 5-form pack:
+  `True` 525/534 against 534/534 for the default; the extra errors were made-up end dates for one-time fees.
+
+## Test suite for users: `readanydoc bench` (2026-11-19)
+
+- Shipped in the package (no new dependency), separate from parsing and extraction: nothing runs unless called.
+- Sets are downloaded on demand into the cache and pinned to a revision, never redistributed; each lists its
+  licence. Chosen for a permissive licence and an answer key: invoices (CC-BY-4.0), CORD receipts (CC-BY-4.0),
+  ExtractBench's five schemas (MIT), LongExtract (CC-BY-4.0). FUNSD (non-commercial only) and RD-TableBench
+  (CC-BY-NC-ND) are left out of the user suite for their licences; the parsing benchmarks stay in `research/`.
+- Scoring is our own deterministic grader (numbers, dates and text compared by meaning; list items paired first),
+  applying a set's own rules where they matter (credit-note amounts compared by size). No AI judge, also where a
+  set's official grader uses one (ExtractBench's semantic fields).
+- A run shows a rough cost and asks before spending (MCP: `confirm=false` returns the plan only); `budget_usd`
+  stops new documents; results are saved per document, so a run resumes and can be rescored for free.
+- Samples spread hard input types first (photos, scans, handwriting) and mix difficulties, so a small `--limit`
+  is not only clean PDFs (a 3-document sample had picked three clean ones).
+- Systems use the user's own keys. Reducto's cost is its list price, labelled as such.
+- Smoke run (3 invoices, 2 receipts; readanydoc, one stage, plain Haiku, Reducto): every system ran; scores and
+  costs per document as measured (invoices: all four 100% of key values; receipts: Reducto 92.3%, others 100%).
+
 ## Extract: enforced at any size, cached document, citations by marks, one stage (2026-11-19)
 
 - A schema the API refuses as one structured-output call is asked in one fixed "coded" format
@@ -446,4 +554,85 @@ terms), a review of what a bare value hides, for any document type. Each extract
   a blank PO line as blank, an unstated status as not in the document; the 20-type billing schema in one call.
 Also in this release: Python 3.13 (CI tests 3.12 and 3.13), `--instructions @file`, and the "figure blocks could not
 be located" note is a warning only when the request asked for figure images, descriptions or chart data.
+
+
+## Page furniture labelled by the page read (2026-11-22, engine-final-5)
+The olmOCR-bench failures were analysed test by test with the Haiku engine and with the same engine on Sonnet 5.5
+(Batch API, 1,275 pages): Sonnet scored the same (84.34 against 84.31) and both fail the same tests in nearly every
+category, so the remaining failures are mostly the engine's output, not the reading. The largest product-side one:
+running headers and footers left in the body (144 failed `absent` tests), because a single-page document has no
+repetition to detect them by and the position bands miss letterheads, running titles merged into a paragraph and
+footer lines inside other blocks. Widening the bands (offline, on the saved outputs) gained +0.03 overall.
+- Change: the engine's page prompt is `PAGE_PROMPT_LABELLED_FILE` (`prompts.FURNITURE_TAG_RULE`): the read wraps
+  running headers, footers, page numbers and margin line numbers in `<page-header>`, `<page-footer>`,
+  `<page-number>`, `<line-number>`; `mdblocks.split_markdown` makes each one a Header / Footer / Page Number block
+  and removes the tags (a stray tag is removed, its text kept). The text is kept, only typed. Wording is generic on
+  purpose: a first draft that named letterheads and URL lines (taken from benchmark examples) was dropped.
+  `model-only` is unchanged.
+- Cost: the same one page read per page, no extra calls ($3.83 for the 1,403 olmOCR-bench pages).
+- olmOCR-bench, full: 84.34 -> 85.37 (headers/footers 81.1 -> 90.3). Pages not used in development (1,263):
+  83.95 -> 85.15 (headers/footers 80.7 -> 89.8). Tables 92.2 -> 89.8: re-running the 11 pages that lost table tests
+  with the old and the new prompt shows mostly run-to-run variation; one page (a screenshot of a report card)
+  is read as a figure with the new prompt every time. Placing the rule at the end of the prompt did not change that,
+  so the measured placement (first rule) is kept. Other categories move within run-to-run variation
+  (330 arxiv_math pages: 39 tests lost, 14 gained, none because text was labelled furniture).
+- Not changed, not measured again: OmniDocBench, RD-TableBench, FUNSD and the extraction sets in BENCHMARKS.md are
+  0.4.5 numbers.
+- Tried and not kept (offline, no model calls): joining sentences split across paragraphs (+0.00), removing bold and
+  italic markers (-0.17). Multi-column and old-scan failures are mostly near-miss text (a character, a dash or
+  ellipsis style, answer-key typos), not order (5 of 165 multi-column failures are order); maths failures are
+  formula content, not rendering (403 of 403). Scripts and notes: exp/2026-11-22_header_labels_sonnet/ in the
+  workspace.
+
+
+## Eval sets from a user's own data: `readanydoc evals` (2026-12-04)
+Teams choosing or maintaining a parser already hold true values for past documents (what staff typed or approved)
+and rarely use them to measure. `readanydoc.evals` builds an eval set from a folder of documents and an export of
+those values, grows it from live use, and scores any system by the bench's code scorer.
+- A library and plain files only: `readanydoc-evals/<name>/` with `evals.yaml`, `schema.json`, `examples.jsonl`.
+  Nothing is hosted or uploaded. `pyyaml` is a new dependency (for `evals.yaml`).
+- Names and shapes follow the common eval tools so nothing has to be learned: dataset / example / expected /
+  scorer; scorers called as `scorer(output, expected, input=None)` returning a 0 to 1 score with metadata;
+  `init`, `run`, `view`; capture now and `add_feedback(id, ...)` later; a field mapping in the config file.
+- Capture never makes an answer key: an extraction kept with `eval_set=` (or `READANYDOC_EVAL_SET`) is a candidate
+  and is scored only after `add_feedback`. `correct=True` (a person confirmed the output) makes the output the
+  truth; `expected` alone makes only the given fields truth, and only those are scored (`only` on the case).
+- The first field mapping is drafted by code from names (same name, the one field sharing the column's words,
+  rapidfuzz 80+), never by a model, so `init` costs nothing and repeats.
+- `--outputs` scores results that already exist (the object, `{"data": ...}` or Reducto's response), so another
+  parser is measured without running through ReadAnyDoc.
+- `ExtractResult.id` is new (every extraction has one). `extract(..., eval_set=...)` is new. No change to parsing,
+  extraction, prompts or any shipped profile.
+- Date matching in `bench/grade.py` now also reads day-month-name-year with any separator and two-digit years
+  (`28-Mar-2026`, `1st March 26`, `2026/03/28`). Found on the first real run: a right value was marked wrong. It can
+  only turn a wrongly failed date into a pass; published numbers were not re-scored.
+- Checked end to end in a separate project with the package installed from a wheel: `init` from a CSV, a live run
+  (6 invoices), scoring saved outputs of "another parser", capture by argument and by environment variable,
+  feedback as approval and as correction, `--fail-under`, `assert_eval` under pytest, and a public set.
+- Not done: capture in the HTTP server; a Hugging Face organisation for the public sets (they stay pinned to their
+  sources).
+- `enhance.read_figures` (off by default, and it stays off: most documents carry their content in text and tables,
+  and it costs a model call per figure). A plain parse writes one line about a figure; measured on 24 generated
+  figures with known answers (305 facts: flowcharts, organisation charts, system diagrams, bar, line and pie charts,
+  tables as images, timelines) that keeps 32% of the facts, and 10 of 39 arrows on three flowcharts of a WHO
+  guideline checked by hand. With the setting on: 96.7% and 38 of 39. Timelines are the weak kind (72%): bar ends
+  read against month labels.
+- One instruction for every figure, naming output forms (connections as `A -> B`, values as a table, other text),
+  not figure types. A branch per type (flowchart, bar chart, Gantt...) never ends; the forms are few. It matched
+  the chart-only reader on bar and pie charts.
+- Figures are found by the layout model's picture boxes plus the figure blocks located as ink, not by the words of
+  the reader's note. The older figure prompt (`enhance.agentic`) only reaches blocks `is_figure` recognises, a word
+  list without "flowchart" in it: on eight WHO figure pages it reached one figure of seven. That path is unchanged.
+- The reading replaces the blocks inside the figure's box (the note, the labels copied out one by one) instead of
+  being added next to them: with both on the page, extraction from one WHO flowchart fell from 10 of 11 arrows to 4,
+  the two versions disagreeing. Replaced blocks are kept in `page.properties` and put back when the stage runs
+  again without the setting. A reading shorter than 60% of the text it would replace is dropped.
+- Reading the whole page for its figure, without a crop, was tried: equal on clean pages, 10 of 16 arrows in one of
+  two runs on a dense page. The crop at 200 dpi was stable.
+- The same pages as scans (grey, turned, blurred, JPEG) and as phone photos (perspective, uneven light), 13 pages
+  each: 26% and 20% of the facts without the setting, 97% and 95% with it. `extract` with a schema asking for every
+  arrow or value, 12 pages: 23 of 140 without, 134 of 140 with. Over HTTP both `/parse` and `/extract` (`parsing`).
+- Speed, a 12-page document with 6 figures, two runs each: 34 s and 57 s without, 47 s and 49 s with. The figure
+  calls run four at a time after the pages are read; the difference is inside the run-to-run spread.
+- Not measured: figures the layout model misses (2 of 25 on the WHO guideline) keep their one-line note.
 

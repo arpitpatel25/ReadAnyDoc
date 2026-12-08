@@ -1,10 +1,10 @@
 site_name: ReadAnyDoc docs
-site_url: https://arpitpatel25.github.io/ReadAnyDoc/docs/
+site_url: https://readanydoc.com/docs/
 site_description: Documentation for ReadAnyDoc, the open-source alternative to Reducto.
 repo_url: https://github.com/arpitpatel25/ReadAnyDoc
 repo_name: arpitpatel25/ReadAnyDoc
 edit_uri: edit/main/docs/
-copyright: ReadAnyDoc, built by Unmute. Apache-2.0.
+copyright: ReadAnyDoc. Apache-2.0.
 docs_dir: docs
 site_dir: build/docs
 
@@ -46,7 +46,7 @@ extra_css:
   - stylesheets/extra.css
 
 extra:
-  homepage: https://arpitpatel25.github.io/ReadAnyDoc/
+  homepage: https://readanydoc.com/
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/arpitpatel25/ReadAnyDoc
@@ -63,7 +63,11 @@ markdown_extensions:
   - tables
   - toc: {permalink: true}
   - pymdownx.details
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed: {alternate_style: true}
   - pymdownx.highlight: {anchor_linenums: true}
   - pymdownx.inlinehilite
@@ -86,6 +90,7 @@ nav:
       - Guide for coding agents: get-started/agents.md
     - Concepts:
       - How it works: concepts/how-it-works.md
+      - The whole product, end to end: concepts/product.md
       - Modes, engine and model only: concepts/modes.md
       - Choosing models: concepts/models.md
       - Citations and confidence: concepts/citations.md
@@ -97,21 +102,67 @@ nav:
       - Edit: guides/edit.md
       - Async jobs and webhooks: guides/jobs-webhooks.md
       - File types: guides/file-types.md
+      - Test it yourself: guides/testing.md
+      - Eval sets from your documents: guides/evals.md
+      - Public eval sets: guides/eval-sets.md
       - LangChain and LlamaIndex: guides/integrations.md
   - Use cases:
     - Overview: use-cases/index.md
     - Real documents, end to end: examples/real-documents.md
+    - Proof pages:
+      - Overview: proof/index.md
+      - Lending, a Loan Estimate: proof/lending.md
+      - Health, a CMS-1500 claim: proof/health.md
+      - Insurance, a claim form: proof/insurance.md
+      - Legal, a credit agreement: proof/legal.md
     - Invoices: use-cases/invoices.md
     - Purchase orders and shipping: use-cases/purchase-orders.md
+    - Scanned invoices to JSON, step by step: use-cases/scanned-invoices-to-json.md
     - Bank statements: use-cases/bank-statements.md
+    - Bank statements to JSON with Claude: use-cases/bank-statements-to-json.md
     - Receipts: use-cases/receipts.md
     - Tax forms: use-cases/tax-forms.md
     - Tables from PDFs: use-cases/tables-from-pdf.md
+    - Borderless tables into rows and columns: use-cases/borderless-tables.md
+    - Garbled tables in LangChain, three fixes: use-cases/langchain-garbled-tables.md
     - PDF to Markdown for RAG: use-cases/pdf-to-markdown.md
+    - Multi-column research papers, clean text: use-cases/multi-column-papers.md
     - Scanned documents and handwriting: use-cases/scanned-documents.md
+    - RAG wrong on scanned PDFs, the fix: use-cases/rag-scanned-pdf-wrong-answers.md
     - Contracts: use-cases/contracts.md
+    - Split a PDF packet and classify each document: use-cases/split-pdf-packet.md
+    - Show where a value came from on the page: use-cases/show-source-on-page.md
+    - Claude citations to bounding boxes: use-cases/claude-citations-bounding-boxes.md
+    - Claude skips table rows, find the page: use-cases/claude-misses-table-rows.md
+    - Check extracted numbers before saving: use-cases/check-extracted-numbers.md
+    - Confidence score for every extracted field: use-cases/confidence-score-per-field.md
+    - A million pages, cheapest: use-cases/million-pages-cost.md
+    - Self-hosted for HIPAA data: use-cases/self-hosted-hipaa.md
   - Migrate from Reducto:
+    - All comparisons: compare/index.md
+    - ReadAnyDoc vs Reducto: compare/reducto.md
+    - ReadAnyDoc vs Unsiloed AI: compare/unsiloed.md
+    - ReadAnyDoc vs LlamaParse: compare/llamaparse.md
+    - ReadAnyDoc vs Docling, Marker and MinerU: compare/open-source-parsers.md
+    - ReadAnyDoc vs Mistral OCR: compare/mistral-ocr.md
+    - ReadAnyDoc vs LiteParse: compare/liteparse.md
+    - ReadAnyDoc vs Unstructured: compare/unstructured.md
+    - ReadAnyDoc vs Extend: compare/extend.md
+    - ReadAnyDoc vs cloud document AI: compare/cloud-document-ai.md
+    - ReadAnyDoc vs a plain LLM: compare/plain-llm.md
+    - Claude Haiku vs Reducto: compare/claude-vs-reducto.md
+    - MCP servers for parsing PDFs: compare/pdf-mcp-servers.md
+    - Best PDF parsers for RAG: compare/best-pdf-parsers-for-rag.md
     - Reducto alternatives compared: compare/alternatives.md
+    - Reducto pricing and cheaper alternatives: compare/reducto-pricing.md
+    - LlamaParse alternatives compared: compare/llamaparse-alternatives.md
+    - Mistral OCR alternatives compared: compare/mistral-ocr-alternatives.md
+    - AWS Textract alternatives for tables: compare/textract-alternatives.md
+    - Azure Document Intelligence alternatives: compare/azure-document-intelligence-alternatives.md
+    - Unstructured alternatives, open source: compare/unstructured-alternatives.md
+    - Chunkr alternatives after the shutdown: compare/chunkr-alternatives.md
+    - Extend alternatives: compare/extend-alternatives.md
+    - Extraction APIs with citations and bounding boxes: compare/extraction-apis-citations-bounding-boxes.md
     - Switch in one URL: migrate/from-reducto.md
     - Compatibility, route by route: migrate/compatibility.md
     - Differences and limits: migrate/differences.md
@@ -127,6 +178,7 @@ nav:
     - Model specs: reference/model-specs.md
     - Errors: reference/errors.md
   - Resources:
+    - Pricing and license: resources/pricing.md
     - Benchmarks: resources/benchmarks.md
     - How we built it:
       - The whole story: story.md

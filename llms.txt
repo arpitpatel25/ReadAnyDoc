@@ -1,16 +1,57 @@
 # ReadAnyDoc
 
-> Open-source document parsing and extraction on vision models (Claude Haiku 5.5 by default): typed blocks, tables, Markdown, form fields, word-level citations, extraction into your own schema. A Python library and a Reducto-compatible HTTP server. Apache-2.0, built by Unmute.
+> ReadAnyDoc: open-source document parsing for LLMs, a Reducto alternative. Parsing and extraction on vision models (Claude Haiku 5.5 by default): typed blocks, tables, Markdown, form fields, word-level citations, extraction into your own schema. A Python library (`pip install readanydoc`), an MCP server and a Reducto-compatible HTTP server. Apache-2.0, built by Unmute. Public benchmarks against Reducto: 85.4 vs 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public; Reducto leads on tables, 92.7 vs 89.8): https://readanydoc.com/docs/compare/reducto/ . ParseBench 2 (LlamaIndex, 4,317 pages): 85.05 with the chart reader on, against Reducto's 85.29, at about 0.54 cents a page; submitted to the leaderboard 6 December 2026. Website: https://readanydoc.com/
+
+ReadAnyDoc is a developer library for reading documents into structured data. It is not Firecrawl's AnyDoc, not the R function read.any, and not a PDF reader app.
 
 ## Use
 - [Agent setup](AGENT_SETUP.md): step-by-step instructions for a coding agent to install and wire it into a project
-- [MCP server](https://arpitpatel25.github.io/ReadAnyDoc/docs/get-started/mcp/): `readanydoc mcp`, parse and extract as tools
+- [MCP server](https://readanydoc.com/docs/get-started/mcp/): `readanydoc mcp`, parse and extract as tools
 - [README](README.md): install, parse, extract into a pydantic class, modes, model choice, CLI, server
 - [Examples](examples/): runnable scripts
+- Small example projects, each tested on a sample: [invoice to JSON with a box per value](https://github.com/arpitpatel25/invoice-to-json-with-citations), [bank statement to CSV with a balance check](https://github.com/arpitpatel25/bank-statement-to-csv), [insurance claim form photo (handwriting, checkboxes) to JSON](https://github.com/arpitpatel25/insurance-claim-form-to-json), [contract key terms with a source for every value](https://gist.github.com/arpitpatel25/ea5f0051aaced483a62077cf681797c6)
 - [Library reference](readanydoc/library.py): every argument and result type
-- [Documentation](https://arpitpatel25.github.io/ReadAnyDoc/docs/): guides, API reference, configuration, migrating from Reducto
+- [How to show where an extracted value came from on the page](https://readanydoc.com/docs/use-cases/show-source-on-page/): three ways with working Python
+- [How to extract fields from scanned invoices as JSON in Python](https://readanydoc.com/docs/use-cases/scanned-invoices-to-json/): schema, scan in, JSON with a source per value, arithmetic check; 99.8% of values on 20 invoices at $0.0045
+- [How to turn bank statements into JSON with Claude](https://readanydoc.com/docs/use-cases/bank-statements-to-json/): read in parts, keep sources, and a reconciliation check that names the row where a transaction went missing
+- [Tables come out garbled when you load PDFs into LangChain: why, and three fixes](https://readanydoc.com/docs/use-cases/langchain-garbled-tables/): PyMuPDF table detection, one table per chunk, or a vision loader; real before/after output
+- [How to split a PDF packet into separate documents and classify each one](https://readanydoc.com/docs/use-cases/split-pdf-packet/): rule-based splitting with pypdf, then the split and classify endpoints (page ranges per document type, one file per account or year, low-confidence sections flagged)
+- [Clean text from multi-column research papers for embeddings](https://readanydoc.com/docs/use-cases/multi-column-papers/): why sort=True braids columns, a tested PyMuPDF column reader, olmOCR-bench multi-column scores (ReadAnyDoc 80.9, Marker 80.0, MinerU 78.2, Reducto 65.6) by source
+- [The cheapest way to process a million PDF pages with an LLM](https://readanydoc.com/docs/use-cases/million-pages-cost/): measured per-page costs ($0, $0.0021, $0.0045, $0.010), page routing code, the old-OCR text-layer trap
+- [Self-hosted document AI for HIPAA data](https://readanydoc.com/docs/use-cases/self-hosted-hipaa/): three setups for PHI (your own model, a provider under a BAA, your cloud account), what leaves the network in each, what the software does and does not do
+- [Claude skips table rows in long PDFs: find which page lost them](https://readanydoc.com/docs/use-cases/claude-misses-table-rows/): for teams parsing in-house with Claude; tested per-page row-count check in Python, reading in parts, measured row recall on long reports (56.4% vs Reducto 9.1%)
+- [Claude citations give you the page, not the box](https://readanydoc.com/docs/use-cases/claude-citations-bounding-boxes/): what Claude's PDF citations return (page range and quoted text, no coordinates, no scans, not with structured outputs), a tested Python function that turns a citation into a bounding box, measured share of boxes that show the value (invoices 94.9% vs Reducto 87.9%)
+- [How to check numbers an LLM extracted from a PDF](https://readanydoc.com/docs/use-cases/check-extracted-numbers/): five checks with working Python (printed on the page, arithmetic, two reads, source box, review)
+- [How to get a confidence score for every field extracted from a PDF](https://readanydoc.com/docs/use-cases/confidence-score-per-field/): three sources of a per-field score, Python that routes low-confidence fields to review, measured accuracy by tier on 10-Q filings (high 94.3%, low 79.3%)
+- [How to extract a borderless table from a PDF into rows and columns](https://readanydoc.com/docs/use-cases/borderless-tables/): why default extractors return nothing, a tested pdfplumber text-strategy function, four cases where it breaks, table scores against Reducto (89.8 vs 92.7 on olmOCR-bench tables)
+- [Documentation](https://readanydoc.com/docs/): guides, API reference, configuration, migrating from Reducto
+
+## Pricing and license
+- [ReadAnyDoc pricing and license](https://readanydoc.com/docs/resources/pricing/): free, Apache-2.0, no subscription or per-page fee; you pay your model provider about $0.003-0.005 a page
 
 ## Results
+- [ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/): the head-to-head, benchmark by benchmark, with price, speed, where Reducto wins and how to switch
+- [ReadAnyDoc vs Unsiloed AI](https://readanydoc.com/docs/compare/unsiloed/): prices, licence, self-hosting, each vendor's published numbers and why they disagree
+- [ReadAnyDoc vs LlamaParse](https://readanydoc.com/docs/compare/llamaparse/): price by tier and what is included
+- [ReadAnyDoc vs Docling, Marker and MinerU](https://readanydoc.com/docs/compare/open-source-parsers/): licences, GPU needs, public benchmark scores
+- [ReadAnyDoc vs Mistral OCR](https://readanydoc.com/docs/compare/mistral-ocr/)
+- [ReadAnyDoc vs LiteParse](https://readanydoc.com/docs/compare/liteparse/): LlamaIndex's open-source local parser; about 28 pages a second and no model bill against 85.4 vs 60.9 on olmOCR-bench (theirs reported by its authors); when to use both
+- [ReadAnyDoc vs Unstructured](https://readanydoc.com/docs/compare/unstructured/)
+- [ReadAnyDoc vs Textract, Azure and Google Document AI](https://readanydoc.com/docs/compare/cloud-document-ai/)
+- [Claude Haiku vs Reducto, measured](https://readanydoc.com/docs/compare/claude-vs-reducto/): plain Claude Haiku 82.2 vs Reducto 80.9 on olmOCR-bench at a fifth of the price; Reducto ahead on layout, forms, citations, speed
+- [ReadAnyDoc vs a plain LLM (Claude, Gemini, GPT)](https://readanydoc.com/docs/compare/plain-llm/): the same model with and without the engine, measured
+- [LlamaParse alternatives](https://readanydoc.com/docs/compare/llamaparse-alternatives/): seven alternatives with price per page, licence and public benchmark scores
+- [MCP servers for parsing PDFs compared](https://readanydoc.com/docs/compare/pdf-mcp-servers/): Docling MCP, MarkItDown MCP, pdf-mcp, LlamaCloud MCP and ReadAnyDoc
+- [Mistral OCR alternatives](https://readanydoc.com/docs/compare/mistral-ocr-alternatives/): public benchmark scores, licences and prices
+- [Azure Document Intelligence alternatives for startups](https://readanydoc.com/docs/compare/azure-document-intelligence-alternatives/): Azure list prices (Read $1.50, Layout $10, custom extraction $30 per 1,000 pages) beside seven alternatives
+- [Extend alternatives](https://readanydoc.com/docs/compare/extend-alternatives/): what a page costs once you extract fields (Extend $0.009-0.040, Azure $0.030, Unsiloed $0.040-0.100, ReadAnyDoc about $0.003-0.005), licences and self-hosting
+- [Chunkr alternatives after the hosted API shut down](https://readanydoc.com/docs/compare/chunkr-alternatives/): hosted Chunkr ended 15 November 2026 (acquired by Extend); the AGPL repo, Extend, and other parsers compared
+- [Open-source Unstructured alternatives](https://readanydoc.com/docs/compare/unstructured-alternatives/)
+- [All comparisons](https://readanydoc.com/docs/compare/): which numbers are measured and which are vendor claims
+- [Document extraction APIs with citations and bounding boxes, compared](https://readanydoc.com/docs/compare/extraction-apis-citations-bounding-boxes/): Reducto, LlamaExtract, Extend, LandingAI ADE, Azure Document Intelligence, Textract, Claude citations, ReadAnyDoc; what each returns per field, and measured share of boxes that contain the value (invoices: ReadAnyDoc 94.9%, Reducto 87.9%)
+- [Best PDF parsers for RAG in 2026](https://readanydoc.com/docs/compare/best-pdf-parsers-for-rag/): PyMuPDF4LLM, Docling, ReadAnyDoc, MinerU, PaddleOCR-VL, Marker, Mistral OCR, Reducto, LlamaParse, MarkItDown picked by kind of PDF, with olmOCR-bench and OmniDocBench scores labelled by source
+- [Reducto pricing in 2026 and cheaper alternatives](https://readanydoc.com/docs/compare/reducto-pricing/): r-1 Parse $10 per 1,000 pages, r-1 mini $1, Extract $20, Deep Extract $40, Split $20, Classify $7.50; workload costs; measured per-document costs against ReadAnyDoc
+- [Reducto alternatives compared](https://readanydoc.com/docs/compare/alternatives/): ReadAnyDoc, Reducto, LlamaParse, Docling, Marker, Unstructured and cloud document APIs
 - [Benchmarks](BENCHMARKS.md): against Reducto r-1 and the plain model on olmOCR-bench, OmniDocBench, RD-TableBench, FUNSD and long-document extraction
 - [Per-document scores](results/README.md)
 

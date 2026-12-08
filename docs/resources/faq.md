@@ -2,13 +2,23 @@
 
 ## General
 
+**Is ReadAnyDoc the same as AnyDoc or Read AI?**
+No. ReadAnyDoc (one word, PyPI: `readanydoc`) is an open-source document parser and intelligent document processing
+(IDP) library from Unmute: it turns PDFs, scans and forms into Markdown and typed data with a citation for every
+value. AnyDoc, Firecrawl's anydoc and Read AI are unrelated products.
+
 **Is it really free?**
 Yes. ReadAnyDoc is Apache-2.0. You pay only your model provider for the calls it makes; every result reports what
-they cost.
+they cost. Details: [Pricing and license](pricing.md).
 
 **Is it as good as Reducto?**
-Ahead on reading text and multi-column pages, level on tables and forms, behind on page layout, formulas, removing
-headers and footers, and speed. See [Benchmarks](benchmarks.md).
+On accuracy and price, ahead on most of what we measured; on speed, behind. Ahead on reading text (olmOCR-bench
+85.4 against 80.9), multi-column pages and long documents; level on tables, forms and headers and footers; behind
+on speed (20-50 s a page against about 4 s), formulas and page layout (about 1 point). About a third of the price.
+On LlamaIndex's ParseBench 2 (4,317 pages, official scorer) the overall is level: 85.05 against Reducto's 85.29
+(Reducto r-1: 87.82), ahead on tables and text, behind on charts and on where blocks sit on the page, at 0.54 cents a
+page against 3.0 (r-1: 1.0).
+See [ReadAnyDoc vs Reducto](../compare/reducto.md) and [Benchmarks](benchmarks.md).
 
 **Which models can I use?**
 Any Claude model, OpenAI models, or a model you host behind an OpenAI-compatible server. See
@@ -29,7 +39,7 @@ No. It is a tier (`high`, `low`) from how a value was found. Use it to decide wh
 |---|---|
 | The first parse takes minutes | The layout and OCR weights (100 to 200 MB) download once. Later runs are normal speed |
 | `warnings` says the layout model is not installed | `pip install "readanydoc[engine]"` |
-| 401 or `authentication_error` from the provider | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` missing or wrong where the code runs |
+| 401 or `authentication_error` from the provider | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` wrong, or missing where the code runs. In Python neither raises: the warnings say `authentication_error` (wrong key) or `ANTHROPIC_API_KEY is not set` (missing), pages with a text layer come back as plain text and scanned pages come back empty ([check for it](../get-started/quickstart.md#check-that-the-model-actually-read-the-page)) |
 | `warnings` says a page used OCR text (content filtering) | The provider declined that page, so its plain OCR text was used at `low` confidence. Set `READANYDOC_REFUSAL_READER` to a second model (for example `anthropic_api:sonnet` or `openai:gpt-5`) to read such pages again |
 | 415 for a `.doc`, `.xls`, `.ppt` or `.heic` file | Install LibreOffice or a HEIC decoder; the error names the command |
 | 442 | The PDF is password protected: send `settings.document_password` |

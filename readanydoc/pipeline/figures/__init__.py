@@ -7,6 +7,8 @@ Runs at the start of the Shape stage. Figure blocks always get the box of the dr
   saved; the API layer puts the file in the server's file store and writes its link to ``image_url``.
 - ``enhance.agentic[{scope: "figure", prompt}]``: one model call per figure with the crop and the prompt; the
   answer is what the Figure block shows.
+- ``enhance.read_figures``: every figure is read in full, one model call each, and the Figure block holds what
+  it says (connections, values, text) in place of the reader's one-line note. See ``read.py``.
 - ``enhance.agentic[{scope: "figure", advanced_chart_agent: true}]`` or ``enhance.advanced_chart_agent``: one
   model call per figure; a chart comes back as series data (``chart_data``: a link to a JSON file) and the block
   shows the legend and a data table. Not a chart: the block is left as it was.
@@ -38,6 +40,10 @@ _NOT_FIGURE = re.compile(r"^\W*(illegible|signature|signed|redacted|blank|x| )\W
 _FIGURE_WORD = re.compile(r"\b(logo|figure|image|photo|picture|chart|graph|diagram|illustration|seal|emblem|"
                           r"icon|qr code|barcode|map|drawing|plot|stamp|crest|coat of arms)\b", re.I)
 
+# the same in Chinese: "[图：两名工作人员…]", "*图片：…*" (the reader describes pictures in the page's language)
+_CJK_FIGURE_WORD = re.compile(r"(图片|照片|插图|示意图|图像|图表|图示|配图|徽标|标志|印章|二维码|条形码|地图|^\W*图\s*[：:])")
+_CJK_LEAD = re.compile(r"^\s*[*_]?\s*\[?\s*(图片|照片|插图|示意图|图像|图表|图)\s*[：:]")
+
 _DESCRIBES = re.compile(r"\b(pie|bar|line|stacked|area|scatter)?\s*(charts?|graphs?|diagrams?|plots?|maps?|"
                         r"illustrations?|photographs?|photos?|logos?)\s+(shows?|showing|of|depicts?|depicting|"
                         r"displays?|illustrates?|compares?|plots?)\b", re.I)
@@ -54,6 +60,12 @@ CHART_PROMPT = (
     '"series": [{"label": str, "type": "bar|line|area|pie|scatter", "corresponding_y": "primary|secondary", '
     '"color": "#rrggbb"|null, "data": [{"x": str, "value": number|null}]}], "estimated": true|false}\n'
     "For a pie chart use one series whose data points are the slices. Use null for a value you cannot read. "
+    "A line, area or scatter series without printed data labels: sample it densely so the shape can be redrawn "
+    "from your points: a point at every x tick, at every peak, trough and crossing, and at even steps in between, "
+    "at least 25 points per line or area series; for a scatter, every visible point. "
+    "An x that falls on a printed axis label is written exactly as printed (\"2015\", not \"2015.00\"; "
+    "\"1960-64\", not \"1962\"). Values are in the unit the chart prints: 61 for 61%, not 0.61. "
+    '"chart_title" is the title printed in the image, copied exactly; an empty string if the image prints none. '
     '"estimated" is true when values were read off the axis rather than from printed labels. '
     'If the image is not a data chart (a logo, a photo, a diagram, a seal), return {"is_chart": false}.')
 DESCRIBE_SYSTEM = ("You look at one figure cut from a document page and answer the instruction about it. "
@@ -70,8 +82,9 @@ def wants(request: Optional[dict[str, Any]]) -> dict[str, Any]:
         if isinstance(entry, dict) and entry.get("scope") == "figure":
             prompt = entry.get("prompt") or prompt
             chart = chart or bool(entry.get("advanced_chart_agent"))
+    full = enhance.get("read_figures") is True  # read every figure in full (figures/read.py); off by default
     return {"figure_images": "figure" in images, "table_images": "table" in images, "prompt": prompt, "chart": chart,
-            "any": bool(images & {"figure", "table"}) or bool(prompt) or chart}
+            "read": full, "any": bool(images & {"figure", "table"}) or bool(prompt) or chart or full}
 
 
 def is_figure(region: Region) -> bool:
@@ -82,7 +95,9 @@ def is_figure(region: Region) -> bool:
     c = region.content
     if _PLACEHOLDER.match(c):
         inner = c.strip().strip("*_").strip("[]")
-        return not _NOT_FIGURE.match(inner) and bool(_FIGURE_WORD.search(inner))
+        return not _NOT_FIGURE.match(inner) and bool(_FIGURE_WORD.search(inner) or _CJK_FIGURE_WORD.search(inner))
+    if _CJK_LEAD.match(c):
+        return True
     # the reader's one-line description of a drawing, written as a whole block in italics
     return region.type == RegionType.TEXT and bool(_ITALIC_LINE.match(c)) and bool(_DESCRIBES.search(c))
 
@@ -200,8 +215,9 @@ def locate_figures(doc: Document, page: Page, figures: list[Region]) -> dict[str
     return out
 
 
-def crop(doc: Document, page: Page, box: locate.Box, out: Path, pad: float = 0.006) -> Optional[str]:
-    image = page_image(doc, page, dpi=CROP_DPI)
+def crop(doc: Document, page: Page, box: locate.Box, out: Path, pad: float = 0.006,
+         dpi: int = CROP_DPI) -> Optional[str]:
+    image = page_image(doc, page, dpi=dpi)
     if image is None:
         return None
     w, h = image.size
@@ -378,7 +394,8 @@ def _ask(llm, want: dict[str, Any], image_path: str) -> dict[str, Any]:
 
 def clear(doc: Document) -> None:
     for r in doc.iter_regions():
-        for k in ("image_path", "figure_content", "chart_data", "is_chart", "figure_box", "chart_verification"):
+        for k in ("image_path", "figure_content", "chart_data", "is_chart", "figure_box", "chart_verification",
+                  "figure_asked"):
             r.meta.pop(k, None)
 
 
@@ -393,6 +410,8 @@ def process(doc: Document, request: Optional[dict[str, Any]], reader_spec: Optio
     clear(doc)
     for page in doc.pages:  # blocks added by an earlier run of this stage on the same document
         page.regions = [r for r in page.regions if not r.meta.get("from_layout")]
+    from . import read
+    read.restore(doc)  # blocks an earlier run with enhance.read_figures replaced by a figure's full reading
     stats = {"figures": 0, "located": 0, "figure_images": 0, "table_images": 0, "calls": 0, "charts": 0}
     layout_figures = layout_figures and any(p.properties.get("layout_detections") for p in doc.pages)
     if not want["any"] and not layout_figures and not any(is_figure(r) for r in doc.iter_regions()):
@@ -516,6 +535,7 @@ def _process(doc: Document, want: dict[str, Any], stats: dict[str, Any], reader_
         with ThreadPoolExecutor(max_workers=4) as ex:
             answers = list(ex.map(run, jobs))
         for (r, path), ans in zip(jobs, answers):
+            r.meta["figure_asked"] = True  # asked once: the layout pass below does not ask again
             for u in ans["usage"]:
                 stats["calls"] += 1
                 doc.usage.append({**u, "task": "figure"})
@@ -529,4 +549,19 @@ def _process(doc: Document, want: dict[str, Any], stats: dict[str, Any], reader_
                 stats["charts"] += 1
             if ans.get("content"):
                 r.meta["figure_content"] = ans["content"]
+    if want["prompt"] or want["chart"]:
+        # figures the reader described in plain prose (no bracket, no figure word) are figures too: found by the
+        # layout model's picture boxes and asked the same question
+        from . import read
+        try:
+            read.run(doc, stats, reader_spec, llm, out_dir, crop, _cached_call, llm_spec,
+                     ask=lambda llm_, path: _ask(llm_, want, path), key="asked", task="figure")
+        except Exception as e:  # chart data and figure prompts are extras: never fail the parse for them
+            stats.setdefault("errors", []).append(f"{type(e).__name__}: {e}"[:200])
+    if want.get("read"):
+        from . import read
+        try:
+            read.run(doc, stats, reader_spec, llm, out_dir, crop, _cached_call, llm_spec)
+        except Exception as e:  # reading figures is an extra: never fail the parse for it
+            stats.setdefault("errors", []).append(f"{type(e).__name__}: {e}"[:200])
     return stats

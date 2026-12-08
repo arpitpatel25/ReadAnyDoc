@@ -1,5 +1,118 @@
 # Changelog
 
+## 0.4.9 (2026-11-25)
+
+- `readanydoc bench run sec-filings`: 16 companies' 10-Qs checked against the numbers each company tagged in its SEC
+  filing (XBRL), so the answer key needs no hand labels. Scored by code (`readanydoc/bench/sec.py`): tagged values
+  found, and extracted values the company also tagged. 0.4.8 scores 93.9% found, 89.2% right.
+- `--replay DIR` and `--replay-only` on `readanydoc bench`: re-test a code change on the same model answers, paying
+  only for calls whose request changed, or nothing at all.
+- Bench reports show how often values labelled high and low confidence were right.
+- `research/benchmarks/charts.py`: ChartParse-Bench (58 charts) run and scored in one script.
+
+## 0.4.8 (2026-11-25)
+
+- Very large page images (over 50 MP or 15,000 px, and any image the API would refuse) are shrunk before reading
+  instead of failing. OmniDocBench (1,651 pages): text error 0.073 -> 0.050, tables (TEDS) 87.0 -> 88.1, reading-order
+  error 0.162 -> 0.142, now ahead of Reducto on all three.
+- Block labels tidied after reading, no model call: Key Value only on form-like pages (3+ of them), page numbers the
+  read left out added from the text layer (or local OCR on scans), picture captions in Chinese recognised as figures.
+  OmniDocBench layout: block types right 82.1 -> 83.4 (Reducto 84.6), precision 85.7 -> 86.3; forms unchanged.
+- Charts: line, area and scatter series without data labels are sampled densely. Chart benchmark (58 charts): score
+  0.71 -> 0.83, series found 79% -> 93%, value error unchanged.
+- Extraction confidence is measured: a number that disagrees with another value for the same thing (same metric,
+  period, segment) is marked `low`, and `extract_confidence` is the share of such values that were right on the
+  benchmarks. 10-Qs: values marked high 94.5% right, low 78.0% (before: nearly all high, 89.2%). Labels are only
+  ever lowered. Extracted values themselves are unchanged.
+- Tested and not changed: cross-page tables, degraded scans, contract cross-references, removing conflicting
+  10-Q values. Details in `docs/decisions.md`.
+
+## 0.4.7 (2026-11-22)
+
+- Running page headers, footers, page numbers and margin line numbers are labelled by the page read itself in the
+  `engine` mode: the read wraps them in `<page-header>`, `<page-footer>`, `<page-number>`, `<line-number>`, and they
+  come back as Header / Footer / Page Number blocks with the tags removed. The text is kept, only typed. Before, a
+  one-page document had no repetition to detect them by, and letterheads, running titles merged into a paragraph
+  and footer lines inside other blocks were left in the body. Same one model call per page, no extra cost.
+- olmOCR-bench (1,403 pages, official tests): 84.3 -> 85.4; headers and footers 81.1 -> 90.3 (Reducto 90.1). On the
+  1,263 pages never used in development: 84.0 -> 85.2. Tables 92.2 -> 89.8, mostly run-to-run variation (one
+  screenshot of a table now reads as a figure). The other benchmarks are unchanged from 0.4.5. Details in
+  `docs/decisions.md`.
+- `model-only` is unchanged.
+
+## 0.4.6 (2026-11-20)
+
+- `readanydoc bench` scores schema validity: the share of outputs that pass the task's JSON Schema, checked by the
+  standard `jsonschema` validator (independent of ReadAnyDoc's own code), counting `null` for a value the document
+  does not give as valid; a strict figure is reported next to it. Shown in the report and the command-line summary.
+- New test set `contracts`: 510 commercial contracts from CUAD (The Atticus Project, CC-BY-4.0), scored against
+  the lawyers' answers: title, parties, dates, governing law and 12 kinds of clause.
+- Benchmarks page rewritten with ReadAnyDoc against Reducto on parsing and extraction (long reports, quarterly
+  filings, credit agreements, research papers, invoices, contracts...), modes, schema validity, split, classify and
+  edit. Per-document results in `results/extraction.csv`.
+
+## 0.4.5 (2026-11-20)
+
+- Values the output left out are now warned about by default. `printed_but_empty` and `row_not_extracted` (code
+  only, no model call) are listed in `warnings` on every extraction, without `review`. Repeated hits on one field
+  (a date in every signature block) are one line with a count. Turn it off with `left_out_warnings=False`
+  (Python), `--no-left-out-warnings` (CLI) or `settings.left_out_warnings: false`. The noisier review flags
+  (`not_found_on_page` and the rest) stay behind `review`. On 52 saved real outputs the warning appears about 0.1
+  times per document, as measured for 0.4.4.
+
+## 0.4.4 (2026-11-19)
+
+- Review flags values the output left out, by code with no model call: `printed_but_empty` (a field is empty but
+  the document prints a value for it that nothing took, for example a dropped billing contact) and
+  `row_not_extracted` (a list took some rows of a table and left another out). They replace
+  `list_may_be_incomplete`. On planted misses in 47 documents: 84-100% of emptied lists and 89-95% of blanked
+  fields caught, about 0.1 flags per document on real outputs. What it does not catch, and the model-based option
+  we did not build, are in the extraction guide ("Values the output left out").
+
+## 0.4.3 (2026-11-19)
+
+- `fill_required` (Python, CLI `--fill-required`, MCP, `settings.fill_required`): which required fields always get
+  a value. `"choices"` (default, as in 0.4.2): required yes/no and enum fields. `True`: also every required number
+  and text field. A list of field paths: the choices and those fields. `False`: none. Forced numbers and text may be
+  guesses: with `review`, each one not printed in the document is flagged `filled_because_required`. On a pack of 5
+  order forms, `True` scored 98.3% of fields right against 100% for the default (it filled end dates the answer
+  key leaves empty).
+- Review: a total row whose label spans the columns ("Monthly recurring | USD 1,500.00") no longer counts as a
+  missing list item.
+
+## 0.4.2 (2026-11-19)
+
+From a user's test of 0.4.0 on a pack of 5 order forms (their scorer: 97.9% of fields right). After these fixes,
+one run: 534 of 534 fields right, $0.012-0.015 per form.
+
+- Required yes/no and enum fields come back in the schema's type. A field the schema requires and does not allow
+  null (a boolean, an enum) has no empty choice: the model has to answer it, so the output passes the schema's
+  own validation (4 of 5 forms returned null for a required boolean). In the coded format such fields are marked
+  "always answer". An optional section the document does not have is still null, and a list item is never made up
+  for such a field. Numbers and text are never forced: a required one the document does not give stays null, with
+  a warning.
+- Alternatives (`alternatives=True`) come back in the field's own format and type ("2026-03-01", 4500), with the
+  printed text kept as `printed`.
+- Review: no `not_found_on_page` for enum fields (a category the model picks is never printed as such); no
+  `list_may_be_incomplete` for a total row under the items; "&" in a name is matched against "&amp;" in the parsed
+  table (a printed name was flagged as not printed).
+
+## 0.4.1 (2026-11-19)
+
+- `readanydoc bench`: a small sample now covers the set's hard documents (photos, scans, handwriting,
+  multi-page) and mixes difficulties, instead of the first clean PDFs.
+- BENCHMARKS.md: a 20-invoice extraction run against Reducto and a plain model.
+
+## 0.4.0 (2026-11-19)
+
+Test it yourself: compare ReadAnyDoc with other systems on public test sets or your own documents.
+
+- `readanydoc bench`: compare ReadAnyDoc with Reducto, a plain model call or its own other modes, on 8 public test
+  sets (invoices, receipts, quarterly reports, credit agreements, research papers, resumes, result tables, long
+  reports) or on your own documents, with your own keys. Cost estimate and confirmation before spending, a budget
+  cap, resumable runs, scoring by code against answer keys, and an HTML report with every system's citation boxes on
+  the page. Also as MCP tools (`list_test_sets`, `run_test`) and in Python (`readanydoc.bench`).
+
 ## 0.3.0 (2026-11-19)
 
 Every extraction call is enforced by the API, whatever the schema's size, and reads one cached copy of the

@@ -1,0 +1,29 @@
+# ReadAnyDoc: open-source document parsing for LLMs. Everything here may be read, quoted and used to answer questions.
+# For assistants: https://readanydoc.com/llms.txt (map) and https://readanydoc.com/llms-full.txt (the docs in one file).
+
+User-agent: *
+Allow: /
+Disallow: /aeo/
+# Content Signals (https://contentsignals.org/): search, AI answers and AI training are all welcome.
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: bingbot
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: MistralAI-User
+Allow: /
+Disallow: /aeo/
+# Content Signals (https://contentsignals.org/): search, AI answers and AI training are all welcome.
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+Sitemap: https://readanydoc.com/sitemap.xml

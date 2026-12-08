@@ -1,25 +1,30 @@
 # Guide for coding agents
 
-If you use Claude Code, Codex, Cursor or another coding agent, point it at the repository. It reads
+If you use Claude Code, Codex, Cursor or another coding agent, point it at the repository or at the full
+[setup guide for agents](agent-setup.md). In the repository it reads
 [`AGENTS.md`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/AGENTS.md) first, which maps every kind of
 question (using it, results, research, design choices) to the file that answers it, and
 [`llms.txt`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/llms.txt) for a short index.
 
 ## Fastest path
 
-1. `pip install "readanydoc[engine]"` and set `ANTHROPIC_API_KEY`.
-2. Pick one interface:
+1. Use Python 3.12 or 3.13 in a virtual environment. **Not 3.14 yet**: `pip` refuses to install on it. If
+   `python3 --version` says 3.14: `python3.13 -m venv .venv && source .venv/bin/activate`.
+2. `pip install "readanydoc[engine]"` and set `ANTHROPIC_API_KEY`. A missing key does not raise an error:
+   pages with a text layer come back as plain text and scans come back empty, with the reason in
+   `result.warnings`. Check the warnings before you trust a result.
+3. Pick one interface:
     - Python in the same process: `readanydoc.parse` / `readanydoc.extract` ([Python reference](../reference/python.md)).
     - HTTP from another language or service: `readanydoc serve` ([HTTP reference](../reference/http.md)).
     - An existing Reducto integration: change the SDK's `base_url` ([Migrate from Reducto](../migrate/from-reducto.md)).
-3. For structured data, define a pydantic class and call `extract`; read values from `out.data` and their sources
+4. For structured data, define a pydantic class and call `extract`; read values from `out.data` and their sources
    from `out.citations`.
 
 ## Prompt you can give your agent
 
 ```text
 Use the open-source library readanydoc (pip install "readanydoc[engine]", docs at
-https://arpitpatel25.github.io/ReadAnyDoc/docs/). Define a pydantic model for the fields we need, call
+https://readanydoc.com/docs/). Define a pydantic model for the fields we need, call
 readanydoc.extract(path, schema=Model), and store out.data together with out.citations so a reviewer can
 see where each value came from. Log out.usage.cost_usd and out.warnings.
 ```

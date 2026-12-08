@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ReadAnyDoc engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--line:#e4e4e4;
+--C:#257de0;--CL:#f47230;--CP:#00b894;--G:#f2a600;--P:#ee7fac;--good:#0aac23;--goodtx:#006c10;--warn:#fbb315;--crit:#dc3c3d;--chip:#f1f1f1}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--line:#2a2a2a;
+--C:#338ced;--CL:#e76624;--CP:#00a888;--G:#d28e05;--P:#e24d8b;--goodtx:#53c556;--chip:#262626}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:400 14px/1.5 Geist,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 60px}
+h1{font:600 20px/1.2 Geist;margin:0}h2{font:600 15px/1.3 Geist;margin:0 0 2px}.sub{color:var(--ink2);font-size:12.5px;margin:0 0 12px}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}.top .sp{flex:1}.muted{color:var(--ink2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:2fr 1fr}
+@media (max-width:900px){.g4{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+.tile .k{color:var(--ink2);font-size:12.5px}.tile .v{font:600 28px/1.15 Geist;margin-top:4px}.tile .d{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.sec{margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{font-weight:500;color:var(--ink2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.pill.done,.pill.shipped,.pill.worked,.pill.listed{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--goodtx)}
+.pill.missed,.pill.no_change{background:color-mix(in srgb,var(--crit) 14%,transparent);color:var(--crit)}
+.pill.doing,.pill.pitched{background:color-mix(in srgb,var(--C) 16%,transparent);color:var(--C)}
+.cell{display:inline-block;width:22px;height:22px;border-radius:5px;text-align:center;font:500 11px/22px Geist Mono,monospace;cursor:default}
+.cell.Y{background:var(--good);color:#fff}.cell.N{background:var(--chip);color:var(--ink2)}.cell.OK{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--goodtx)}
+.cell.WRONG,.cell.UNKNOWN{background:color-mix(in srgb,var(--crit) 18%,transparent);color:var(--crit)}.cell.none{border:1px dashed var(--axis);color:var(--axis)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:0 0 8px}.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bar{height:10px;border-radius:0 4px 4px 0;background:var(--C)}.bar.us{background:var(--good)}
+.scroll{max-height:420px;overflow:auto}.mono{font-family:Geist Mono,monospace;font-size:12px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:7px;font-size:12px;max-width:340px;display:none;z-index:9;line-height:1.4}
+#gate{max-width:360px;margin:18vh auto;text-align:center}#gate input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);font:400 15px Geist}
+#gate button,.btn{margin-top:10px;width:100%;padding:11px;border-radius:9px;border:0;background:var(--ink);color:var(--surface);font:500 14px Geist;cursor:pointer}
+.err{color:var(--crit);font-size:13px;min-height:18px;margin-top:8px}pre{white-space:pre-wrap;font:400 13px/1.5 Geist;margin:0}
+svg text{font-family:Geist,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<div id="gate" hidden>
+  <h1>ReadAnyDoc engine</h1><p class="sub" style="margin-top:6px">Private. Enter the passphrase.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Passphrase"><button id="go">Open</button><div class="err" id="err"></div>
+</div>
+<div class="wrap" id="app" hidden></div>
+<script>
+const SRC='https://api.github.com/repos/arpitpatel25/ReadAnyDoc/contents/data.enc?ref=aeo-data';
+const RAW='https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/aeo-data/data.enc';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function fetchBlob(){
+  try{const r=await fetch(SRC,{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}); if(r.ok) return await r.json();}catch(e){}
+  const r=await fetch(RAW+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('data not reachable'); return await r.json();
+}
+async function decrypt(blob,pw){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(blob.salt),iterations:blob.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},key,b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function load(pw,first){
+  try{const d=await decrypt(await fetchBlob(),pw); localStorage.setItem('rad_pw',pw); $('#gate').hidden=true; $('#app').hidden=false; render(d);}
+  catch(e){ if(first){localStorage.removeItem('rad_pw'); $('#gate').hidden=false; $('#app').hidden=true; $('#err').textContent=e.name==='OperationError'?'Wrong passphrase.':(e.message||'Could not load.');}}
+}
+$('#go').onclick=()=>load($('#pw').value.trim(),true); $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+const saved=localStorage.getItem('rad_pw'); if(saved){load(saved,true); setInterval(()=>load(localStorage.getItem('rad_pw'),false),120000);} else $('#gate').hidden=false;
+
+const tip=$('#tip'); document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]'); if(!t){tip.style.display='none';return} tip.innerHTML=t.dataset.tip; tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+14,innerWidth-360)+'px'; tip.style.top=(e.clientY+16)+'px';});
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+function lineChart(series,{w=640,h=220,ymax=null,unit='',fmt=v=>v}={}){
+  // series: [{key,label,color,pts:[{x:label,y:number|null}]}]; one y axis; hover = crosshair with every series' value
+  const xs=series[0]?.pts.map(p=>p.x)||[]; if(!xs.length) return '<p class="muted">No data yet.</p>';
+  const m={l:38,r:74,t:10,b:24}, W=w-m.l-m.r, H=h-m.t-m.b;
+  let max=ymax??Math.max(1,...series.flatMap(s=>s.pts.map(p=>p.y||0))); max=ymax??Math.ceil(max*1.15);
+  const X=i=>m.l+(xs.length===1?W/2:W*i/(xs.length-1)), Y=v=>m.t+H-H*v/max;
+  let g=''; for(let k=0;k<=4;k++){const v=max*k/4; g+=`<line x1="${m.l}" x2="${m.l+W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--ink2)">${fmt(Math.round(v*10)/10)}${unit}</text>`}
+  const step=Math.max(1,Math.ceil(xs.length/7)); xs.forEach((x,i)=>{if(i%step===0||i===xs.length-1) g+=`<text x="${X(i)}" y="${h-6}" text-anchor="middle" font-size="11" fill="var(--ink2)">${esc(x.slice(5))}</text>`});
+  const ends=[];
+  series.forEach(s=>{const pts=s.pts.map((p,i)=>p.y==null?null:[X(i),Y(p.y)]).filter(Boolean); if(!pts.length) return;
+    g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    const e=pts[pts.length-1]; g+=`<circle cx="${e[0]}" cy="${e[1]}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`; ends.push({y:e[1],s});});
+  ends.sort((a,b)=>a.y-b.y); let last=-99; ends.forEach(e=>{e.ly=Math.max(e.y,last+13); last=e.ly}); const over=Math.max(0,last-(m.t+H)); ends.forEach(e=>{const y=e.ly-over; g+=`<text x="${m.l+W+10}" y="${y+4}" font-size="11.5" fill="var(--ink)">${esc(e.s.label)}</text>`});
+  xs.forEach((x,i)=>{const rows=series.map(s=>`<span class="sw" style="background:${s.color}"></span>${esc(s.label)}: <b>${s.pts[i].y==null?'–':fmt(s.pts[i].y)+unit}</b>${s.pts[i].n?` (${s.pts[i].n})`:''}`).join('<br>');
+    const bw=xs.length===1?W:W/(xs.length-1); g+=`<rect x="${X(i)-bw/2}" y="${m.t}" width="${bw}" height="${H}" fill="transparent" data-tip="${esc('<b>'+x+'</b><br>'+rows)}"/>`});
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">${g}</svg>`;
+}
+function render(d){
+  const E=d.engines, col=k=>`var(--${k})`, sc=d.score||{};
+  const tot=Object.values(sc).reduce((a,s)=>({n:a.n+s.named,a:a.a+s.asked}),{n:0,a:0});
+  const days=Object.keys(d.traffic?.days||{}).sort(), T=days.length?d.traffic.days[days[days.length-1]]:{}, T0=days.length?d.traffic.days[days[0]]:{};
+  const listed=(d.targets.top||[]).filter(t=>t.lists_us===true).length, tsum=d.targets.summary||{}, ttotal=Object.values(tsum).reduce((a,b)=>a+b,0);
+  const today=d.today, led=d.ledgers||[];
+  const trend=Object.keys(E).filter(k=>(d.trend[k]||[]).some(p=>p.asked)).map(k=>({key:k,label:E[k],color:col(k),pts:d.trend[k].map(p=>({x:p.day,y:p.asked?Math.round(100*p.named/p.asked):null,n:p.named+'/'+p.asked}))}));
+  const vdays=Object.keys(d.traffic?.views||{}).sort();
+  const views=[{label:'Visitors',color:'var(--C)',pts:vdays.map(x=>({x,y:d.traffic.views[x].uniques}))}];
+  const stars=[{label:'Stars',color:'var(--C)',pts:days.map(x=>({x,y:d.traffic.days[x].stars}))}];
+  const pypi=[{label:'Installs / week',color:'var(--C)',pts:days.map(x=>({x,y:d.traffic.days[x].pypi_week}))}];
+  const rmax=Math.max(1,...(d.share.rivals||[]).map(r=>r[1]),d.share.ours||0);
+  const share=[['ReadAnyDoc',d.share.ours||0,true],...(d.share.rivals||[]).map(r=>[r[0],r[1],false])].sort((a,b)=>b[1]-a[1]);
+  const focusQ=new Set(d.focus?.questions||[]);
+  $('#app').innerHTML=`
+  <div class="top"><h1>ReadAnyDoc engine</h1><span class="muted">updated ${esc(d.generated)}</span><span class="sp"></span>
+    <span class="muted">refreshes every 2 min</span><a href="#" id="out" class="muted">lock</a></div>
+
+  <div class="grid g4">
+    <div class="card tile"><div class="k">Named by AI (questions that don't name us)</div><div class="v">${pct(tot.n,tot.a)}</div><div class="d">${tot.n} of ${tot.a} answers, latest per engine and question</div></div>
+    <div class="card tile"><div class="k">Cited pages that list us</div><div class="v">${listed} <span class="muted" style="font-size:15px;font-weight:400">of ${ttotal}</span></div><div class="d">${tsum.pitched||0} pitched · ${tsum.new||0} not contacted yet</div></div>
+    <div class="card tile"><div class="k">GitHub stars</div><div class="v">${T.stars??'–'}</div><div class="d">${days.length>1?(T.stars-T0.stars>=0?'+':'')+(T.stars-T0.stars)+' since '+days[0]:'baseline day'} · ${T.pypi_week??'–'} installs / week</div></div>
+    <div class="card tile"><div class="k">Checklist today</div><div class="v">${today.done} <span class="muted" style="font-size:15px;font-weight:400">done</span></div><div class="d">${today.missed} missed · ${today.pending} still to come</div></div>
+  </div>
+
+  <div class="grid g3 sec">
+    <div class="card"><h2>Share of questions where each AI names us</h2><p class="sub">Per engine, by day. Latest answer to every question asked so far; branded questions left out.</p>
+      <div class="legend">${trend.map(s=>`<span><span class="sw" style="background:${s.color}"></span>${esc(s.label)}</span>`).join('')}</div>${lineChart(trend,{ymax:100,unit:'%'})}</div>
+    <div class="card"><h2>Focus right now</h2><p class="sub">What the next runs work on.</p><pre>${esc(d.focus?.note||'–')}</pre>
+      <p class="sub" style="margin:10px 0 4px">Plan items</p>${(d.focus?.items||[]).map(id=>{const p=(d.plan||[]).find(x=>x.id===id)||{};return `<div style="margin-bottom:6px"><span class="pill ${esc(p.status)}">${esc(p.status||'')}</span> <b>${esc(id)}</b> ${esc(p.title||'')}</div>`}).join('')}
+      <p class="sub" style="margin:10px 0 4px">Questions in focus</p><div class="mono">${[...focusQ].join(', ')||'–'}</div></div>
+  </div>
+
+  <div class="grid g2 sec">
+    <div class="card"><h2>Who the AIs name instead</h2><p class="sub">Answers in the last 7 days that name each tool (${d.share.answers} answers).</p>
+      <table>${share.map(r=>`<tr><td style="width:190px">${r[2]?'<b>ReadAnyDoc</b>':esc(r[0])}</td><td><div class="bar ${r[2]?'us':''}" style="width:${Math.max(1,100*r[1]/rmax)}%" data-tip="${esc(r[0])}: ${r[1]} answers"></div></td><td style="width:40px;text-align:right">${r[1]}</td></tr>`).join('')}</table></div>
+    <div class="card"><h2>Goals</h2><p class="sub">Set 1 Dec 2026.</p><div class="scroll"><table><tr><th>Goal</th><th>Start</th><th>Target</th></tr>
+      ${(d.goals||[]).map(g=>`<tr><td><b>${esc(g.goal)}</b><br><span class="muted">${esc(g.metric)}</span></td><td>${esc(g.baseline)}</td><td>${esc(g.target)}</td></tr>`).join('')}</table></div></div>
+  </div>
+
+  ${d.tracker?`<div class="grid g2 sec">
+    <div class="card"><h2>Blockers</h2><p class="sub">Open now: what is stuck, who has to act, what it holds up.</p>
+      <div class="scroll"><table><tr><th>#</th><th>Who</th><th>Since</th><th>Stuck</th><th>Needs</th><th>Holds up</th></tr>
+      ${(d.tracker.blockers||[]).map(b=>`<tr><td>${esc(b.id)}</td><td><span class="pill ${b.who==='owner'?'missed':''}">${esc(b.who)}</span></td><td>${esc(b.since)}</td><td>${esc(b.what)}</td><td>${esc(b.ask)}</td><td>${esc(b.blocks)}</td></tr>`).join('')}</table></div></div>
+    <div class="card"><h2>Today by loop</h2><p class="sub">Planned, done and missed since midnight, as of ${esc(d.tracker.at)}.</p>
+      <div class="scroll"><table><tr><th>Loop</th><th>Planned</th><th>Done</th><th>Missed</th><th>Overdue</th><th>To come</th></tr>
+      ${Object.entries(d.tracker.loops||{}).sort().map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.planned-v.covered}</td><td>${v.done}</td><td>${v.missed?`<span class="pill missed">${v.missed}</span>`:0}</td><td>${v.overdue}</td><td>${v.to_come}</td></tr>`).join('')}</table>
+      <p class="sub" style="margin-top:10px">Missed and why</p><pre>${esc(Object.entries(d.tracker.loops||{}).flatMap(([k,v])=>v.why.map(w=>k+' '+w)).join('\n')||'Nothing missed.')}</pre></div></div>
+  </div>
+  <div class="grid g2 sec" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="card"><h2>Cited pages: where each one stands</h2><p class="sub">${d.tracker.targets_total} third-party pages the AIs cited.</p>
+      <table><tr><th>Stage</th><th>Pages</th></tr>${['unread','pitch ready','pitched','names us','read, no action','no fit','no contact','blocked'].filter(k=>d.tracker.funnel[k]).map(k=>`<tr><td>${k}</td><td>${d.tracker.funnel[k]}</td></tr>`).join('')}</table></div>
+    <div class="card"><h2>Email</h2><p class="sub">Pitches from arpit@readanydoc.com.</p>
+      <table><tr><td>Sent</td><td>${d.tracker.mail.sent_total} (${d.tracker.mail.sent_today} today)</td></tr><tr><td>Addresses</td><td>${d.tracker.mail.addresses}</td></tr><tr><td>Replies</td><td>${d.tracker.mail.replies}</td></tr>
+      ${Object.entries(d.tracker.mail.outcomes||{}).map(([k,v])=>`<tr><td>&nbsp;&nbsp;${esc(k)}</td><td>${v}</td></tr>`).join('')}<tr><td>Follow-ups due</td><td>${(d.tracker.mail.followups_due||[]).length}</td></tr></table>
+      <p class="sub" style="margin-top:10px">Listings</p><table>${Object.entries(d.tracker.listings||{}).sort().map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')}</table></div>
+    <div class="card"><h2>What worked</h2><p class="sub">Every time an AI named us on a question that does not name us, and the page it came through.</p>
+      <div class="scroll"><table><tr><th>Day</th><th>AI</th><th>Question</th><th>Via</th></tr>${(d.tracker.wins||[]).map(w=>`<tr><td>${esc(w.day)}</td><td>${esc(E[w.engine]||w.engine)}</td><td>${esc(w.q)}</td><td>${esc(w.via)}</td></tr>`).join('')||'<tr><td colspan="4">None yet.</td></tr>'}</table></div>
+      <p class="sub" style="margin-top:10px">Search index</p><pre>${esc(Object.keys(d.tracker.index||{}).length?JSON.stringify(d.tracker.index,null,1):'No reading yet.')}</pre></div>
+  </div>
+  <div class="card sec"><h2>Shipped actions and their result</h2><p class="sub">Each shipped plan item with what happened after.</p>
+    <div class="scroll"><table><tr><th>Item</th><th>Shipped</th><th>Result</th><th>What</th></tr>${(d.tracker.shipped||[]).slice().reverse().map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.shipped)}</td><td>${esc(p.result)}</td><td>${esc(p.title)}</td></tr>`).join('')}</table></div></div>`:''}
+
+  <div class="card sec"><h2>Every question, every engine</h2><p class="sub">Y named · N not named · for branded questions: OK correct, WRONG or UNKNOWN. Hover a cell for who was named and the pages cited. Dashed = not asked yet. Bold rows are in focus.</p>
+    <div class="scroll" style="max-height:520px"><table><tr><th>#</th><th>Kind</th><th>Question</th>${Object.keys(E).map(k=>`<th title="${E[k]}">${k}</th>`).join('')}</tr>
+    ${d.grid.map(g=>`<tr><td class="mono">${g.n}</td><td><span class="pill">${({C:'category',H:'versus',J:'job',A:'agent',B:'branded'})[g.cohort]||g.cohort}</span></td><td>${focusQ.has(g.n)?'<b>':''}${esc(g.q)}${focusQ.has(g.n)?'</b>':''}</td>
+      ${Object.keys(E).map(k=>{const c=g.cells[k]; return `<td>${c?`<span class="cell ${esc(c.s)}" data-tip="${esc(`<b>${E[k]}</b> · ${c.day}<br>${c.opts?'Named: '+esc(c.opts)+'<br>':''}${c.hosts?'Cited: '+esc(c.hosts):''}`)}">${esc(c.s[0])}</span>`:'<span class="cell none">·</span>'}</td>`}).join('')}</tr>`).join('')}</table></div></div>
+
+  <div class="grid g2 sec">
+    <div class="card"><h2>Today's checklist</h2><p class="sub">${esc(today.date)} · every run is a row; a missed slot stays on the list.</p>
+      <div class="scroll"><table><tr><th>Slot</th><th>Task</th><th>Status</th><th>Evidence / note</th></tr>
+      ${[...today.rows].reverse().map(r=>`<tr><td class="mono">${r.slot}</td><td>${esc(r.id)}</td><td><span class="pill ${r.status}">${r.status}</span></td><td>${esc(r.evidence)} <span class="muted">${esc(r.note)}</span></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nothing due yet.</td></tr>'}</table></div></div>
+    <div class="card"><h2>Checklist, last 14 days</h2><p class="sub">Done and missed per day.</p>
+      <table><tr><th>Day</th><th>Done</th><th>Missed</th><th></th></tr>${[...led].reverse().map(l=>{const t=l.done+l.missed||1;return `<tr><td class="mono">${l.date}</td><td>${l.done}</td><td>${l.missed}</td><td style="width:45%"><div style="display:flex;gap:2px"><div class="bar us" style="width:${100*l.done/t}%;border-radius:4px"></div><div class="bar" style="width:${100*l.missed/t}%;background:var(--crit);border-radius:4px"></div></div></td></tr>`}).join('')}</table>
+      <p class="sub" style="margin:12px 0 4px">Daily log</p><pre class="muted">${esc((d.log||[]).join('\n')||'–')}</pre></div>
+  </div>
+
+  <div class="card sec"><h2>Plan</h2><p class="sub">Every item is tied to the questions it should move, and re-checked 7 days after it ships.</p>
+    <div class="scroll"><table><tr><th>#</th><th>Type</th><th>Item</th><th>Hook</th><th>Questions</th><th>Status</th><th>Shipped</th></tr>
+    ${(d.plan||[]).map(p=>`<tr><td class="mono">${esc(p.id)}</td><td>${esc(p.kind)}</td><td>${esc(p.title)}${p.evidence?` <a href="${esc(p.evidence)}" target="_blank" rel="noopener">link</a>`:''}</td><td>${esc(p.hook||'')}</td><td class="mono">${(p.questions||[]).join(', ')}</td><td><span class="pill ${esc(p.status)}">${esc(p.status)}</span></td><td class="mono">${esc(p.shipped||'')}</td></tr>`).join('')}</table></div></div>
+
+  <div class="grid g2 sec">
+    <div class="card"><h2>Pages the AIs cite</h2><p class="sub">Our outreach list, most-cited first.</p>
+      <div class="scroll"><table><tr><th>Page</th><th>Cited</th><th>Lists us</th><th>Status</th></tr>
+      ${(d.targets.top||[]).map(t=>`<tr><td><a href="https://${esc(t.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(t.url.length>52?t.url.slice(0,52)+'…':t.url)}</a></td><td>${t.cited}</td><td>${t.lists_us===true?'yes':t.lists_us===false?'no':'?'}</td><td><span class="pill ${esc(t.status)}">${esc(t.status)}</span></td></tr>`).join('')}</table></div></div>
+    <div class="card"><h2>Needs you</h2><p class="sub">The engine keeps working on everything else.</p><pre>${esc(d.owner||'Nothing right now.')}</pre>
+      <p class="sub" style="margin:14px 0 4px">Drafts waiting (Reddit, Hacker News)</p><div class="mono">${(d.drafts||[]).map(esc).join('<br>')||'–'}</div>
+      <p class="sub" style="margin:14px 0 4px">Coding agents</p><pre>${esc(d.agents?.summary||'–')}</pre></div>
+  </div>
+
+  <div class="grid g2 sec">
+    <div class="card"><h2>Repo visitors per day</h2><p class="sub">Unique visitors to the GitHub repo.</p>${lineChart(views,{h:190})}</div>
+    <div class="card"><h2>GitHub stars</h2><p class="sub">Total, read several times a day.</p>${lineChart(stars,{h:190})}</div>
+  </div>
+  <div class="grid g2 sec">
+    <div class="card"><h2>PyPI installs per week</h2><p class="sub">Includes mirrors and bots.</p>${lineChart(pypi,{h:190})}</div>
+    <div class="card"><h2>Where repo visitors come from</h2><p class="sub">Last 14 days.</p><table><tr><th>Source</th><th>Views</th><th>People</th></tr>
+      ${(d.traffic?.referrers||[]).map(r=>`<tr><td>${esc(r.referrer)}</td><td>${r.count}</td><td>${r.uniques}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">None yet.</td></tr>'}</table></div>
+  </div>`;
+  $('#out').onclick=e=>{e.preventDefault();localStorage.removeItem('rad_pw');location.reload()};
+}
+</script>
+</body>
+</html>

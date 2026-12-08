@@ -5,7 +5,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/**", "mkdocs.yml", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", ".github/workflows/pages.yml"]
+    paths: ["site/**", "docs/**", "mkdocs.yml", "scripts/sitemap_dates.py", "llms.txt", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", ".github/workflows/pages.yml", "scripts/brand_logos.py", "scripts/site_llms.py", "plugins/readanydoc/skills/**"]
   workflow_dispatch:
 
 permissions:
@@ -17,25 +17,43 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Two jobs, as in GitHub's own Pages template. With build and deploy in one job, deploy-pages sometimes asked for the
+# artifact before it was listed ("No artifacts named github-pages were found") and the publish failed about one
+# time in four.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: scripts/sitemap_dates.py dates each page from its last commit
       - uses: astral-sh/setup-uv@v5
       - name: Build the documentation
         run: NO_MKDOCS_2_WARNING=1 uv run --only-group docs mkdocs build --strict
+      - name: Date each docs page in the sitemap by its last change
+        run: python3 scripts/sitemap_dates.py build/docs/sitemap.xml
       - name: Assemble the site
         run: |
           mkdir -p _site
           cp -R site/. _site/
           cp -R build/docs _site/docs
+      - name: Publish llms.txt, llms-full.txt and SKILL.md at the site root
+        run: python3 scripts/site_llms.py _site
+      - name: Add logos next to well-known names
+        run: python3 scripts/brand_logos.py _site
+      - name: Add Cloudflare Web Analytics
+        run: python3 scripts/web_analytics.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

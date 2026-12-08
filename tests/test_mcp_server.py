@@ -1,4 +1,4 @@
-"""`readanydoc mcp`: the two tools are registered and check their input before any model call."""
+"""`readanydoc mcp`: the tools are registered and check their input before any model call."""
 import asyncio
 
 import pytest
@@ -17,7 +17,7 @@ def test_server_lists_parse_and_extract():
     pytest.importorskip("mcp")
     server = mcp_server.build_server()
     tools = asyncio.run(server.list_tools())
-    assert {t.name for t in tools} == {"parse_document", "extract_fields"}
+    assert {t.name for t in tools} == {"parse_document", "extract_fields", "list_test_sets", "run_test"}
 
 
 def test_cli_has_the_mcp_command():
@@ -73,3 +73,6 @@ def test_mcp_extract_lists_the_values_to_check(monkeypatch):
     monkeypatch.setattr(mcp_server, "_path", lambda p: p)
     out = mcp_server.extract_fields("x.pdf", {"type": "object", "properties": {}})
     assert out["to_check"] == review and seen["review"] is True and "alternatives" not in out
+    assert seen["read_figures"] is False  # figures are read in full only when asked
+    mcp_server.extract_fields("x.pdf", {"type": "object", "properties": {}}, read_figures=True)
+    assert seen["read_figures"] is True

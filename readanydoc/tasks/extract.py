@@ -392,6 +392,16 @@ def _find_date(masked: str, value: str) -> list[tuple[int, int]]:
     return sorted(set(out))
 
 
+_ENTITY = re.compile(r"&(?:amp|lt|gt|quot|apos|nbsp|#3[49]|#160|#x2[67]|#xa0);", re.I)
+
+
+def _words(content: str) -> list:
+    """The block's words for matching a value: "&amp;" in the parsed HTML is the printed "&", not a word "amp"."""
+    if "&" in (content or ""):
+        content = _ENTITY.sub(lambda m: "<" + " " * (len(m.group(0)) - 2) + ">", content)
+    return tokenize(content)
+
+
 def _find_tokens(tokens: list, want: list[str]) -> list[tuple[int, int]]:
     n = len(want)
     if not n or n > len(tokens):
@@ -428,12 +438,12 @@ def spans(value: Any, ref: RegionRef) -> tuple[list[tuple[int, int]], bool]:
     if as_num is not None:
         found = _find_number(masked, as_num)
         if not found and not isinstance(value, (int, float)) and not _PLAIN_NUMBER.fullmatch(str(value).strip()):
-            found = _find_tokens(tokenize(content), norm_tokens(str(value)))  # "INV-2041": text that holds a number
+            found = _find_tokens(_words(content), norm_tokens(str(value)))  # "INV-2041": text that holds a number
         return found, True
     want = norm_tokens(str(value))
     if not want:
         return [], True
-    found = _find_tokens(tokenize(content), want)
+    found = _find_tokens(_words(content), want)
     if not found and _ISO_DATE.match(str(value)):
         found = _find_date(masked, str(value))
     if not found and len(want) >= 4:
@@ -746,6 +756,8 @@ def carry_hint(prev: Any) -> str:
 # ---------------------------------------------------------------- the extractor
 
 class _Extractor:
+    fill: Any = "choices"  # the fill_required policy (reply_schema.fill_policy)
+
     def __init__(self, view: DocView, pages: list[PageRef], user_schema: dict, system_prompt: str,
                  llm: LLM, opts: dict, track: bool, include_images: bool):
         if getattr(llm, "prompt_cache", False) and not opts.get("max_tokens_set"):
@@ -858,7 +870,7 @@ class _Extractor:
                 plain = copy.deepcopy(plain)
                 RS.take_blocks(plain)
                 plain.pop(RS.ALT_FIELD, None)
-                plain = RS.from_reply(plain, self.prompt_schema)
+                plain = RS.from_reply(plain, self.prompt_schema, getattr(self, "fill", "choices"))
                 check = S.enforced(self.prompt_schema)
             _, moved, stray = S.relocate(plain, check)
             if moved or stray or S.find_errors(S.conform(plain, check), check):
@@ -1079,7 +1091,7 @@ class _Extractor:
                     alts += [x for x in a if isinstance(x, dict) and str(x.get("value", "")).strip()]
                 merged = RS.merge(merged, v)
             hints = RS.take_marks(merged)
-            value = S.conform(RS.from_reply(merged, user), strict)
+            value = S.conform(RS.from_reply(merged, user, self.fill), strict)
             if value is None and S.is_object(strict):
                 value = S.empty_instance(strict)
             return value, hints, alts
@@ -1189,7 +1201,7 @@ class _Extractor:
             merged = RS.merge(merged, v)
             alts += a
         hints = RS.take_marks(merged)
-        value = S.conform(RS.from_reply(merged, user), strict)
+        value = S.conform(RS.from_reply(merged, user, self.fill), strict)
         if value is None and S.is_object(strict):
             value = S.empty_instance(strict)
         errors = S.find_errors(value, strict)
@@ -1839,12 +1851,16 @@ def run(document: Any, config: dict, *, llm: LLM, options: Optional[dict] = None
         segments = _token_parts(pages, budget, int(opts.get("segment_overlap", 1)),
                                 PDF_PAGE_TOKENS if (opts.get("direct") or {}) else 0)
     review_on = bool(settings.get("review"))  # code-only checks on the answer, returned under "review"
+    # printed values the output left out (code only): listed in "warnings" unless turned off
+    left_out_on = settings.get("left_out_warnings", True) is not False
     alt_cfg = settings.get("alternatives")  # other values the document gives for a field (true or a list of paths)
     derived_ok = settings.get("derived_values", True) is not False
+    fill = RS.fill_policy(settings.get("fill_required"))  # which required fields must be answered (reply_schema)
     # The model writes only the user's fields. Per-value source labels are asked for only by deep_extract,
     # whose checks need them; citations are found by code (code_citations).
     track = deep
     ex = _Extractor(view, pages, user_schema, system_prompt, llm, opts, track, bool(settings.get("include_images")))
+    ex.fill = fill
     ex.direct = dict(opts.get("direct") or {})
     ex.pdf_path = "direct" if (ex.direct.get("pdf") or ex.direct.get("images")) else None
     from . import field_report as FR
@@ -1854,7 +1870,7 @@ def run(document: Any, config: dict, *, llm: LLM, options: Optional[dict] = None
     is_obj = S.is_object(ex.strict)
     use_reply = is_obj and not deep and not use_loop
     if use_reply:  # structured outputs for any schema size (reply_schema): the model answers in this shape
-        reply = RS.to_reply(ex.prompt_schema)
+        reply = RS.to_reply(ex.prompt_schema, policy=fill)
         if citations_on:
             reply = RS.add_blocks(reply, blocks=not ex.pdf_path)  # the PDF has no block labels to name
             ex.labels = not ex.pdf_path
@@ -1889,7 +1905,8 @@ def run(document: Any, config: dict, *, llm: LLM, options: Optional[dict] = None
         "parts": len(segments), "pages_per_part": [len(sg) for sg in segments], "forced_parts": forced,
         "fields_per_group": int(opts.get("coded_group_leaves", 40)), "max_output_tokens": ex.opts.get("max_tokens"),
         "citations": citations_on, "deep_extract": deep, "array_extract": bool(settings.get("array_extract")),
-        "review": review_on, "alternatives": bool(alt_cfg), "derived_values": derived_ok,
+        "review": review_on, "left_out_warnings": left_out_on, "alternatives": bool(alt_cfg), "derived_values": derived_ok,
+        "fill_required": sorted(fill) if isinstance(fill, set) else fill,
         "include_images": bool(settings.get("include_images")), "page_range": settings.get("page_range"),
         "relevance_filter": bool(settings.get("relevance_filter")), "pages": len(pages),
         "one_stage": bool(ex.pdf_path),  # the model read the PDF itself; no parsing stage
@@ -2053,22 +2070,33 @@ def run(document: Any, config: dict, *, llm: LLM, options: Optional[dict] = None
             trace.event("citation_marks", objects=len(hints), with_block=sum(1 for m in hints.values() if m.get("block")),
                         with_from=sum(1 for m in hints.values() if m.get("from")))
             cites = code_citations(value, ex, cit_cfg, hints)
+        from . import confidence as CF
+        cites = CF.calibrate(value, cites)
     result: Any = (S.map_leaves(value, ex.strict, lambda path, v, s: {"value": v, "citations": cites.get(path, [])})
                    if citations_on else [value])
     extra_out: dict = {}
     if alt_cfg and use_reply:
         found: dict[str, list] = {}
         for a in alts:
-            item = {"value": str(a.get("value", "")).strip(), "note": str(a.get("note", "")).strip() or None}
-            if citations_on:
-                hit = ex.found_anywhere(item["value"])
-                item["citations"] = [_citation(hit[0][0], hit[0][1], 0.8, cit_cfg)] if hit else []
             key = str(a.get("field", "")).strip()
+            text = str(a.get("value", "")).strip()
+            printed = str(a.get("printed", "")).strip() or text
+            leaf = _schema_at(ex.strict, key)
+            item = {"value": _as_field(text, leaf), "printed": printed,
+                    "note": str(a.get("note", "")).strip() or None}
+            if citations_on:
+                hit = ex.found_anywhere(printed) or ex.found_anywhere(text)
+                item["citations"] = [_citation(hit[0][0], hit[0][1], 0.8, cit_cfg)] if hit else []
             if key and item not in found.setdefault(key, []):
                 found[key].append(item)
         extra_out["alternatives"] = found
+    if left_out_on and value is not None:
+        found = FR.left_out(value, ex.strict, ex)
+        trace.event("left_out_check", flags=len(found))
+        warnings += FR.left_out_warnings(found)
     if review_on:
         extra_out["review"] = FR.review(value, ex.strict, cites, ex, conflicts=conflicts, unreadable=set(still),
+                                        filled=RS.forced_paths(ex.prompt_schema, fill) if use_reply else set(),
                                         pages=all_pages)
 
     view.docs[0].usage.append({"task": "extract", **sum_usage(ex.results)})
@@ -2080,3 +2108,30 @@ def run(document: Any, config: dict, *, llm: LLM, options: Optional[dict] = None
     return {"response_type": "v3_extract", "result": result, "usage": usage,
             "studio_link": None, "confidence": confidence, "confidence_reason": reason,
             "warnings": warnings, **extra_out}
+
+
+def _schema_at(schema: Any, key: str) -> Any:
+    """The user's schema for a field path as the model writes it ("contract.items[0].amount", or with a name in the
+    brackets), or None when the path does not lead to a field."""
+    node = schema
+    for name, bracket in re.findall(r"([^.\[\]]+)|\[([^\]]*)\]", key or ""):
+        live = S.branch_for(node, [] if bracket or not name else {}) if isinstance(node, dict) else None
+        if not isinstance(live, dict):
+            return None
+        if name:
+            if S.is_array(live) and not S.is_object(live):  # "items.amount" without an index
+                live = S.branch_for(live.get("items") or {}, {})
+            node = (live.get("properties") or {}).get(name) if S.is_object(live) else None
+        else:
+            node = live.get("items") if S.is_array(live) else None
+        if node is None:
+            return None
+    return node
+
+
+def _as_field(text: str, leaf: Any) -> Any:
+    """An alternative value in the field's own type ("4500" -> 4500 for a number), like the main value."""
+    if not isinstance(leaf, dict) or S.is_object(leaf) or S.is_array(leaf):
+        return text
+    v = S.conform(RS.from_reply(text, leaf), leaf)
+    return text if v is None else v

@@ -1,12 +1,14 @@
 # Quickstart (Python)
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examples/quickstart.ipynb) Try it in the browser first, no install.
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examples/quickstart.ipynb) Try it in the browser first, no install: [open the quickstart notebook in Colab](https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examples/quickstart.ipynb).
 
 Parse your first document and extract structured data with ReadAnyDoc in about five minutes. No server is needed.
 
 ## Prerequisites
 
-- Python 3.12 or 3.13
+- Python 3.12 or 3.13. **Not 3.14 yet**: `pip` refuses to install on it. If `python3 --version` says 3.14, create
+  the environment with 3.13: `python3.13 -m venv .venv` (or `uv venv --python 3.13`), then activate it with
+  `source .venv/bin/activate`.
 - An Anthropic API key ([console.anthropic.com](https://console.anthropic.com)). For OpenAI models, an OpenAI key.
 - Optional: [Tesseract](https://github.com/tesseract-ocr/tesseract) (`brew install tesseract` or
   `apt install tesseract-ocr`). The engine uses it for word positions on scanned pages when it is installed.
@@ -20,6 +22,8 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     ```
 
     Adds the small layout and OCR models that run on your CPU.
+    About 370 MB on disk for 65 packages, virtual environment included (measured: 0.4.12, Python 3.13, macOS on Apple silicon); the largest
+    are `onnxruntime` and `opencv`. The first parse then downloads another 100-200 MB of model weights, once.
 
 === "Model only"
 
@@ -27,7 +31,7 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     pip install readanydoc
     ```
 
-    No local models. Use `mode="model-only"`.
+    No local models. Use `mode="model-only"`. About 100 MB on disk, nothing more to download.
 
 === "uv"
 
@@ -35,16 +39,36 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     uv add "readanydoc[engine]"
     ```
 
+Check the install (no key needed):
+
+```bash
+python -c "import readanydoc; print(readanydoc.__version__)"   # prints the version, e.g. 0.4.13
+readanydoc --help                                               # lists parse, extract, serve, cleanup, mcp, bench, evals
+```
+
+If both work, the package is installed. Reading pages with the model needs the key; without one a text PDF falls back to
+its text layer (plain text, no tables) with a warning instead of an error, so check the warnings on your first run.
+
 Set your key:
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
 ```
 
+The key is read from the environment of the process that runs Python; there is no `api_key=` argument. In a notebook
+or a script that cannot use the shell, set it before the first call:
+
+```python
+import os
+os.environ["ANTHROPIC_API_KEY"] = "sk-ant-..."   # or load it from a .env file; never commit it
+```
+
 !!! note "The first run downloads models"
     The first engine parse downloads the layout and OCR weights (100 to 200 MB, Apache-2.0) into
     `~/.cache/readanydoc`, so it takes a few minutes longer. ReadAnyDoc prints a line when it starts. Later runs
-    start straight away.
+    start straight away. The download is a plain public file from Hugging Face: it needs no account and no API key.
+    On a machine with no internet access, copy `~/.cache/readanydoc` from one that has it and set
+    `READANYDOC_LAYOUT_NO_DOWNLOAD=1`.
 
 ## 2. Parse a document
 
@@ -61,7 +85,21 @@ print(result.usage.cost_usd)      # what the model calls cost
 print(result.warnings)            # anything that went wrong on a page
 ```
 
-`parse` accepts a path, or `bytes` together with `filename=`. See [Parse](../guides/parse.md) for every option.
+`parse` accepts a path, or `bytes` together with `filename=`. Options from the HTTP API go in `options=`, for
+example to leave running headers and footers out of the chunk content:
+
+```python
+result = readanydoc.parse("report.pdf", options={"retrieval": {"filter_blocks": ["Header", "Footer"]}})
+```
+
+`filter_blocks` changes the chunks (what you embed), not the block list: `result.blocks` still lists every block,
+and `result.markdown` joins all of them. To leave headers and footers out of the Markdown too, filter the blocks:
+
+```python
+text = "\n\n".join(b.content for b in result.blocks if b.type not in ("Header", "Footer") and b.content)
+```
+
+See [Parse](../guides/parse.md) for every option.
 
 ## 3. Extract into your own types
 
@@ -112,10 +150,28 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 
 | Problem | Fix |
 |---|---|
-| `authentication_error` or 401 from the provider | `ANTHROPIC_API_KEY` is missing or wrong in the shell that runs Python |
+| `pip` says no matching distribution, or "requires a different Python" | You are on Python 3.14 or older than 3.12. Use 3.12 or 3.13 |
+| `result.warnings` mention `authentication_error` or 401 | `ANTHROPIC_API_KEY` is wrong, or belongs to another provider. The parse does not raise: text-layer pages come back as plain text, scanned pages empty |
+| A scanned page or photo comes back empty, no error | Usually no key or a wrong key: a scan has no text layer to fall back to. Check `result.warnings`, fix the key, run again |
+| No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: each page's model read is tried three times (with no key each try fails at once, so this takes no extra time), then the library returns that page's text layer and records why in `result.warnings`. Set the key and run again |
 | A warning that the layout model is not installed | Install the engine extra: `pip install "readanydoc[engine]"` |
 | The first parse is slow | Model weights are downloading once; later runs are normal speed |
 | A page came back empty with a warning about content filtering | The model provider declined to return that page's text. Try another model for that document |
+
+### Check that the model actually read the page
+
+A missing key does not raise an exception on a PDF that has its own text. The parse comes back, quietly worse. Check the warnings before you trust a result:
+
+```python
+result = readanydoc.parse("invoice.pdf")
+fallback = [w for w in result.warnings if "text layer used instead" in w]
+if fallback:
+    raise RuntimeError("the model did not read this file: " + fallback[0])
+```
+
+The warning mentions a `claude_cli` and a `cached` reader. Both are development-only readers. With the default settings the library never switches to them on its own, and it does not use a Claude command-line tool installed on your machine; they run only if you set `READANYDOC_READER` to one of them yourself. Set the key instead, or point `READANYDOC_READER` at another model ([configuration](../deploy/configuration.md)).
+
+The key is read from the `ANTHROPIC_API_KEY` environment variable; `parse()` has no `api_key=` argument.
 
 ## What's next
 
