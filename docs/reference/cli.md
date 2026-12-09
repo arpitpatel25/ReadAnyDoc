@@ -6,10 +6,10 @@ Installing the package adds a `readanydoc` command.
 
 ```bash
 readanydoc parse FILE [--mode engine|model-only] [--model M] [--effort E] [--model-options JSON]
-                      [--handwriting-model M|none] [--pages 1,2,5] [--citations] [--markdown]
+                      [--handwriting-model M|none] [--pages 1,2,5] [--read-figures] [--citations] [--markdown]
 ```
 
-Prints the Reducto-shaped JSON, or the document as Markdown with `--markdown`.
+Prints the Reducto-shaped JSON, or the document as Markdown with `--markdown`. `--read-figures` reads every figure in full (flowchart connections, chart values) at one more model call per figure: see [Figures](../guides/parse.md#figures). The command exits 0 even when the model could not read the file (a missing or wrong key); the warnings are printed on stderr (`read: page 0: empty read`), so check stderr in scripts; the [quickstart](../get-started/quickstart.md) lists the signs.
 
 ```bash
 readanydoc parse invoice.pdf --markdown
