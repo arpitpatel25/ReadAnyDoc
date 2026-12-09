@@ -11,13 +11,19 @@ lines of numbers, and scanned pages are read like text pages. With `split="block
 on the page, so an answer can cite the exact spot it came from. It is open source (Apache-2.0) and runs on your own
 Anthropic key, about $0.003-0.005 a page. The same package works as a LlamaIndex reader.
 
-It is listed on LangChain's [integrations page](https://docs.langchain.com/oss/python/integrations/providers/all_providers).
+It is listed on LangChain's [integrations page](https://docs.langchain.com/oss/python/integrations/providers/all_providers)
+and in its [document loaders list](https://docs.langchain.com/oss/python/integrations/document_loaders).
 
 ## LangChain
 
 ```bash
 pip install langchain-readanydoc
+export ANTHROPIC_API_KEY=...   # your own key; pages go only to Anthropic
 ```
+
+Set the key first. Without it the loader does not raise: a PDF with its own text falls back to that text layer
+and a scan comes back empty, with a warning in the first Document's metadata
+([how to check](../get-started/quickstart.md#check-that-the-model-actually-read-the-page)).
 
 ```python
 from langchain_readanydoc import ReadAnyDocLoader
