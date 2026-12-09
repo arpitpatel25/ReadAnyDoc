@@ -164,7 +164,7 @@ A missing key does not raise an exception. The parse comes back, quietly worse: 
 
 ```python
 result = readanydoc.parse("invoice.pdf")
-signs = ("is not set", "gave no usable output", "text layer used instead", "empty read")
+signs = ("is not set", "authentication_error", "gave no usable output", "text layer used instead", "empty read")
 problems = [w for w in result.warnings if any(s in w for s in signs)]
 if problems:
     raise RuntimeError("the model did not read this file: " + problems[0])
