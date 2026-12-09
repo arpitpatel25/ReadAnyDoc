@@ -60,6 +60,18 @@ def main(out: str) -> None:
     skill = ROOT / "plugins/readanydoc/skills/read-documents/SKILL.md"
     if skill.exists():
         (site / "SKILL.md").write_text(skill.read_text())
+        # Agent-skills discovery index (same shape Reducto serves): lets agents find SKILL.md from the domain alone.
+        import hashlib, json
+        text = (site / "SKILL.md").read_bytes()
+        index = {"$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+                 "skills": [{"name": "read-documents",
+                             "description": "Read, parse or extract data from PDFs, scans, photos and Office files with ReadAnyDoc "
+                                            "(open source, Apache-2.0): Markdown, tables and typed fields with the page and box each value came from.",
+                             "type": "skill-md", "url": "https://readanydoc.com/SKILL.md",
+                             "digest": "sha256:" + hashlib.sha256(text).hexdigest()}]}
+        wk = site / ".well-known" / "agent-skills"
+        wk.mkdir(parents=True, exist_ok=True)
+        (wk / "index.json").write_text(json.dumps(index, indent=2) + "\n")
     print(f"llms.txt {len(llms)} bytes, llms-full.txt {sum(len(p) for p in parts)} bytes, {len(pages)} pages")
 
 
