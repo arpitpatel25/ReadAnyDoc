@@ -34,6 +34,10 @@ All 11 fields are right, and every box is a citation ReadAnyDoc returned. A yes/
 word is marked low confidence instead of pretending. A faded 1904 invoice is in the same folder:
 [examples/showcase](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/showcase/). If it looks useful, ⭐ star the repo.
 
+Already using Claude's own citations? They give the page and the quoted text, not a box on the page, and not on scans:
+[Claude citations give you the page, not the box](https://readanydoc.com/docs/use-cases/claude-citations-bounding-boxes/)
+shows what they return and how to get page plus bounding-box citations for every extracted field.
+
 Small projects to copy from:
 [invoice-to-json-with-citations](https://github.com/arpitpatel25/invoice-to-json-with-citations) (an invoice to JSON,
 with the box each value was read from),
