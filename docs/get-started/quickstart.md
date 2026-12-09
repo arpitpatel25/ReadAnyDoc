@@ -160,14 +160,26 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 
 ### Check that the model actually read the page
 
-A missing key does not raise an exception on a PDF that has its own text. The parse comes back, quietly worse. Check the warnings before you trust a result:
+A missing key does not raise an exception. The parse comes back, quietly worse: a PDF with its own text falls back to that text layer, and a scan comes back empty. Check the warnings before you trust a result:
 
 ```python
 result = readanydoc.parse("invoice.pdf")
-fallback = [w for w in result.warnings if "text layer used instead" in w]
-if fallback:
-    raise RuntimeError("the model did not read this file: " + fallback[0])
+signs = ("is not set", "gave no usable output", "text layer used instead", "empty read")
+problems = [w for w in result.warnings if any(s in w for s in signs)]
+if problems:
+    raise RuntimeError("the model did not read this file: " + problems[0])
 ```
+
+On a scanned form with no key set, the warnings look like this (ReadAnyDoc 0.4.13):
+
+```text
+read: page 0: anthropic_api:claude-haiku-5-5: retry (error: error ANTHROPIC_API_KEY is not set; use the claude_cli or cached reader instead)
+read: page 0: anthropic_api:claude-haiku-5-5: fallback (error: error ANTHROPIC_API_KEY is not set; use the claude_cli or cached reader instead)
+read: page 0: reader anthropic_api:claude-haiku-5-5 gave no usable output
+read: page 0: empty read
+```
+
+On a PDF that has its own text, you get `read: page 0: anthropic_api:claude-haiku-5-5 unusable; PDF text layer used instead` instead of the empty read.
 
 The warning mentions a `claude_cli` and a `cached` reader. Both are development-only readers. With the default settings the library never switches to them on its own, and it does not use a Claude command-line tool installed on your machine; they run only if you set `READANYDOC_READER` to one of them yourself. Set the key instead, or point `READANYDOC_READER` at another model ([configuration](../deploy/configuration.md)).
 
