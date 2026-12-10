@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.arpitpatel25/readanydoc -->
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-arpitpatel25-readanydoc-501a04c1/badge.svg)](https://www.tensorblock.co/mcp/servers/github-arpitpatel25-readanydoc-501a04c1)
+
 [![GitHub stars](https://img.shields.io/github/stars/arpitpatel25/ReadAnyDoc?style=social)](https://github.com/arpitpatel25/ReadAnyDoc) [![PyPI](https://img.shields.io/pypi/v/readanydoc)](https://pypi.org/project/readanydoc/) [![Downloads](https://img.shields.io/pypi/dm/readanydoc)](https://pepy.tech/project/readanydoc) [![Tests](https://github.com/arpitpatel25/ReadAnyDoc/actions/workflows/ci.yml/badge.svg)](https://github.com/arpitpatel25/ReadAnyDoc/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/LICENSE) [![arpitpatel25/ReadAnyDoc MCP server](https://glama.ai/mcp/servers/arpitpatel25/ReadAnyDoc/badges/score.svg)](https://glama.ai/mcp/servers/arpitpatel25/ReadAnyDoc) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examples/quickstart.ipynb) [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to/)
 
 **Reducto, but open source.** ReadAnyDoc is open-source document parsing for LLMs, a Reducto alternative:
