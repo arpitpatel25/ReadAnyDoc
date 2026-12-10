@@ -77,7 +77,7 @@ https://colab.research.google.com/github/arpitpatel25/ReadAnyDoc/blob/main/examp
 3. **Replacing Reducto**: keep their Reducto SDK code, start `readanydoc serve`, and change the client's
    `base_url` to it. Guide: https://readanydoc.com/docs/migrate/from-reducto/
 
-4. **As tools for an AI assistant (MCP)**: `pip install "readanydoc[engine,mcp]"`, then register the command
+4. **As tools for an AI assistant (MCP)**: `pip install "readanydoc[engine]"`, then register the command
    `readanydoc mcp` with their client and pass `ANTHROPIC_API_KEY` in its environment. For Claude Code:
 
     ```bash
