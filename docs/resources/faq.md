@@ -31,6 +31,12 @@ No. The library runs in your process. Run the server for Reducto's API, other la
 **Where do my documents go?**
 To your machine and the model provider you configure, under your account. Nothing goes to the ReadAnyDoc project.
 
+**Why do my tables come out garbled when I load PDFs into LangChain?**
+`PyPDFLoader` and the other text loaders read words in stream order, so a table row arrives as one value per line
+and the splitter then cuts through it. Use a loader that reads the page layout: `pip install langchain-readanydoc`
+gives a LangChain loader that keeps tables as tables (HTML inside the Markdown) and puts the page number on every Document. The
+[garbled-tables guide](../use-cases/langchain-garbled-tables.md) shows three fixes with working code, cheapest first.
+
 **Why does Claude (or any model) miss rows when I extract a table from a PDF?**
 In one call over a long table a model can stop early or skip rows, and nothing in the answer says rows are missing.
 Read the document a page or a section at a time, compare each table with what the page shows, and re-read any part
