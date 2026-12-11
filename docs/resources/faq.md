@@ -45,6 +45,13 @@ not match, and every value keeps its page box so a reviewer can check it. Long t
 test ReadAnyDoc found 56.4% of table rows, Reducto's earlier default 9.1%. For statements, a running-balance check names the exact missing row; see
 [Bank statements to JSON](../use-cases/bank-statements-to-json.md) and [Plain LLM vs ReadAnyDoc](../compare/plain-llm.md).
 
+**How do I get the key terms out of a long contract with a source for every value?**
+Write the terms you want as a schema (parties, effective date, term, governing law, notice period, liability cap) and
+extract into it. Each value comes back with a citation: the text it was read from, the page and the box on that page,
+so a reviewer can jump to the clause. A value that is not in the document gets no citation, and long contracts are
+read in parts automatically. The [contracts guide](../use-cases/contracts.md) has the code, and
+[show the source on the page](../use-cases/show-source-on-page.md) draws each box for review.
+
 **Is the confidence a probability?**
 No. It is a tier (`high`, `low`) from how a value was found. Use it to decide what to check first.
 
