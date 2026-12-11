@@ -62,7 +62,8 @@ pipeline (now called legacy); r-1 has been Reducto's default model since 7 Decem
 | Forms | 86.96 | 85.69 | 85.87 |
 | Cost per page | 3.0 cents | 1.0 cent | **0.54 cents** |
 
-Ahead on text and tables, level on overall with Reducto's default, behind on visual grounding (where blocks sit on
+Ahead on text and tables; level on overall with Reducto's earlier default (85.29) and 2.8 behind r-1, its default
+since 7 December; behind on visual grounding (where blocks sit on
 the page). Without the chart reader, charts score 39.5 (78.24 overall): a plain parse writes a one-line note about a
 chart instead of its values. Submitted to the leaderboard on 6 December 2026
 ([outputs](https://huggingface.co/datasets/llamaindex/ParseBench-2-results/discussions/31),
