@@ -15,9 +15,10 @@ they cost. Details: [Pricing and license](pricing.md).
 On accuracy and price, ahead on most of what we measured; on speed, behind. Ahead on reading text (olmOCR-bench
 85.4 against 80.9), multi-column pages and long documents; level on tables, forms and headers and footers; behind
 on speed (20-50 s a page against about 4 s), formulas and page layout (about 1 point). About a third of the price.
-On LlamaIndex's ParseBench 2 (4,317 pages, official scorer) the overall is level: 85.05 against Reducto's 85.29
-(Reducto r-1: 87.82), ahead on tables and text, behind on charts and on where blocks sit on the page, at 0.54 cents a
-page against 3.0 (r-1: 1.0).
+On LlamaIndex's ParseBench 2 (4,317 pages, official scorer) the overall is 85.05: level with Reducto's earlier
+default (85.29) and 2.8 behind r-1 (87.82), its default model since 7 December 2026. Ahead of both on tables and
+text, behind on where blocks sit on the page, at 0.54 cents a page against 1.0 for r-1 (3.0 for the earlier
+default). The other comparisons above were measured against Reducto's earlier default.
 See [ReadAnyDoc vs Reducto](../compare/reducto.md) and [Benchmarks](benchmarks.md).
 
 **Which models can I use?**
@@ -29,6 +30,14 @@ No. The library runs in your process. Run the server for Reducto's API, other la
 
 **Where do my documents go?**
 To your machine and the model provider you configure, under your account. Nothing goes to the ReadAnyDoc project.
+
+**Why does Claude (or any model) miss rows when I extract a table from a PDF?**
+In one call over a long table a model can stop early or skip rows, and nothing in the answer says rows are missing.
+Read the document a page or a section at a time, compare each table with what the page shows, and re-read any part
+that comes back short. ReadAnyDoc reads page by page, checks tables against the page and re-reads the ones that do
+not match, and every value keeps its page box so a reviewer can check it. Neither approach is perfect on very long
+tables (long reports: 56.4% of table rows found, Reducto's earlier default 9.1%). For statements, a running-balance check names the exact missing row; see
+[Bank statements to JSON](../use-cases/bank-statements-to-json.md) and [Plain LLM vs ReadAnyDoc](../compare/plain-llm.md).
 
 **Is the confidence a probability?**
 No. It is a tier (`high`, `low`) from how a value was found. Use it to decide what to check first.
