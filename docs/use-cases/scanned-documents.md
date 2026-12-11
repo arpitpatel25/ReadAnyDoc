@@ -66,6 +66,7 @@ No. The page is read by the model you call over an API; the local layout and OCR
 
 ## Next
 
+- Runnable example: [insurance claim form photo to JSON](https://github.com/arpitpatel25/insurance-claim-form-to-json): handwriting and ticked boxes, with the place on the page for every value
 - [RAG gives wrong answers on scanned PDFs: the fix](rag-scanned-pdf-wrong-answers.md)
 - [See two real documents end to end](../examples/real-documents.md), with every citation drawn on the page
 - [Extract guide](../guides/extract.md) and [Parse guide](../guides/parse.md)
