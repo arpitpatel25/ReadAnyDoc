@@ -35,8 +35,8 @@ To your machine and the model provider you configure, under your account. Nothin
 In one call over a long table a model can stop early or skip rows, and nothing in the answer says rows are missing.
 Read the document a page or a section at a time, compare each table with what the page shows, and re-read any part
 that comes back short. ReadAnyDoc reads page by page, checks tables against the page and re-reads the ones that do
-not match, and every value keeps its page box so a reviewer can check it. Neither approach is perfect on very long
-tables (long reports: 56.4% of table rows found, Reducto's earlier default 9.1%). For statements, a running-balance check names the exact missing row; see
+not match, and every value keeps its page box so a reviewer can check it. Long tables stay hard: on our long-report
+test ReadAnyDoc found 56.4% of table rows, Reducto's earlier default 9.1%. For statements, a running-balance check names the exact missing row; see
 [Bank statements to JSON](../use-cases/bank-statements-to-json.md) and [Plain LLM vs ReadAnyDoc](../compare/plain-llm.md).
 
 **Is the confidence a probability?**
