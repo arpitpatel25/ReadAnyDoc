@@ -52,7 +52,7 @@ score is public in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/
 
 On Reducto's own table benchmark the two are level: 88.84 against 88.85.
 
-On ParseBench 2, Reducto's numbers are its default row on the [ParseBench leaderboard](https://github.com/run-llama/ParseBench); its r-1 row scores 87.82 at 1 cent a page. ReadAnyDoc was run with 0.4.13 and the chart reader on, at about 0.54 cents a page, and submitted to the leaderboard on 6 December 2026. Without the chart reader, charts score 39.5.
+On ParseBench 2, Reducto's 85.29 is the row for its earlier default pipeline (now called legacy) on the [ParseBench leaderboard](https://github.com/run-llama/ParseBench). Since 7 December 2026 Reducto's default model is r-1, and its r-1 row scores 87.82 at 1 cent a page, 2.8 points ahead of ReadAnyDoc. ReadAnyDoc was run with 0.4.13 and the chart reader on, at about 0.54 cents a page, and submitted to the leaderboard on 6 December 2026. Without the chart reader, charts score 39.5.
 
 ## Extraction: who wins what
 

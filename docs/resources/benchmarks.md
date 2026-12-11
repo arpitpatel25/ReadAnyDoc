@@ -48,9 +48,10 @@ footers are level since 0.4.7 (90.3 against 90.1; 81.1 in 0.4.5), where the page
 
 [ParseBench 2](https://github.com/run-llama/ParseBench) scores six things on 4,317 pages. ReadAnyDoc 0.4.13 with the
 chart reader on (`advanced_chart_agent`, the same option Reducto's agentic chart row uses), scored with ParseBench's
-own scorer. Reducto's numbers are its rows on the ParseBench leaderboard.
+own scorer. Reducto's numbers are its rows on the ParseBench leaderboard. The first column is its earlier default
+pipeline (now called legacy); r-1 has been Reducto's default model since 7 December 2026.
 
-| | Reducto | Reducto (r-1) | ReadAnyDoc |
+| | Reducto (legacy) | Reducto (r-1, default) | ReadAnyDoc |
 |---|---|---|---|
 | **Overall** | **85.29** | **87.82** | **85.05** |
 | Text | 81.83 | 88.88 | **89.52** |
