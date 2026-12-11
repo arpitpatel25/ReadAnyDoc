@@ -24,6 +24,8 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [How to check numbers an LLM extracted from a PDF](https://readanydoc.com/docs/use-cases/check-extracted-numbers/): five checks with working Python (printed on the page, arithmetic, two reads, source box, review)
 - [How to get a confidence score for every field extracted from a PDF](https://readanydoc.com/docs/use-cases/confidence-score-per-field/): three sources of a per-field score, Python that routes low-confidence fields to review, measured accuracy by tier on 10-Q filings (high 94.3%, low 79.3%)
 - [How to extract a borderless table from a PDF into rows and columns](https://readanydoc.com/docs/use-cases/borderless-tables/): why default extractors return nothing, a tested pdfplumber text-strategy function, four cases where it breaks, table scores against Reducto (89.8 vs 92.7 on olmOCR-bench tables)
+- [LangChain and LlamaIndex loader](https://readanydoc.com/docs/guides/integrations/): `pip install langchain-readanydoc`; one Document per page with its page number, tables kept as tables, a box per block with `split="block"`
+- [FAQ](https://readanydoc.com/docs/resources/faq/): how it compares with Reducto, why models miss table rows, garbled LangChain tables, and fixes for common errors
 - [Documentation](https://readanydoc.com/docs/): guides, API reference, configuration, migrating from Reducto
 
 ## Pricing and license
