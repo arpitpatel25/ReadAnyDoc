@@ -47,6 +47,7 @@ print(out.warnings)        # anything to check
 
 ## Next
 
+- Runnable example: [bank statement to CSV with a balance check](https://github.com/arpitpatel25/bank-statement-to-csv), with a sample statement
 - [Bank statements to JSON, step by step](bank-statements-to-json.md), with a reconciliation check that finds a missing row
 - [See two real documents end to end](../examples/real-documents.md), with every citation drawn on the page
 - [Extract guide](../guides/extract.md) and [Parse guide](../guides/parse.md)
