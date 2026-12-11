@@ -52,6 +52,13 @@ so a reviewer can jump to the clause. A value that is not in the document gets n
 read in parts automatically. The [contracts guide](../use-cases/contracts.md) has the code, and
 [show the source on the page](../use-cases/show-source-on-page.md) draws each box for review.
 
+**How do I stop Claude from making up numbers when it reads a scanned invoice?**
+Check every number before you save it: is it printed on the page, does the arithmetic hold (line items add up to
+the subtotal), do two reads agree, does it have a source box, and send anything flagged to a person. The
+[number-checking guide](../use-cases/check-extracted-numbers.md) has all five checks in Python. ReadAnyDoc returns
+a source box for each value, and a value it cannot read comes back as `null` with a warning instead of a guess; on
+our 20-invoice set it found 99.8% of values ([scanned invoices to JSON](../use-cases/scanned-invoices-to-json.md)).
+
 **Is the confidence a probability?**
 No. It is a tier (`high`, `low`) from how a value was found. Use it to decide what to check first.
 
