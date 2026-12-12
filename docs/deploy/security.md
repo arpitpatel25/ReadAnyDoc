@@ -23,7 +23,9 @@ To your machine, and to the model provider you configure, under your account and
 Nothing is sent to the ReadAnyDoc project. For documents that must not leave your network, use a self-hosted model
 through `openai_compatible:<model>@<url>`, and set it for every model: the page reader, the handwriting reader
 and the task model (`model=`, `handwriting_model=`, `extract_model=` in Python; `READANYDOC_READER`,
-`READANYDOC_HANDWRITING_READER`, `READANYDOC_TASK_LLM` on the server). Their defaults are hosted Claude models. For patient records and other regulated data:
+`READANYDOC_HANDWRITING_READER`, `READANYDOC_TASK_LLM` on the server). Their defaults are hosted Claude models. Also set
+`ORT_DISABLE_TELEMETRY=1`: the `onnxruntime` dependency otherwise reports usage events to Microsoft (details on the
+[privacy page](../resources/privacy.md)). For patient records and other regulated data:
 [self-hosted document AI for HIPAA data](../use-cases/self-hosted-hipaa.md).
 
 ## Reporting a vulnerability
