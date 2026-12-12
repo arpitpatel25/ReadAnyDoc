@@ -22,3 +22,5 @@ jobs:
         run: uv run --python ${{ matrix.python }} --with langchain-core --with ./integrations/langchain-readanydoc pytest -q integrations/langchain-readanydoc/tests
       - name: readanydoc-haystack tests
         run: uv run --python ${{ matrix.python }} --with haystack-ai --with ./integrations/readanydoc-haystack pytest -q integrations/readanydoc-haystack/tests
+      - name: llama-index-readers-readanydoc tests
+        run: uv run --python ${{ matrix.python }} --with llama-index-core --with ./integrations/llama-index-readers-readanydoc pytest -q integrations/llama-index-readers-readanydoc/tests
