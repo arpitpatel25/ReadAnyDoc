@@ -174,6 +174,7 @@ On a scanned form with no key set, the warnings look like this (ReadAnyDoc 0.4.1
 
 ```text
 read: page 0: anthropic_api:claude-haiku-5-5: retry (error: error ANTHROPIC_API_KEY is not set; use the claude_cli or cached reader instead)
+read: page 0: anthropic_api:claude-haiku-5-5: retry (error: error ANTHROPIC_API_KEY is not set; use the claude_cli or cached reader instead)
 read: page 0: anthropic_api:claude-haiku-5-5: fallback (error: error ANTHROPIC_API_KEY is not set; use the claude_cli or cached reader instead)
 read: page 0: reader anthropic_api:claude-haiku-5-5 gave no usable output
 read: page 0: empty read
