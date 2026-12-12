@@ -14,8 +14,9 @@ those are unrelated projects.
 Head to head: [ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/) (85.4 against 80.9 on olmOCR-bench,
 about a third of the price, and where Reducto still wins).
 
-ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default)
-and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
+ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
+OpenAI models, or a local vision model through Ollama, vLLM or any OpenAI-compatible server, also work: see
+[models](https://readanydoc.com/docs/concepts/models/); the benchmark numbers are for the default) and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
 from. Around the model sits an engine that adds what a model alone does not give you: block types and positions,
 form fields, headers and footers, table checks, word-level citations. It runs as a Python library or as a server
 that speaks [Reducto](https://reducto.ai)'s HTTP API, so existing Reducto integrations work by changing one URL.
