@@ -118,6 +118,7 @@ faster with one.
 
 ## Next
 
+- Runnable gist: [PDFs and scans to Markdown chunks with page numbers for a RAG app](https://gist.github.com/arpitpatel25/0cde152425ee7d7fd5e956163ca33c44)
 - [Scanned documents and handwriting](scanned-documents.md) · [PDF to Markdown for RAG](pdf-to-markdown.md)
 - [Garbled tables in LangChain, three fixes](langchain-garbled-tables.md)
 - [LangChain and LlamaIndex loaders](../guides/integrations.md)

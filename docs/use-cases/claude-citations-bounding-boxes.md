@@ -126,6 +126,7 @@ No. A scan with no extractable text cannot be cited.
 
 ## Related
 
+- Runnable gist: [turn a Claude PDF citation (page + cited text) into a bounding box with pymupdf](https://gist.github.com/arpitpatel25/7423b2f02501bc351e31c86f0cc2df1d)
 - [Show where a value came from on the page](show-source-on-page.md)
 - [A confidence score for every extracted field](confidence-score-per-field.md)
 - [Check extracted numbers before you save them](check-extracted-numbers.md)
