@@ -42,6 +42,7 @@ print(out.warnings)        # anything to check
 
 ## Next
 
+- Runnable gist: [contract key terms with the page, quote and confidence for every value](https://gist.github.com/arpitpatel25/ea5f0051aaced483a62077cf681797c6)
 - [See two real documents end to end](../examples/real-documents.md), with every citation drawn on the page
 - [Extract guide](../guides/extract.md) and [Parse guide](../guides/parse.md)
 - Already on Reducto? [Switch in one URL](../migrate/from-reducto.md)
