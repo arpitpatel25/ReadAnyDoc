@@ -40,8 +40,13 @@ environment:
 `host.docker.internal` reaches the host from the container:
 
 ```bash
-READANYDOC_READER="openai_compatible:my-model@http://host.docker.internal:8001/v1" docker compose up
+LOCAL="openai_compatible:my-model@http://host.docker.internal:8001/v1"
+READANYDOC_READER="$LOCAL" READANYDOC_HANDWRITING_READER="$LOCAL" READANYDOC_TASK_LLM="$LOCAL" docker compose up
 ```
+
+Set all three if nothing may leave your network: handwritten pages and extract/split/classify have their own
+models, and their defaults are hosted Claude models. Pass the two extra variables through in `docker-compose.yml`
+the same way as `READANYDOC_READER`.
 
 ## Running in the cloud
 
