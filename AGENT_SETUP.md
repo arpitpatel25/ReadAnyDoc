@@ -43,11 +43,14 @@ Use any small PDF or image the user has, or ask for one. Then:
 readanydoc parse path/to/file.pdf --markdown | head -40
 ```
 
-Text and tables in Markdown mean the setup works, but only if no page fell back: without a working key a text PDF
-still prints plain Markdown (no tables) and does not raise. So also check the warnings: a line containing
-`unusable; PDF text layer used instead` means the model read failed on that page (most often a missing or wrong
-key); fix the key and run
-again. A run on one page costs well under one cent. If it fails, see https://readanydoc.com/docs/resources/faq/.
+Text and tables in Markdown mean the setup works, but only if the model actually read every page. A missing or
+wrong key does not raise, and the command still exits 0: a text PDF prints plain Markdown (no tables) and a scan
+or photo prints nothing. Empty output on a scan is a failure, not an empty document. So also check the warnings
+(printed to stderr): a line containing any of `is not set`, `authentication_error`, `gave no usable output`,
+`text layer used instead` or `empty read` means the model read failed on that page (most often a missing or wrong
+key). Fix the key and run again. Lines about `claude_cli` or `cached` readers in these warnings refer to
+development-only readers; do not switch to them, fix the key instead. A run on one page costs well under one
+cent. If it fails, see https://readanydoc.com/docs/resources/faq/.
 
 ## 5. Ask how they want to use it
 
