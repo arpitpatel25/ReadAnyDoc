@@ -91,8 +91,10 @@ All are pydantic models.
 `IntakeError`, `FileNotFoundError` and `ValueError` are raised before any model is called, so they cost nothing.
 A problem on a single page does not raise: the parse finishes and the problem is a line in `result.warnings`. That
 includes a missing or wrong key: each page's model read fails (the warning contains `ANTHROPIC_API_KEY is not set` or
-`authentication_error`), a page with a text layer comes back as plain text, and a scanned page comes back empty.
-Check `result.warnings` after your first run.
+`authentication_error`), a page with a text layer usually comes back as plain text (not always: in one test a page
+with a ruled table came back empty, with `empty read` in the warnings), and a scanned page comes back empty.
+Check `result.warnings` after your first run. Warnings name pages from 0 (`page 0: empty read` is the first page),
+while the `pages=` option and citation boxes count from 1.
 
 ```python
 import readanydoc

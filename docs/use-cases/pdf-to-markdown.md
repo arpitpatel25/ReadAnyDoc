@@ -27,7 +27,7 @@ for block in result.blocks:             # or block by block, with type and posit
 - Blocks keep their page and box, so a RAG answer can link back to the page it came from.
 - Headers and footers are typed as such and can be dropped before chunking.
 - From the command line: `readanydoc parse handbook.pdf --markdown > handbook.md`.
-- Without a key the parse does not fail: a PDF with its own text comes back as plain text (no tables) and still exits 0, a scan comes back empty. Check `result.warnings` before saving; the [quickstart](../get-started/quickstart.md#check-that-the-model-actually-read-the-page) has a five-line check.
+- Without a key the parse does not fail: a PDF with its own text usually comes back as plain text (no tables) and still exits 0 (some pages, such as one with a ruled table in our tests, come back empty instead), a scan comes back empty. Check `result.warnings` before saving; the [quickstart](../get-started/quickstart.md#check-that-the-model-actually-read-the-page) has a five-line check.
 
 ## Next
 

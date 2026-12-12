@@ -46,8 +46,9 @@ python -c "import readanydoc; print(readanydoc.__version__)"   # prints the vers
 readanydoc --help                                               # lists parse, extract, serve, cleanup, mcp, bench, evals
 ```
 
-If both work, the package is installed. Reading pages with the model needs the key; without one a text PDF falls back to
-its text layer (plain text, no tables) with a warning instead of an error, so check the warnings on your first run.
+If both work, the package is installed. Reading pages with the model needs the key; without one a text PDF usually falls back to
+its text layer (plain text, no tables; some pages come back empty) with a warning instead of an error, so check the
+warnings on your first run.
 
 Set your key:
 
