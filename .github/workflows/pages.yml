@@ -5,7 +5,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/**", "mkdocs.yml", "scripts/sitemap_dates.py", "llms.txt", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", ".github/workflows/pages.yml", "scripts/brand_logos.py", "scripts/site_llms.py", "plugins/readanydoc/skills/**"]
+    paths: ["site/**", "docs/**", "mkdocs.yml", "scripts/sitemap_dates.py", "llms.txt", "BENCHMARKS.md", "CHANGELOG.md", "CONTRIBUTING.md", "AGENT_SETUP.md", ".github/workflows/pages.yml", "scripts/brand_logos.py", "scripts/site_llms.py", "plugins/readanydoc/skills/**"]
   workflow_dispatch:
 
 permissions:
