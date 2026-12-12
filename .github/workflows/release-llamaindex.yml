@@ -1,0 +1,37 @@
+name: release-llamaindex
+
+# Publishes integrations/llama-index-readers-readanydoc to PyPI. Run by hand after changing its version.
+# Uses PyPI trusted publishing: no token is stored; PyPI trusts this workflow
+# (project llama-index-readers-readanydoc, environment "pypi").
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build --out-dir dist
+        working-directory: integrations/llama-index-readers-readanydoc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-llamaindex
+          path: integrations/llama-index-readers-readanydoc/dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/llama-index-readers-readanydoc
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-llamaindex
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
