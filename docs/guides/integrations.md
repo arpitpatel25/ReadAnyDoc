@@ -65,6 +65,25 @@ docs = SimpleDirectoryReader("contracts/", file_extractor={".pdf": reader, ".doc
 index = VectorStoreIndex.from_documents(docs)
 ```
 
+## Haystack
+
+A converter component for [Haystack](https://haystack.deepset.ai/) pipelines: one `Document` per page, Markdown with
+tables as HTML, the page number in `meta`.
+
+```bash
+pip install "readanydoc-haystack @ git+https://github.com/arpitpatel25/ReadAnyDoc#subdirectory=integrations/readanydoc-haystack"   # from GitHub until it is on PyPI
+```
+
+```python
+from haystack_integrations.components.converters.readanydoc import ReadAnyDocConverter
+
+docs = ReadAnyDocConverter().run(sources=["report.pdf"])["documents"]
+docs[0].meta       # {"source": "report.pdf", "page": 1}
+```
+
+A full indexing pipeline with a retriever is in
+[examples/haystack_pipeline.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/haystack_pipeline.py).
+
 ## Options
 
 | Argument | Values |

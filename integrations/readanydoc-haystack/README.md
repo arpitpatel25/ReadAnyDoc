@@ -10,7 +10,7 @@ by default), so there is no parsing service to sign up for and your files are no
 ## Install
 
 ```bash
-pip install readanydoc-haystack
+pip install "readanydoc-haystack @ git+https://github.com/arpitpatel25/ReadAnyDoc#subdirectory=integrations/readanydoc-haystack"   # from GitHub until the package is on PyPI
 export ANTHROPIC_API_KEY=...        # the default model is Claude Haiku 5.5
 ```
 
