@@ -34,15 +34,30 @@ pip install "readanydoc[engine]"
 ```python
 import readanydoc
 
+LOCAL = "openai_compatible:Qwen/Qwen2.5-VL-7B-Instruct@http://10.0.0.5:8001/v1"   # your server
+
 result = readanydoc.parse(
     "intake_form.pdf",
-    model="openai_compatible:Qwen/Qwen2.5-VL-7B-Instruct@http://10.0.0.5:8001/v1",   # your server
-)
+    model=LOCAL,                 # every page
+    handwriting_model=LOCAL,     # handwritten pages: the default is Claude Sonnet on Anthropic's API
+)                                # (or handwriting_model=None to read them like any other page)
 print(result.markdown)
+# extract() also takes extract_model=LOCAL; its default is Claude Haiku on Anthropic's API
 ```
 
-The server version uses the same model spec in an environment variable
-(`READANYDOC_READER="openai_compatible:<model>@<url>"`), including in [Docker](../deploy/docker.md).
+**Set every model, not just the page model.** Handwritten pages and extraction have their own models, and their
+defaults are hosted Claude models. If only `model=` points at your server, a page detected as handwritten still
+goes to Anthropic.
+
+The server reads the same specs from three environment variables; set all three, including in
+[Docker](../deploy/docker.md):
+
+```bash
+LOCAL="openai_compatible:<model>@<url>"
+READANYDOC_READER="$LOCAL" READANYDOC_HANDWRITING_READER="$LOCAL" READANYDOC_TASK_LLM="$LOCAL" readanydoc serve
+```
+
+`READANYDOC_TASK_LLM` covers extract, split, classify and edit, and figure prompts fall back to it.
 
 Two things to set up once:
 
