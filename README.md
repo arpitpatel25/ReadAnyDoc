@@ -84,7 +84,7 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | OmniDocBench, layout: block types right | **84.6%** | 83.4% |
 | RD-TableBench (1,000 tables) | 88.85 | 88.84 |
 | FUNSD, form question/answer pairs (199 forms) | **78.6** | 77.4 |
-| [ParseBench 2](https://github.com/run-llama/ParseBench), overall (4,317 pages, chart reader on, 0.4.13) | **85.29** | 85.05 |
+| [ParseBench 2](https://github.com/run-llama/ParseBench), overall (4,317 pages, chart reader on, 0.4.13) | **85.43** | 85.05 |
 | Cost per page | $0.010 | $0.003-0.005 |
 
 **Extraction** (share of the answer key found, cost per document)

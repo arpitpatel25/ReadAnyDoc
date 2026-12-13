@@ -35,7 +35,7 @@ Open source. A vision model you already have an account with (Claude Haiku 5.5 b
 engine adds positions, table checks and a citation for every extracted value. About $0.003-0.005 a page.
 On olmOCR-bench: tables 89.8, old scans 52.9, long tiny text 94.1.
 On [ParseBench 2](https://github.com/run-llama/ParseBench), LlamaIndex's public benchmark (4,317 pages, their
-scorer): 85.05 overall, next to Reducto's 85.29; our row is waiting for their re-score.
+scorer): 85.05 overall, next to Reducto's 85.43 (r-1: 88.30); our row is waiting for their re-score.
 **Weak spots:** 20-50 seconds a page, so far slower than Mistral OCR; behind on formulas.
 [ReadAnyDoc vs Mistral OCR](mistral-ocr.md)
 

@@ -49,12 +49,12 @@ own scorer. Reducto's numbers are its rows on the ParseBench leaderboard.
 
 | | Reducto | Reducto (r-1) | ReadAnyDoc |
 |---|---|---|---|
-| **Overall** | **85.29** | **87.82** | **85.05** |
+| **Overall** | **85.43** | **88.30** | **85.05** |
 | Text | 81.83 | 88.88 | **89.52** |
 | Formatting | 82.55 | 92.69 | 88.97 |
 | Tables | 85.13 | 91.08 | **92.69** |
 | Charts | **89.47** | 78.65 | 78.90 |
-| Visual grounding | 85.80 | **89.94** | 74.33 |
+| Visual grounding | 86.66 | **92.82** | 74.33 |
 | Forms | 86.96 | 85.69 | 85.87 |
 | Cost per page | 3.0 cents | 1.0 cent | **0.54 cents** |
 
