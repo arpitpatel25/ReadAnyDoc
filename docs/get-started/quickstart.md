@@ -39,6 +39,8 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     uv add "readanydoc[engine]"
     ```
 
+    `uv add` is for a uv project. In a plain virtual environment use `uv pip install "readanydoc[engine]"`.
+
 Check the install (no key needed):
 
 ```bash
@@ -49,6 +51,12 @@ readanydoc --help                                               # lists parse, e
 If both work, the package is installed. Reading pages with the model needs the key; without one a text PDF usually falls back to
 its text layer (plain text, no tables; some pages come back empty) with a warning instead of an error, so check the
 warnings on your first run.
+
+No PDF to hand? Download a one-page sample invoice from the repo:
+
+```bash
+curl -LO https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/showcase/invoice_1904.pdf
+```
 
 Set your key:
 
