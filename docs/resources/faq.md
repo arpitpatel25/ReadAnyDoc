@@ -15,9 +15,10 @@ they cost. Details: [Pricing and license](pricing.md).
 On accuracy and price, ahead on most of what we measured; on speed, behind. Ahead on reading text (olmOCR-bench
 85.4 against 80.9), multi-column pages and long documents; level on tables, forms and headers and footers; behind
 on speed (20-50 s a page against about 4 s), formulas and page layout (about 1 point). About a third of the price.
-On LlamaIndex's ParseBench 2 (4,317 pages, official scorer) the overall is level: 85.05 against Reducto's 85.29
-(Reducto r-1: 87.82), ahead on tables and text, behind on charts and on where blocks sit on the page, at 0.54 cents a
-page against 3.0 (r-1: 1.0).
+On LlamaIndex's ParseBench 2 (4,317 pages, official scorer) the overall is 85.05: 0.4 behind Reducto's earlier
+default (85.43) and 3.3 behind r-1 (88.30), its default model since 7 December 2026. Ahead of both on tables and
+text, behind on where blocks sit on the page, at 0.54 cents a page against 1.0 for r-1 (3.0 for the earlier
+default). The other comparisons above were measured against Reducto's earlier default.
 See [ReadAnyDoc vs Reducto](../compare/reducto.md) and [Benchmarks](benchmarks.md).
 
 **Which models can I use?**
@@ -29,6 +30,34 @@ No. The library runs in your process. Run the server for Reducto's API, other la
 
 **Where do my documents go?**
 To your machine and the model provider you configure, under your account. Nothing goes to the ReadAnyDoc project.
+
+**Why do my tables come out garbled when I load PDFs into LangChain?**
+`PyPDFLoader` and the other text loaders read words in stream order, so a table row arrives as one value per line
+and the splitter then cuts through it. Use a loader that reads the page layout: `pip install langchain-readanydoc`
+gives a LangChain loader that keeps tables as tables (HTML inside the Markdown) and puts the page number on every Document. The
+[garbled-tables guide](../use-cases/langchain-garbled-tables.md) shows three fixes with working code, cheapest first.
+
+**Why does Claude (or any model) miss rows when I extract a table from a PDF?**
+In one call over a long table a model can stop early or skip rows, and nothing in the answer says rows are missing.
+Read the document a page or a section at a time, compare each table with what the page shows, and re-read any part
+that comes back short. ReadAnyDoc reads page by page, checks tables against the page and re-reads the ones that do
+not match, and every value keeps its page box so a reviewer can check it. Long tables stay hard: on our long-report
+test ReadAnyDoc found 56.4% of table rows, Reducto's earlier default 9.1%. For statements, a running-balance check names the exact missing row; see
+[Bank statements to JSON](../use-cases/bank-statements-to-json.md) and [Plain LLM vs ReadAnyDoc](../compare/plain-llm.md).
+
+**How do I get the key terms out of a long contract with a source for every value?**
+Write the terms you want as a schema (parties, effective date, term, governing law, notice period, liability cap) and
+extract into it. Each value comes back with a citation: the text it was read from, the page and the box on that page,
+so a reviewer can jump to the clause. A value that is not in the document gets no citation, and long contracts are
+read in parts automatically. The [contracts guide](../use-cases/contracts.md) has the code, and
+[show the source on the page](../use-cases/show-source-on-page.md) draws each box for review.
+
+**How do I stop Claude from making up numbers when it reads a scanned invoice?**
+Check every number before you save it: is it printed on the page, does the arithmetic hold (line items add up to
+the subtotal), do two reads agree, does it have a source box, and send anything flagged to a person. The
+[number-checking guide](../use-cases/check-extracted-numbers.md) has all five checks in Python. ReadAnyDoc returns
+a source box for each value, and a value it cannot read comes back as `null` with a warning instead of a guess; on
+our 20-invoice set it found 99.8% of values ([scanned invoices to JSON](../use-cases/scanned-invoices-to-json.md)).
 
 **Is the confidence a probability?**
 No. It is a tier (`high`, `low`) from how a value was found. Use it to decide what to check first.

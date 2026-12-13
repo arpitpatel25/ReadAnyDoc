@@ -49,6 +49,7 @@ print(out.warnings)        # anything to check
 
 ## Next
 
+- Runnable example: [invoice to JSON with the box each value came from](https://github.com/arpitpatel25/invoice-to-json-with-citations), with a sample invoice and two checks
 - [Scanned invoices to JSON, step by step](scanned-invoices-to-json.md), with the checks to run before saving
 - [See two real documents end to end](../examples/real-documents.md), with every citation drawn on the page
 - [Extract guide](../guides/extract.md) and [Parse guide](../guides/parse.md)

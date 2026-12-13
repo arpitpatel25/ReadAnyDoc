@@ -103,6 +103,7 @@ No. It is free and open source (Apache-2.0); you pay your model provider. [Prici
 
 ## Next
 
+- Runnable gist: [parse a folder of PDFs with a budget cap and a cheap mode](https://gist.github.com/arpitpatel25/9b2e71a588abab28a93e3b0cb0388f03)
 - [Pricing and licence](../resources/pricing.md)
 - [ReadAnyDoc vs Reducto](../compare/reducto.md) · [Claude Haiku vs Reducto](../compare/claude-vs-reducto.md)
 - [Scanned documents and handwriting](scanned-documents.md)

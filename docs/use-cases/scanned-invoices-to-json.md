@@ -149,6 +149,7 @@ The page image goes to the model provider you choose. Point it at a vision model
 
 ## Next
 
+- Runnable example: [invoice to JSON with the box each value came from](https://github.com/arpitpatel25/invoice-to-json-with-citations), with a sample invoice and two checks
 - [Invoices: the short version](invoices.md) · [Receipts](receipts.md) · [Bank statements](bank-statements.md)
 - [Show where a value came from on the page](show-source-on-page.md)
 - [Check extracted numbers before you save them](check-extracted-numbers.md)

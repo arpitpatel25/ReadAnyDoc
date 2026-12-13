@@ -35,7 +35,7 @@ of money on clean digital text. Last checked: 2 December 2026.
 | PaddleOCR-VL | local vision model (0.9B) | Apache-2.0 | free, your GPU | 80.0 | 0.040 | 74.54 (1.8) | the benchmarks' authors |
 | Marker | library | Apache-2.0 code; weights free under $5M funding or revenue | free, your hardware | 76.1 (1.10.1) | 0.157 | not listed (Datalab's hosted API: 84.53) | the benchmarks' authors |
 | Mistral OCR | hosted API | closed | see Mistral's pricing | 72.0 | 0.097 | 69.58 (4.1) | the benchmarks' authors |
-| Reducto | hosted API | closed | $0.010 (r-1) | 80.9 | 0.095 | 85.29 (r-1: 87.82) | us |
+| Reducto | hosted API | closed | $0.010 (r-1) | 80.9 | 0.095 | 85.43 (r-1: 88.30) | us |
 | LlamaParse | hosted API | closed service | $0.0015-0.0375 by tier | not published | not published | 86.63-91.69 by tier | - |
 | MarkItDown | library | MIT | free | not published | not published | not listed | - |
 

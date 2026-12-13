@@ -24,7 +24,7 @@ Check it is up:
 
 ```bash
 curl http://localhost:8000/version
-# "readanydoc-0.2.0"
+# "readanydoc-0.4.13" (the installed version)
 ```
 
 ## 2. Upload and parse

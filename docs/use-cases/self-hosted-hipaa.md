@@ -11,6 +11,8 @@ page image of every patient record leaves your network, whatever runs on your se
 
 ReadAnyDoc is a library and a server you run yourself (Apache-2.0). Where the pages go is your choice of model, and
 this page is about that choice. Nothing is sent to the ReadAnyDoc project in any setup: no telemetry, no account.
+One dependency does report usage to its own vendor unless you switch it off: see
+[the onnxruntime setting](#switch-off-onnxruntime-telemetry) below.
 
 ## Three setups for PHI
 
@@ -34,15 +36,43 @@ pip install "readanydoc[engine]"
 ```python
 import readanydoc
 
+LOCAL = "openai_compatible:Qwen/Qwen2.5-VL-7B-Instruct@http://10.0.0.5:8001/v1"   # your server
+
 result = readanydoc.parse(
     "intake_form.pdf",
-    model="openai_compatible:Qwen/Qwen2.5-VL-7B-Instruct@http://10.0.0.5:8001/v1",   # your server
-)
+    model=LOCAL,                 # every page
+    handwriting_model=LOCAL,     # handwritten pages: the default is Claude Sonnet on Anthropic's API
+)                                # (or handwriting_model=None to read them like any other page)
 print(result.markdown)
+# extract() also takes extract_model=LOCAL; its default is Claude Haiku on Anthropic's API
 ```
 
-The server version uses the same model spec in an environment variable
-(`READANYDOC_READER="openai_compatible:<model>@<url>"`), including in [Docker](../deploy/docker.md).
+<a id="switch-off-onnxruntime-telemetry"></a>
+**Switch off onnxruntime telemetry.** The local layout model runs on Microsoft's `onnxruntime`, and recent versions
+(seen with 1.31 on macOS) report usage events to Microsoft (`mobile.events.data.microsoft.com`) and keep a device
+ID on disk. It is not ReadAnyDoc's telemetry and ReadAnyDoc does not pass it your documents, but we have not
+inspected the events, so for PHI turn it off and block outbound traffic anyway:
+
+```bash
+export ORT_DISABLE_TELEMETRY=1     # before Python or `readanydoc serve` starts; in Docker, set it in `environment:`
+```
+
+With that set, onnxruntime creates neither the device ID nor the event queue (tested December 2026). "Nothing
+leaves your network" holds only with this setting or with egress blocked.
+
+**Set every model, not just the page model.** Handwritten pages and extraction have their own models, and their
+defaults are hosted Claude models. If only `model=` points at your server, a page detected as handwritten still
+goes to Anthropic.
+
+The server reads the same specs from three environment variables; set all three, including in
+[Docker](../deploy/docker.md):
+
+```bash
+LOCAL="openai_compatible:<model>@<url>"
+READANYDOC_READER="$LOCAL" READANYDOC_HANDWRITING_READER="$LOCAL" READANYDOC_TASK_LLM="$LOCAL" readanydoc serve
+```
+
+`READANYDOC_TASK_LLM` covers extract, split, classify and edit, and figure prompts fall back to it.
 
 Two things to set up once:
 

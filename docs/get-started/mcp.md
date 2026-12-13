@@ -16,6 +16,8 @@ It adds two tools that work on files on your computer:
 pip install "readanydoc[engine,mcp]"
 ```
 
+`pip install "readanydoc[engine]"` is enough: the MCP server has been part of the base install since 0.1.5, and the `mcp` extra is kept so older commands keep working.
+
 The server uses your own `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY` for OpenAI models), passed in its environment.
 
 ## Claude Code

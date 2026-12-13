@@ -14,8 +14,9 @@ those are unrelated projects.
 Head to head: [ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/) (85.4 against 80.9 on olmOCR-bench,
 about a third of the price, and where Reducto still wins).
 
-ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default)
-and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
+ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
+OpenAI models, or a local vision model through Ollama, vLLM or any OpenAI-compatible server, also work: see
+[models](https://readanydoc.com/docs/concepts/models/); the benchmark numbers are for the default) and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
 from. Around the model sits an engine that adds what a model alone does not give you: block types and positions,
 form fields, headers and footers, table checks, word-level citations. It runs as a Python library or as a server
 that speaks [Reducto](https://reducto.ai)'s HTTP API, so existing Reducto integrations work by changing one URL.
@@ -33,6 +34,10 @@ print(result.markdown)
 All 11 fields are right, and every box is a citation ReadAnyDoc returned. A yes/no answer that is not printed as one
 word is marked low confidence instead of pretending. A faded 1904 invoice is in the same folder:
 [examples/showcase](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/showcase/). If it looks useful, ⭐ star the repo.
+
+Already using Claude's own citations? They give the page and the quoted text, not a box on the page, and not on scans:
+[Claude citations give you the page, not the box](https://readanydoc.com/docs/use-cases/claude-citations-bounding-boxes/)
+shows what they return and how to get page plus bounding-box citations for every extracted field.
 
 Small projects to copy from:
 [invoice-to-json-with-citations](https://github.com/arpitpatel25/invoice-to-json-with-citations) (an invoice to JSON,
@@ -54,7 +59,9 @@ On accuracy and price, yes on most of what we measured; on speed, no.
   pages, small print, and long documents (long reports: 56% of table rows found against 9%; 10-Q filings: 79% of
   values against 49%).
 - **Level:** tables (88.84 against 88.85 on Reducto's own table benchmark), forms, invoices, headers and footers.
-- **Behind:** speed (20-50 s a page against about 4 s), formulas, and page layout by about 1 point.
+- **Behind:** speed (20-50 s a page against about 4 s), formulas, page layout (about 1 point on OmniDocBench block
+  types; on ParseBench 2, where blocks sit on the page, 74.3 against 86.7, and 92.8 for r-1), and ParseBench 2 overall
+  (85.05 against 85.43, and 88.30 for r-1, Reducto's default model since 7 December 2026).
 - **Price:** about $0.003-0.005 a page on your own model account against $0.010.
 
 Same documents and same requests to both, scored by each benchmark's own grader. Full head-to-head:
@@ -79,7 +86,7 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | OmniDocBench, layout: block types right | **84.6%** | 83.4% |
 | RD-TableBench (1,000 tables) | 88.85 | 88.84 |
 | FUNSD, form question/answer pairs (199 forms) | **78.6** | 77.4 |
-| [ParseBench 2](https://github.com/run-llama/ParseBench), overall (4,317 pages, chart reader on, 0.4.13) | **85.29** | 85.05 |
+| [ParseBench 2](https://github.com/run-llama/ParseBench), overall (4,317 pages, chart reader on, 0.4.13) | **85.43** (r-1: **88.30**) | 85.05 |
 | Cost per page | $0.010 | $0.003-0.005 |
 
 **Extraction** (share of the answer key found, cost per document)
@@ -93,7 +100,7 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | Invoices: photos, scans, handwriting (20) | 99.8%, $0.027 | 99.8%, $0.0045 |
 | Commercial contracts (CUAD, 10) | not run | 86.5%, $0.026 |
 
-Where Reducto is ahead: page layout (about 1 point), formulas, precision on 10-Q
+Where Reducto is ahead: page layout (about 1 point on OmniDocBench; more on ParseBench 2 grounding), formulas, precision on 10-Q
 filings (ReadAnyDoc writes more values than the answer key holds), and speed (seconds a page against 20-50 s here).
 
 ## Install

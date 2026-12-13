@@ -48,20 +48,22 @@ footers are level since 0.4.7 (90.3 against 90.1; 81.1 in 0.4.5), where the page
 
 [ParseBench 2](https://github.com/run-llama/ParseBench) scores six things on 4,317 pages. ReadAnyDoc 0.4.13 with the
 chart reader on (`advanced_chart_agent`, the same option Reducto's agentic chart row uses), scored with ParseBench's
-own scorer. Reducto's numbers are its rows on the ParseBench leaderboard.
+own scorer. Reducto's numbers are its rows on the ParseBench leaderboard (as re-scored by LlamaIndex on 10 December 2026, which changed only visual grounding; our row was scored with the same scorer version). The first column is its earlier default
+pipeline (now called legacy); r-1 has been Reducto's default model since 7 December 2026.
 
-| | Reducto | Reducto (r-1) | ReadAnyDoc |
+| | Reducto (legacy) | Reducto (r-1, default) | ReadAnyDoc |
 |---|---|---|---|
-| **Overall** | **85.29** | **87.82** | **85.05** |
+| **Overall** | **85.43** | **88.30** | **85.05** |
 | Text | 81.83 | 88.88 | **89.52** |
 | Formatting | 82.55 | 92.69 | 88.97 |
 | Tables | 85.13 | 91.08 | **92.69** |
 | Charts | **89.47** | 78.65 | 78.90 |
-| Visual grounding | 85.80 | **89.94** | 74.33 |
+| Visual grounding | 86.66 | **92.82** | 74.33 |
 | Forms | 86.96 | 85.69 | 85.87 |
 | Cost per page | 3.0 cents | 1.0 cent | **0.54 cents** |
 
-Ahead on text and tables, level on overall with Reducto's default, behind on visual grounding (where blocks sit on
+Ahead on text and tables; 0.4 behind Reducto's earlier default on overall (85.43) and 3.3 behind r-1 (88.30), its default
+since 7 December; behind on visual grounding (where blocks sit on
 the page). Without the chart reader, charts score 39.5 (78.24 overall): a plain parse writes a one-line note about a
 chart instead of its values. Submitted to the leaderboard on 6 December 2026
 ([outputs](https://huggingface.co/datasets/llamaindex/ParseBench-2-results/discussions/31),

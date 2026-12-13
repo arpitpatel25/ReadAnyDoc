@@ -168,6 +168,7 @@ and review every section reported with low confidence.
 
 ## Related
 
+- Runnable gist: [split a PDF packet by first-page titles with pypdf](https://gist.github.com/arpitpatel25/c2e56147546d163fb353998ef8fde0f2), no model needed
 - [Check extracted numbers before you save them](check-extracted-numbers.md)
 - [Self-hosted document AI for HIPAA data](self-hosted-hipaa.md)
 - [All use cases](index.md)

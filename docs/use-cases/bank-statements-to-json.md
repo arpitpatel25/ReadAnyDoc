@@ -140,6 +140,7 @@ Yes: the page is read as an image. Faint scans produce more `low` confidence row
 
 ## Next
 
+- Runnable example: [bank statement to CSV with a balance check](https://github.com/arpitpatel25/bank-statement-to-csv), with a sample statement
 - [Bank statements: the short version](bank-statements.md)
 - [Check extracted numbers before you save them](check-extracted-numbers.md)
 - [Scanned invoices to JSON, step by step](scanned-invoices-to-json.md)

@@ -16,6 +16,13 @@ does not receive your documents, results, API keys or usage.
   them; see [Security](../deploy/security.md).
 - **The MCP server and the Claude Code plugin** read files on your computer only when your assistant calls a tool, and
   send them only to your model provider.
+- **One dependency has its own usage reporting.** With the `engine` extra, the layout model runs on Microsoft's
+  `onnxruntime`. Recent versions (seen with 1.31 on macOS, December 2026) create a device ID and a small event queue
+  under `Microsoft/DeveloperTools/.onnxruntime` in your user data folder and report usage events to Microsoft
+  (`mobile.events.data.microsoft.com`). That is onnxruntime's telemetry, not ReadAnyDoc's: it does not come to this
+  project, and ReadAnyDoc does not pass it your documents. We have not inspected what the events contain. To switch
+  it off, set `ORT_DISABLE_TELEMETRY=1` in the environment before Python starts; we tested that with this setting
+  neither file is created. The plain install (`pip install readanydoc`, model-only mode) does not include onnxruntime.
 - **This website** may count page views with GoatCounter, which sets no cookies and collects no personal data.
 
 Questions: [GitHub Discussions](https://github.com/arpitpatel25/ReadAnyDoc/discussions).
