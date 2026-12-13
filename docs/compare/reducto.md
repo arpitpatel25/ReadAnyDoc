@@ -44,15 +44,15 @@ score is public in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/
 | | layout: block type right, % | 83.4 | **84.6** | Reducto |
 | [RD-TableBench](https://huggingface.co/datasets/reducto/rd-tablebench), 1,000 tables (Reducto's own benchmark) | Reducto's table score | 88.84 | 88.85 | level |
 | [FUNSD](https://guillaumejaume.github.io/FUNSD/), 199 forms | question/answer links found, % | 77.4 | 78.6 | level (inside the interval) |
-| [ParseBench 2](https://github.com/run-llama/ParseBench) (LlamaIndex), 4,317 pages | overall | 85.05 | **85.29** | level |
+| [ParseBench 2](https://github.com/run-llama/ParseBench) (LlamaIndex), 4,317 pages | overall | 85.05 | **85.43** | Reducto (0.4) |
 | | text | **89.5** | 81.8 | ReadAnyDoc |
 | | tables | **92.7** | 85.1 | ReadAnyDoc |
 | | charts (chart reader on) | 78.9 | **89.5** | Reducto |
-| | visual grounding | 74.3 | **85.8** | Reducto |
+| | visual grounding | 74.3 | **86.7** | Reducto |
 
 On Reducto's own table benchmark the two are level: 88.84 against 88.85.
 
-On ParseBench 2, Reducto's 85.29 is the row for its earlier default pipeline (now called legacy) on the [ParseBench leaderboard](https://github.com/run-llama/ParseBench). Since 7 December 2026 Reducto's default model is r-1, and its r-1 row scores 87.82 at 1 cent a page, 2.8 points ahead of ReadAnyDoc. ReadAnyDoc was run with 0.4.13 and the chart reader on, at about 0.54 cents a page, and submitted to the leaderboard on 6 December 2026. Without the chart reader, charts score 39.5.
+On ParseBench 2, Reducto's 85.43 is the row for its earlier default pipeline (now called legacy) on the [ParseBench leaderboard](https://github.com/run-llama/ParseBench). Since 7 December 2026 Reducto's default model is r-1, and its r-1 row scores 88.30 at 1 cent a page, 3.3 points ahead of ReadAnyDoc (leaderboard as re-scored on 10 December 2026). ReadAnyDoc was run with 0.4.13 and the chart reader on, at about 0.54 cents a page, and submitted to the leaderboard on 6 December 2026. Without the chart reader, charts score 39.5.
 
 ## Extraction: who wins what
 
