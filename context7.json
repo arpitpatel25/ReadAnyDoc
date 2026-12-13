@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "ReadAnyDoc",
+  "description": "Open-source Python library, CLI, HTTP API and MCP server that turns PDFs, scans and Office files into Markdown, tables and schema-based JSON with page and word citations.",
+  "folders": ["docs", "examples"],
+  "excludeFolders": ["docs/assets", "research", "results", "site", "tests"],
+  "excludeFiles": ["CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md"],
+  "rules": [
+    "Install with: pip install \"readanydoc[engine]\" (Python 3.12 or 3.13, not 3.14). Plain `pip install readanydoc` is model-only mode.",
+    "Set ANTHROPIC_API_KEY before parsing. A missing or wrong key does not raise: check result warnings for 'is not set', 'authentication_error', 'gave no usable output', 'text layer used instead' or 'empty read'.",
+    "Parse with readanydoc.parse(path); extract fields with readanydoc.extract(path, schema=PydanticModel). Do not guess other function names.",
+    "Do not use the claude_cli or cached readers in user code; they are for development only."
+  ]
+}
