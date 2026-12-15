@@ -25,6 +25,10 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     About 370 MB on disk for 65 packages, virtual environment included (measured: 0.4.12, Python 3.13, macOS on Apple silicon); the largest
     are `onnxruntime` and `opencv`. The first parse then downloads another 100-200 MB of model weights, once.
 
+    `onnxruntime` (the layout model's runtime, not ReadAnyDoc) sends usage events to Microsoft and keeps a device ID
+    unless you set `export ORT_DISABLE_TELEMETRY=1` before Python or `readanydoc` starts. See
+    [Privacy](../resources/privacy.md).
+
 === "Model only"
 
     ```bash
@@ -39,6 +43,8 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     uv add "readanydoc[engine]"
     ```
 
+    `uv add` is for a uv project. In a plain virtual environment use `uv pip install "readanydoc[engine]"`.
+
 Check the install (no key needed):
 
 ```bash
@@ -49,6 +55,13 @@ readanydoc --help                                               # lists parse, e
 If both work, the package is installed. Reading pages with the model needs the key; without one a text PDF usually falls back to
 its text layer (plain text, no tables; some pages come back empty) with a warning instead of an error, so check the
 warnings on your first run.
+
+No PDF to hand? Download a one-page sample invoice from the repo (a handwritten 1904 bill, so the examples below
+show typical output for a modern invoice, not this file's values; its total is partly illegible):
+
+```bash
+curl -L -o invoice.pdf https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/showcase/invoice_1904.pdf
+```
 
 Set your key:
 
@@ -154,7 +167,7 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 | `pip` says no matching distribution, or "requires a different Python" | You are on Python 3.14 or older than 3.12. Use 3.12 or 3.13 |
 | `result.warnings` mention `authentication_error` or 401 | `ANTHROPIC_API_KEY` is wrong, or belongs to another provider. The parse does not raise: text-layer pages come back as plain text, scanned pages empty |
 | A scanned page or photo comes back empty, no error | Usually no key or a wrong key: a scan has no text layer to fall back to. Check `result.warnings`, fix the key, run again |
-| No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: each page's model read is tried three times (with no key each try fails at once, so this takes no extra time), then the library returns that page's text layer and records why in `result.warnings`. Set the key and run again |
+| No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: each page's model read is tried three times (with no key each try fails at once, so this takes no extra time), then the library returns that page's text layer and records why in `result.warnings`. Some pages (a ruled table, for example) come back almost empty with an `empty read` warning instead. Set the key and run again |
 | A warning that the layout model is not installed | Install the engine extra: `pip install "readanydoc[engine]"` |
 | The first parse is slow | Model weights are downloading once; later runs are normal speed |
 | A page came back empty with a warning about content filtering | The model provider declined to return that page's text. Try another model for that document |
