@@ -71,6 +71,25 @@ chart instead of its values. Submitted to the leaderboard on 6 December 2026
 before listing it. Charts and layout were run on 0.4.13; the other subsets on 0.4.11 (4-5 December), which the chart
 fix does not change.
 
+### WholeDoc Bench (Nutrient)
+
+[WholeDoc Bench](https://github.com/PSPDFKit-labs/wholedoc-bench) scores whole documents (480 documents, seven tracks).
+Its maintainers ran our adapter themselves with its default settings (figure reading on) on 15 December 2026 and posted
+the result on the [pull request](https://github.com/PSPDFKit-labs/wholedoc-bench/pull/3). The other rows are from
+[Nutrient's leaderboard](https://www.nutrient.io/benchmarks/parse/) (5 November 2026), where Nutrient, which built the
+benchmark, scores 86.2.
+
+| | Reducto (R-1) | LlamaParse Agentic | ReadAnyDoc |
+|---|---|---|---|
+| **Overall** | **59.9** | 56.5 | 56.9 |
+| Cost per page | about 1.7 cents | about 1.3 cents | **about 0.5 cents** |
+
+ReadAnyDoc's tracks: text 84.6, reading order 94.9, structure and formatting 47.3, tables 82.1, barcodes and MRZ 2.4,
+charts 17.7, visual grounding 69.2. 468 of 480 documents parsed (only .xlsx files failed). 3 points behind Reducto and
+level with LlamaParse at about a third of their cost. The low tracks are things ReadAnyDoc does not do yet: it does not
+decode barcodes or MRZ lines, its default parse does not extract chart data, and it does not report fonts or bold and
+italic text.
+
 ## Extraction
 
 `readanydoc bench`, scored by code against each set's answer key (numbers within 0.5%, dates the same day, text
