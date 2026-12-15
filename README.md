@@ -89,6 +89,7 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | RD-TableBench (1,000 tables) | 88.85 | 88.84 |
 | FUNSD, form question/answer pairs (199 forms) | **78.6** | 77.4 |
 | [ParseBench 2](https://github.com/run-llama/ParseBench), overall (4,317 pages, chart reader on, 0.4.13) | **85.43** (r-1: **88.30**) | 85.05 |
+| [WholeDoc Bench](https://github.com/PSPDFKit-labs/wholedoc-bench), overall (480 documents, run by its maintainers) | **59.9** (r-1) | 56.9 |
 | Cost per page | $0.010 | $0.003-0.005 |
 
 **Extraction** (share of the answer key found, cost per document)
@@ -102,7 +103,7 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | Invoices: photos, scans, handwriting (20) | 99.8%, $0.027 | 99.8%, $0.0045 |
 | Commercial contracts (CUAD, 10) | not run | 86.5%, $0.026 |
 
-Where Reducto is ahead: page layout (about 1 point on OmniDocBench; more on ParseBench 2 grounding), formulas, precision on 10-Q
+Where Reducto is ahead: page layout (about 1 point on OmniDocBench; more on ParseBench 2 grounding), WholeDoc Bench overall (barcodes, charts and font styles, which ReadAnyDoc does not read), formulas, precision on 10-Q
 filings (ReadAnyDoc writes more values than the answer key holds), and speed (seconds a page against 20-50 s here).
 
 ## Install
