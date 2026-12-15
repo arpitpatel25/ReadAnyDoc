@@ -1,0 +1,68 @@
+# ReadAnyDoc（中文说明）
+
+[English](README.md) | 中文
+
+**开源版的 Reducto。** ReadAnyDoc 是面向大模型的开源文档解析工具：用视觉模型逐页读取 PDF、扫描件、照片和
+Office 文件，输出带类型的版面块、表格、Markdown，或按你的 Schema 抽取的字段，并且每个值都附带它在页面上的
+位置（页码 + 坐标框）。可以作为 Python 库使用，也可以作为兼容 [Reducto](https://reducto.ai) HTTP API 的服务运行，
+已有的 Reducto 集成只需改一个 URL。Apache-2.0 协议。
+
+```bash
+pip install readanydoc
+```
+
+```python
+import readanydoc
+
+result = readanydoc.parse("invoice.pdf")
+print(result.markdown)
+```
+
+## 能做什么
+
+- **解析**：PDF、扫描件、照片、DOCX、XLSX、PPTX、CSV、邮件 → Markdown / 版面块 / 表格（表格保留结构）。
+- **抽取**：给一个 JSON Schema 或 Pydantic 模型，返回结构化字段，每个值附页码和坐标框引用。
+- **拆分、分类、填表**：`/split`、`/classify`、`/edit`（填写 PDF 表单）。
+- **服务模式**：`readanydoc serve` 提供与 Reducto v3 相同的接口（`/upload`、`/parse`、`/extract` 等），
+  Reducto 官方 SDK 改 `base_url` 即可使用。
+
+## 模型怎么选（中国大陆用户请先看）
+
+默认读取模型是 Claude Haiku 5.5，**目前公开的所有成绩都是用 Claude 测的**（olmOCR-bench 85.4，Reducto 为 80.9）。
+Anthropic 的 API 不对中国大陆提供服务。
+
+每个模型都可以自己指定。用你自己部署的模型（vLLM、SGLang、Ollama、LM Studio 等任何 OpenAI 兼容服务），文档不离开
+你的网络：
+
+```python
+readanydoc.parse(
+    "scan.pdf",
+    mode="model-only",
+    model="openai_compatible:Qwen/Qwen2.5-VL-7B-Instruct@http://localhost:8001/v1",
+)
+```
+
+抽取时把 `model`、`extract_model` 都设成同一个地址即可；服务模式用环境变量 `READANYDOC_READER`、
+`READANYDOC_TASK_LLM`。需要 API Key 的托管服务可以走 `openai:<模型名>`，并设置 `OPENAI_BASE_URL` 和
+`OPENAI_API_KEY`。
+
+**请注意：** 其他模型（包括 Qwen-VL 等）可以运行，但它们的准确率我们还没有测过。测完会在这里公布结果，不管好坏。
+
+详见 [模型选择](https://readanydoc.com/docs/concepts/models/) 和 [模型配置格式](https://readanydoc.com/docs/reference/model-specs/)。
+
+## 和 Reducto 比（用 Claude 测）
+
+- **领先**：文字识别（olmOCR-bench 85.4 对 80.9）、多栏、小字、长文档。
+- **持平**：表格（Reducto 自家表格基准 88.84 对 88.85）、表单、发票、页眉页脚。
+- **落后**：速度（每页 20–50 秒，Reducto 约 4 秒）、公式、版面分析（OmniDocBench 版面约差 1 分）。
+- **价格**：每页约 $0.003–0.005（Reducto 为 $0.010），按你自己的模型账号计费，没有平台费。
+
+完整对比：[ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/)
+
+## 更多
+
+- 文档（英文）：https://readanydoc.com/docs/
+- 服务快速上手：[server quickstart](https://readanydoc.com/docs/get-started/server-quickstart/)
+- LangChain：[`langchain-readanydoc`](https://pypi.org/project/langchain-readanydoc/)
+
+觉得有用的话，欢迎点个 ⭐。问题和建议请提 [Issue](https://github.com/arpitpatel25/ReadAnyDoc/issues)，中文英文都可以。
