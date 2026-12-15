@@ -25,6 +25,10 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     About 370 MB on disk for 65 packages, virtual environment included (measured: 0.4.12, Python 3.13, macOS on Apple silicon); the largest
     are `onnxruntime` and `opencv`. The first parse then downloads another 100-200 MB of model weights, once.
 
+    `onnxruntime` (the layout model's runtime, not ReadAnyDoc) sends usage events to Microsoft and keeps a device ID
+    unless you set `export ORT_DISABLE_TELEMETRY=1` before Python or `readanydoc` starts. See
+    [Privacy](../resources/privacy.md).
+
 === "Model only"
 
     ```bash
@@ -52,7 +56,8 @@ If both work, the package is installed. Reading pages with the model needs the k
 its text layer (plain text, no tables; some pages come back empty) with a warning instead of an error, so check the
 warnings on your first run.
 
-No PDF to hand? Download a one-page sample invoice from the repo:
+No PDF to hand? Download a one-page sample invoice from the repo (a handwritten 1904 bill, so the examples below
+show typical output for a modern invoice, not this file's values; its total is partly illegible):
 
 ```bash
 curl -L -o invoice.pdf https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/showcase/invoice_1904.pdf
