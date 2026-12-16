@@ -2,7 +2,7 @@
   "mcpServers": {
     "readanydoc": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/arpitpatel25/ReadAnyDoc@e3ae3853276e411a6be04c4a6ea2239aab8f35b0", "readanydoc", "mcp"]
+      "args": ["--from", "git+https://github.com/arpitpatel25/ReadAnyDoc@b266dcc6e95d1a404371d15c773ecc4974c48904", "readanydoc", "mcp"]
     }
   }
 }
