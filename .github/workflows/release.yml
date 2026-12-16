@@ -53,5 +53,12 @@ jobs:
         run: |
           v=$(python3 -c "import json; print(json.load(open('server.json'))['version'])")
           for i in $(seq 1 30); do curl -fs "https://pypi.org/pypi/readanydoc/$v/json" >/dev/null && break; sleep 10; done
+      - name: Check the install pin matches the version
+        run: |
+          python3 -c "
+          import json; s = json.load(open('server.json')); v = s['version']
+          pins = [a['value'] for p in s['packages'] for a in p.get('runtimeArguments', []) if '==' in str(a.get('value'))]
+          bad = [x for x in pins if not x.endswith('==' + v)]
+          assert not bad, f'server.json pins {bad} but version is {v}'"
       - run: ./mcp-publisher login github-oidc
       - run: ./mcp-publisher publish
