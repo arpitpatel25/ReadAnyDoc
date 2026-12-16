@@ -13,6 +13,8 @@ question (using it, results, research, design choices) to the file that answers 
 2. `pip install "readanydoc[engine]"` and set `ANTHROPIC_API_KEY`. A missing key does not raise an error:
    pages with a text layer come back as plain text and scans come back empty, with the reason in
    `result.warnings`. Check the warnings before you trust a result.
+   Set `ORT_DISABLE_TELEMETRY=1` before Python starts if the user does not want `onnxruntime` (the layout
+   model's runtime) to send usage events to Microsoft ([Privacy](../resources/privacy.md)).
 3. Pick one interface:
     - Python in the same process: `readanydoc.parse` / `readanydoc.extract` ([Python reference](../reference/python.md)).
     - HTTP from another language or service: `readanydoc serve` ([HTTP reference](../reference/http.md)).
