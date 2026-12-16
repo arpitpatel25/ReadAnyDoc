@@ -23,6 +23,10 @@ pip install "readanydoc[engine]"        # or: uv add "readanydoc[engine]"
 `engine` adds the local layout model and OCR (CPU only). The first run downloads the layout weights once
 (100-200 MB, into `~/.cache/readanydoc/`); tell the user it is a one-time wait.
 
+`onnxruntime` (the layout model's runtime, not ReadAnyDoc) sends usage events to Microsoft unless
+`ORT_DISABLE_TELEMETRY=1` is set before Python or `readanydoc` starts. Tell the user, and set it in the project's
+environment or `.env` if they want it off.
+
 ## 3. API key
 
 ReadAnyDoc calls Claude Haiku 5.5 with the user's own key.
