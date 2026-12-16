@@ -32,7 +32,7 @@ for block in result.blocks:             # or block by block, with type and posit
 ## Tips
 
 - Blocks keep their page and box, so a RAG answer can link back to the page it came from.
-- Headers and footers are typed as such and can be dropped before chunking.
+- `result.markdown` keeps running headers, footers and page numbers. To leave them out, join the blocks yourself: `text = "\n\n".join(b.content for b in result.blocks if b.type not in ("Header", "Footer", "Page Number") and b.content)`.
 - From the command line: `readanydoc parse handbook.pdf --markdown > handbook.md 2> warnings.txt`. The command exits 0 even when the model read nothing, so check the warnings before using the file: `grep -E "is not set|authentication_error|gave no usable output|text layer used instead|empty read" warnings.txt` prints a line if a page was not read.
 - Without a key the parse does not fail: a PDF with its own text usually comes back as plain text (no tables) and still exits 0 (some pages, such as one with a ruled table in our tests, come back empty instead), a scan comes back empty. Check `result.warnings` before saving; the [quickstart](../get-started/quickstart.md#check-that-the-model-actually-read-the-page) has a five-line check.
 
