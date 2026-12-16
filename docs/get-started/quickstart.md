@@ -166,7 +166,7 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 |---|---|
 | `pip` says no matching distribution, or "requires a different Python" | You are on Python 3.14 or older than 3.12. Use 3.12 or 3.13 |
 | `result.warnings` mention `authentication_error` or 401 | `ANTHROPIC_API_KEY` is wrong, or belongs to another provider. The parse does not raise: text-layer pages come back as plain text, scanned pages empty |
-| A scanned page or photo comes back empty, no error | Usually no key or a wrong key: a scan has no text layer to fall back to. Check `result.warnings`, fix the key, run again |
+| A scanned page or photo comes back empty (or a few stray characters), no error | Usually no key or a wrong key: a scan has no text layer to fall back to. Check `result.warnings`, fix the key, run again |
 | No error, but the Markdown is plain text with no tables, and `result.warnings` says `ANTHROPIC_API_KEY is not set` | The key is missing in the shell that runs Python. A PDF with a text layer does not fail: each page's model read is tried three times (with no key each try fails at once, so this takes no extra time), then the library returns that page's text layer and records why in `result.warnings`. Some pages (a ruled table, for example) come back almost empty with an `empty read` warning instead. Set the key and run again |
 | A warning that the layout model is not installed | Install the engine extra: `pip install "readanydoc[engine]"` |
 | The first parse is slow | Model weights are downloading once; later runs are normal speed |
@@ -174,7 +174,7 @@ readanydoc extract invoice.pdf --schema invoice.schema.json
 
 ### Check that the model actually read the page
 
-A missing key does not raise an exception. The parse comes back, quietly worse: a PDF with its own text falls back to that text layer, and a scan comes back empty. Check the warnings before you trust a result:
+A missing key does not raise an exception. The parse comes back, quietly worse: a PDF with its own text falls back to that text layer, and a scan comes back empty or with a few stray characters the local OCR picked up (the command line still exits 0). Check the warnings before you trust a result:
 
 ```python
 result = readanydoc.parse("invoice.pdf")

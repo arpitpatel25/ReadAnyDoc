@@ -6,7 +6,7 @@ value carries a citation back to the place on the page it was read from.
 
 You can use it two ways:
 
-- **As a Python library.** `pip install "readanydoc[engine]"`, then `readanydoc.parse(...)` and
+- **As a Python library.** `pip install "readanydoc[engine]"` (Python 3.12 or 3.13; pip refuses 3.14), then `readanydoc.parse(...)` and
   `readanydoc.extract(...)`. No server, nothing to deploy.
 - **As a server with Reducto's API.** Run `readanydoc serve` or the Docker image and call it over HTTP from any
   language, or point Reducto's own SDK at it.
