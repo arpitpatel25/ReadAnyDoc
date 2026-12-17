@@ -115,6 +115,33 @@ text = "\n\n".join(b.content for b in result.blocks if b.type not in ("Header", 
 
 See [Parse](../guides/parse.md) for every option.
 
+### A complete script
+
+Parse one file, stop if the model did not read it, and save the Markdown next to it:
+
+```python
+# parse_to_md.py: python parse_to_md.py invoice.pdf  ->  invoice.md
+import sys
+from pathlib import Path
+
+import readanydoc
+
+src = Path(sys.argv[1])
+result = readanydoc.parse(src)
+
+# A missing or wrong key does not raise (see "Check that the model actually read the page" below).
+signs = ("is not set", "authentication_error", "gave no usable output", "text layer used instead", "empty read")
+problems = [w for w in result.warnings if any(s in w for s in signs)]
+if problems:
+    sys.exit(f"not saved, the model did not read {src.name}: {problems[0]}")
+
+out = src.with_suffix(".md")
+out.write_text(result.markdown, encoding="utf-8")
+print(f"wrote {out} ({result.usage.cost_usd:.4f} USD)")
+for w in result.warnings:
+    print("warning:", w, file=sys.stderr)
+```
+
 ## 3. Extract into your own types
 
 ```python
