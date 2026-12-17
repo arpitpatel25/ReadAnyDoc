@@ -8,6 +8,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [Agent setup](AGENT_SETUP.md): step-by-step instructions for a coding agent to install and wire it into a project
 - [MCP server](https://readanydoc.com/docs/get-started/mcp/): `readanydoc mcp`, parse and extract as tools
 - [README](README.md): install, parse, extract into a pydantic class, modes, model choice, CLI, server
+- [Complete script](https://readanydoc.com/docs/get-started/quickstart/#a-complete-script): parse a file, stop if the warnings show the model did not read it (a missing key does not raise), save the Markdown
 - [Examples](examples/): runnable scripts
 - Small example projects, each tested on a sample: [invoice to JSON with a box per value](https://github.com/arpitpatel25/invoice-to-json-with-citations), [bank statement to CSV with a balance check](https://github.com/arpitpatel25/bank-statement-to-csv), [insurance claim form photo (handwriting, checkboxes) to JSON](https://github.com/arpitpatel25/insurance-claim-form-to-json), [contract key terms with a source for every value](https://gist.github.com/arpitpatel25/ea5f0051aaced483a62077cf681797c6)
 - [Library reference](readanydoc/library.py): every argument and result type
