@@ -63,6 +63,14 @@ show typical output for a modern invoice, not this file's values; its total is p
 curl -L -o invoice.pdf https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/showcase/invoice_1904.pdf
 ```
 
+Prefer a clean, modern test file? The repo also has a typed loan estimate, with its parsed
+[Markdown](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/showcase/loan_estimate.md) next to it so you
+can compare your output:
+
+```bash
+curl -L -o loan_estimate.pdf https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/showcase/loan_estimate.pdf
+```
+
 Set your key:
 
 ```bash
