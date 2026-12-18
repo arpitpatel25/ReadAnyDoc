@@ -74,21 +74,26 @@ fix does not change.
 ### WholeDoc Bench (Nutrient)
 
 [WholeDoc Bench](https://github.com/PSPDFKit-labs/wholedoc-bench) scores whole documents (480 documents, seven tracks).
-Its maintainers ran our adapter themselves with its default settings (figure reading on) on 15 December 2026 and posted
-the result on the [pull request](https://github.com/PSPDFKit-labs/wholedoc-bench/pull/3). The other rows are from
-[Nutrient's leaderboard](https://www.nutrient.io/benchmarks/parse/) (5 November 2026), where Nutrient, which built the
-benchmark, scores 86.2.
+Its maintainers ran our adapter themselves (merged in their repository on 17 December 2026,
+[pull request](https://github.com/PSPDFKit-labs/wholedoc-bench/pull/3)) and list ReadAnyDoc on
+[Nutrient's leaderboard](https://www.nutrient.io/benchmarks/parse/). All rows below are from that leaderboard as read
+on 18 December 2026: 21 parser settings, ReadAnyDoc at number 14. Nutrient, which built the benchmark, is first with
+86.2.
 
-| | Reducto (R-1) | LlamaParse Agentic | ReadAnyDoc |
-|---|---|---|---|
-| **Overall** | **59.9** | 56.5 | 56.9 |
-| Cost per page | about 1.7 cents | about 1.3 cents | **about 0.5 cents** |
+| | Reducto (R-1) | LlamaParse Agentic | ReadAnyDoc | AWS Textract | Docling |
+|---|---|---|---|---|---|
+| **Overall** | **59.9** | 56.5 | 55.6 | 49.9 | 40.0 |
+| Text | 81.0 | **91.8** | 83.8 | 77.4 | 75.5 |
+| Tables | 76.4 | **82.2** | 80.5 | 71.4 | 63.9 |
+| Cost per page | about 1.7 cents | about 1.3 cents | **0.49 cents** | 1.5 cents | local |
 
-ReadAnyDoc's tracks: text 84.6, reading order 94.9, structure and formatting 47.3, tables 82.1, barcodes and MRZ 2.4,
-charts 17.7, visual grounding 69.2. 468 of 480 documents parsed (only .xlsx files failed). 3 points behind Reducto and
-level with LlamaParse at about a third of their cost. The low tracks are things ReadAnyDoc does not do yet: it does not
-decode barcodes or MRZ lines, its default parse does not extract chart data, and it does not report fonts or bold and
-italic text.
+ReadAnyDoc's tracks: text 83.8, reading order 93.4, structure and formatting 45.9, tables 80.5, barcodes 0, charts
+17.5, position on the page 67.9. With figure reading off it scores 54.5 at 0.46 cents a page. That is 4.3 points
+behind Reducto and 0.9 behind LlamaParse Agentic overall, at about a third of their cost, and the highest of the
+open-source parsers on the board (Docling 40.0, PyMuPDF 37.5). The low tracks are things ReadAnyDoc does not do yet: it
+does not decode barcodes or MRZ lines, its default parse does not extract chart data, and it does not report fonts or
+bold and italic text. (The maintainers' first run, posted on the pull request on 15 December, scored 56.9; the
+leaderboard number is the one to use.)
 
 ## Extraction
 
