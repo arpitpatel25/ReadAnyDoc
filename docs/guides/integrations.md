@@ -101,6 +101,20 @@ provider sends (upload, `/parse` with its `settings.model` values, `/parse_async
 readanydoc 0.4.13. The `settings.model` value is accepted and ignored: pages are read by the model your server is
 configured with.
 
+## RocketRide
+
+[RocketRide](https://github.com/rocketride-org/rocketride-server)'s Reducto node talks to Reducto through the official
+Python SDK, and its Reducto connection (Settings → Agent Connections) has a **Custom endpoint** field for "a Reducto
+of your own". Put your ReadAnyDoc server's address there (for example `http://localhost:8000` from `readanydoc
+serve`) and any value as the API key, or your `READANYDOC_API_KEY` if the server has one set. The node's other settings
+stay as they are.
+
+We checked this on 19 December 2026 with the SDK version the node pins (`reductoai` 0.27.0) against readanydoc
+0.4.13: upload, and `parse.run` plain, with the simple-mode `enhance` options and with `ocr_mode` / `ocr_system`. All
+returned Reducto's full-result shape. We did not run RocketRide itself. Of the node's options, `summarize_figures: false` (its
+simple-mode default) can turn off figure descriptions; `ocr_mode` and `ocr_system` are accepted, and every page is
+read by the model your server is configured with.
+
 ## Options
 
 | Argument | Values |
