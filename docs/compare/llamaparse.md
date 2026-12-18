@@ -27,6 +27,7 @@ LlamaParse on our benchmarks**, so there is no accuracy table here. Reducto publ
 | Works with LlamaIndex | yes, [a reader is included](../guides/integrations.md) | yes, natively |
 | Reducto-compatible API | yes | no |
 | Accuracy on public benchmarks | olmOCR-bench 85.4, OmniDocBench text error 0.050 (measured by us) | not run by us |
+| [WholeDoc Bench](https://www.nutrient.io/benchmarks/parse/) overall (Nutrient's public leaderboard, 480 whole documents, run by Nutrient, read 18 December 2026) | 55.6 at 0.49 cents a page | Agentic 56.5 at about 1.3 cents; Agentic Plus 56.7 at about 5.6 cents. LlamaParse is ahead on text (91.8 against 83.8) and tables (82.2 against 80.5) |
 | Seconds per page | 20-50 (8 in `model-only` mode) | not published |
 
 ## What it costs at volume

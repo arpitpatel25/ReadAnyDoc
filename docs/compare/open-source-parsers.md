@@ -49,6 +49,8 @@ More on the last one: [ReadAnyDoc vs Unstructured](unstructured.md).
 | OmniDocBench, table TEDS | 88.1 | 65.8 | 87.9 (2.5), **93.4** (2.5-Pro) | same |
 | OmniDocBench, reading-order edit distance (lower) | 0.142 | 0.243 | **0.130** | same |
 
+One board not run by us has both ReadAnyDoc and Docling: [Nutrient's WholeDoc Bench leaderboard](https://www.nutrient.io/benchmarks/parse/) (480 whole documents, run by Nutrient, read 18 December 2026). ReadAnyDoc scores 55.6 overall and Docling 40.0: text 83.8 against 75.5, tables 80.5 against 63.9, reading order 93.4 against 76.7. Docling is ahead on charts (20.2 against 17.5) and runs locally at no cost per page, where ReadAnyDoc costs 0.49 cents. Marker, MinerU and Unstructured are not on that board.
+
 ## New in November 2026: Marker 2.2
 
 Marker 2.2 (12 November 2026) is a different tool from the 1.10.1 scored above, and no independent benchmark has
