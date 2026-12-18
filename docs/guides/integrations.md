@@ -115,6 +115,20 @@ returned Reducto's full-result shape. We did not run RocketRide itself. Of the n
 simple-mode default) can turn off figure descriptions; `ocr_mode` and `ocr_system` are accepted, and every page is
 read by the model your server is configured with.
 
+## ZGI
+
+[ZGI](https://github.com/zgiai/zgi)'s content-parsing service has a Reducto provider that reads its address from
+`REDUCTO_BASE_URL`. Point it at your ReadAnyDoc server:
+
+```bash
+export REDUCTO_BASE_URL=http://localhost:8000      # your `readanydoc serve`
+export REDUCTO_API_KEY=anything                    # or your READANYDOC_API_KEY if the server has one set
+```
+
+We checked this on 19 December 2026 by sending the requests that provider sends (multipart `/upload`, then `/parse`
+with HTML tables, variable chunking, `return_images: ["figure"]` and `summarize_figures`) to readanydoc 0.4.13: both
+answered in Reducto's shape. We did not run ZGI itself.
+
 ## Options
 
 | Argument | Values |
