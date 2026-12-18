@@ -21,6 +21,14 @@ text, behind on where blocks sit on the page, at 0.54 cents a page against 1.0 f
 default). The other comparisons above were measured against Reducto's earlier default.
 See [ReadAnyDoc vs Reducto](../compare/reducto.md) and [Benchmarks](benchmarks.md).
 
+**Has anyone other than you tested it?**
+Yes. Nutrient ran ReadAnyDoc itself on its WholeDoc Bench (480 whole documents) and lists it on its
+[public leaderboard](https://www.nutrient.io/benchmarks/parse/): 55.6 overall at 0.49 cents a page, number 14 of 21
+parser settings, next to Reducto R-1 at 59.9, LlamaParse Agentic at 56.5, AWS Textract at 49.9 and Docling at 40.0.
+It is ahead of Reducto there on text and tables and scores 0 on barcodes and 17.5 on charts, which it does not read
+yet. The other numbers on this site are our own runs, with scripts and per-page results public so anyone can
+repeat them.
+
 **Which models can I use?**
 Any Claude model, OpenAI models, or a model you host behind an OpenAI-compatible server. See
 [Choosing models](../concepts/models.md). Only Claude Haiku 5.5 is benchmarked.

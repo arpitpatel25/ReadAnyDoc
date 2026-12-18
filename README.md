@@ -16,6 +16,11 @@ those are unrelated projects.
 Head to head: [ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/) (85.4 against 80.9 on olmOCR-bench,
 about a third of the price, and where Reducto still wins).
 
+Tested by someone else: Nutrient ran ReadAnyDoc itself and lists it on its public
+[WholeDoc Bench leaderboard](https://www.nutrient.io/benchmarks/parse/) (480 whole documents): 55.6 overall at 0.49 cents
+a page, next to Reducto R-1 59.9, LlamaParse Agentic 56.5 and Docling 40.0. It scores 0 on barcodes and low on charts,
+which it does not read yet.
+
 ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
 OpenAI models, or a local vision model through Ollama, vLLM or any OpenAI-compatible server, also work: see
 [models](https://readanydoc.com/docs/concepts/models/); the benchmark numbers are for the default) and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
