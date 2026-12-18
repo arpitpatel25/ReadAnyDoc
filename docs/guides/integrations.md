@@ -111,8 +111,9 @@ stay as they are.
 
 We checked this on 19 December 2026 with the SDK version the node pins (`reductoai` 0.27.0) against readanydoc
 0.4.13: upload, and `parse.run` plain, with the simple-mode `enhance` options and with `ocr_mode` / `ocr_system`. All
-returned Reducto's full-result shape. We did not run RocketRide itself. ReadAnyDoc accepts the `enhance` options but
-reads pages with its own model, so they do not change the output.
+returned Reducto's full-result shape. We did not run RocketRide itself. Of the node's options, `summarize_figures: false` (its
+simple-mode default) can turn off figure descriptions; `ocr_mode` and `ocr_system` are accepted, and every page is
+read by the model your server is configured with.
 
 ## Options
 
