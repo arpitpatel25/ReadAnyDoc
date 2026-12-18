@@ -10,6 +10,11 @@ It adds two tools that work on files on your computer:
 | `parse_document(path, mode?, pages?)` | the document as Markdown (tables as HTML), page count, warnings, cost |
 | `extract_fields(path, schema, instructions?, array_extract?, mode?)` | values for a JSON Schema, each with citations (text, page box, confidence), warnings, cost |
 
+`path` is a file on your computer, or an `https://` link: the server downloads a link to a temporary file first and
+deletes it after the call. The same checks as the server apply: a link that resolves to a private or loopback
+address is refused (`READANYDOC_BLOCK_PRIVATE_URLS`, on by default), and a download larger than
+`READANYDOC_MAX_UPLOAD_MB` (100 MB by default) is refused.
+
 ## Install
 
 ```bash
@@ -69,7 +74,7 @@ Docling MCP, MarkItDown MCP, pdf-mcp and LlamaCloud MCP side by side: [MCP serve
 
 ## Notes
 
-- Files are read from the local disk only; the server does not fetch URLs.
+- Only `https://` links are downloaded; `http://` paths are refused. Redirects are followed (at most 5), and each redirect target gets the same private-address check as the link itself.
 - A parse can take from a few seconds to minutes on long documents. `mode="model-only"` is faster.
 - Check `warnings` in every result. Confidence is `high` or `low`, not a probability.
 
