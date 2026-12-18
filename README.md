@@ -89,7 +89,7 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | RD-TableBench (1,000 tables) | 88.85 | 88.84 |
 | FUNSD, form question/answer pairs (199 forms) | **78.6** | 77.4 |
 | [ParseBench 2](https://github.com/run-llama/ParseBench), overall (4,317 pages, chart reader on, 0.4.13) | **85.43** (r-1: **88.30**) | 85.05 |
-| [WholeDoc Bench](https://github.com/PSPDFKit-labs/wholedoc-bench), overall (480 documents, run by its maintainers) | **59.9** (r-1) | 56.9 |
+| [WholeDoc Bench](https://github.com/PSPDFKit-labs/wholedoc-bench), overall ([leaderboard](https://www.nutrient.io/benchmarks/parse/), 480 documents, run by its maintainers) | **59.9** (r-1) | 55.6 |
 | Cost per page | $0.010 | $0.003-0.005 |
 
 **Extraction** (share of the answer key found, cost per document)
