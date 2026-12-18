@@ -195,6 +195,8 @@ readanydoc parse invoice.pdf --markdown
 readanydoc extract invoice.pdf --schema invoice.schema.json
 ```
 
+The first command prints the document as Markdown on stdout (`> invoice.md` saves it). The second takes a JSON Schema file and prints the values with their citations as JSON. Both use the same `ANTHROPIC_API_KEY` as Python, and both exit 0 even when the model could not read the file, so check stderr for warnings in scripts. All flags (pages, model, figures, citations): [Command line](../reference/cli.md).
+
 ## Troubleshooting
 
 | Problem | Fix |
