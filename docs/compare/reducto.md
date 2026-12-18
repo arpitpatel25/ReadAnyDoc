@@ -49,6 +49,12 @@ score is public in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/
 | | tables | **92.7** | 85.1 | ReadAnyDoc |
 | | charts (chart reader on) | 78.9 | **89.5** | Reducto |
 | | visual grounding | 74.3 | **86.7** | Reducto |
+| [WholeDoc Bench](https://www.nutrient.io/benchmarks/parse/) (Nutrient), 480 whole documents, run and published by Nutrient | overall | 55.6 | **59.9** | Reducto (R-1), by 4.3 |
+| | text | **83.8** | 81.0 | ReadAnyDoc |
+| | tables | **80.5** | 76.4 | ReadAnyDoc |
+| | charts | 17.5 | **38.5** | Reducto |
+| | position on the page | 67.9 | **76.4** | Reducto |
+| | cost per page | **0.49 cents** | about 1.7 cents | ReadAnyDoc |
 
 On Reducto's own table benchmark the two are level: 88.84 against 88.85.
 
