@@ -7,6 +7,8 @@ Office 文件，输出带类型的版面块、表格、Markdown，或按你的 S
 位置（页码 + 坐标框）。可以作为 Python 库使用，也可以作为兼容 [Reducto](https://reducto.ai) HTTP API 的服务运行，
 已有的 Reducto 集成只需改一个 URL。Apache-2.0 协议。
 
+**第三方实测**：Nutrient 自己运行了 ReadAnyDoc，并把结果放在其公开的 [WholeDoc Bench 榜单](https://www.nutrient.io/benchmarks/parse/)上（480 份完整文档）：总分 55.6，每页 0.49 美分；同榜 Reducto R-1 为 59.9，LlamaParse Agentic 56.5，Docling 40.0。条形码得 0 分、图表得分低，因为 ReadAnyDoc 目前还不读取这两类内容。
+
 ```bash
 pip install readanydoc
 ```
