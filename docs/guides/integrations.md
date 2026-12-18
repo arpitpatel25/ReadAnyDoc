@@ -84,6 +84,23 @@ docs[0].meta       # {"source": "report.pdf", "page": 1}
 A full indexing pipeline with a retriever is in
 [examples/haystack_pipeline.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/haystack_pipeline.py).
 
+## PuffinParse
+
+[PuffinParse](https://github.com/puffinparse/puffinparse) puts many document parsers behind one API. Its Reducto
+provider reads its address from `REDUCTO_BASE_URL`, and a ReadAnyDoc server speaks Reducto's API, so you can point
+it at your own server without any new code:
+
+```bash
+readanydoc serve                                   # http://localhost:8000
+export REDUCTO_BASE_URL=http://localhost:8000
+export REDUCTO_API_KEY=anything                    # or your READANYDOC_API_KEY if the server has one set
+```
+
+Then call PuffinParse's `reducto` provider as usual. We checked this on 19 December 2026 with the requests that
+provider sends (upload, `/parse` with its `settings.model` values, `/parse_async` and `/job` polling) against
+readanydoc 0.4.13. The `settings.model` value is accepted and ignored: pages are read by the model your server is
+configured with.
+
 ## Options
 
 | Argument | Values |
