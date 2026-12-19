@@ -129,6 +129,23 @@ We checked this on 19 December 2026 by sending the requests that provider sends 
 with HTML tables, variable chunking, `return_images: ["figure"]` and `summarize_figures`) to readanydoc 0.4.13: both
 answered in Reducto's shape. We did not run ZGI itself.
 
+## Corsair
+
+[Corsair](https://github.com/corsairdev/corsair)'s Reducto plugin (`@corsair-dev/reducto`) takes a `baseUrl` option for
+the API origin. Set it to your ReadAnyDoc server and give it any API key, or your `READANYDOC_API_KEY` if the server
+has one set:
+
+```ts
+import { reducto } from "@corsair-dev/reducto";
+
+reducto({ baseUrl: "http://localhost:8000" })      // your `readanydoc serve`
+```
+
+We checked this on 19 December 2026 by calling the routes the plugin uses on readanydoc 0.4.13: `/version`,
+`/configure_webhook`, `/upload`, `/parse`, `/parse_async`, `/job/{id}`, `/jobs`, `/extract_async`, job and upload
+delete all answered in Reducto's shape. `/extract` needs the server's model key, like every read. Studio
+pipelines (`pipeline.run`) return 501, as on our server for every client. We did not run Corsair itself.
+
 ## Options
 
 | Argument | Values |
