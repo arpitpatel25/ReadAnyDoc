@@ -146,6 +146,20 @@ We checked this on 19 December 2026 by calling the routes the plugin uses on rea
 delete all answered in Reducto's shape. `/extract` needs the server's model key, like every read. Studio
 pipelines (`pipeline.run`) return 501, as on our server for every client. We did not run Corsair itself.
 
+## Centaur
+
+[Centaur](https://github.com/paradigmxyz/centaur)'s Reducto connector reads its address from `REDUCTO_API_URL`. Set it
+to your ReadAnyDoc server. Centaur's secret proxy only adds `REDUCTO_API_KEY` for `platform.reducto.ai`, so the
+simplest setup is a ReadAnyDoc server with no `READANYDOC_API_KEY`, reachable only from your own network:
+
+```bash
+export REDUCTO_API_URL=http://localhost:8000       # your `readanydoc serve`
+```
+
+We checked this on 19 December 2026 by calling the routes the connector uses on readanydoc 0.4.13: `/upload`,
+`/parse_async`, `/extract_async`, `/split_async` and `/job/{id}` polling. Parse jobs completed; extract and split
+jobs need the server's model key, like every model read. We did not run Centaur itself.
+
 ## Options
 
 | Argument | Values |
