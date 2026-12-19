@@ -223,6 +223,9 @@ result = client.parse.run(input=upload.file_id)
 Parse, extract, split, classify, edit, async jobs, webhooks and citations are implemented. Configuration,
 security settings and a route-by-route compatibility table: [the documentation](https://readanydoc.com/docs/deploy/configuration/).
 
+Tools that already have a Reducto connector can point it at this server by changing its address: PuffinParse,
+RocketRide, ZGI, Corsair and Centaur (settings for each in the [integrations guide](https://readanydoc.com/docs/guides/integrations/)).
+
 ### Inside Claude, Cursor and other assistants (MCP)
 
 ```bash
