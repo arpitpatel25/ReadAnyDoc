@@ -4,7 +4,11 @@ version = "0.4.13"
 description = "Open-source document parsing for LLMs, a Reducto alternative: parse and extract PDFs, scans and forms with Claude or any vision model"
 readme = "README.md"
 authors = [{ name = "readanydoc contributors" }]
-keywords = ["pdf", "ocr", "document-parsing", "extraction", "llm", "claude", "reducto"]
+keywords = [
+    "pdf", "ocr", "document-parsing", "extraction", "llm", "claude", "reducto",
+    "pdf-parser", "pdf-to-markdown", "table-extraction", "citations", "rag", "mcp",
+    "vision-language-model", "ollama", "vllm", "intelligent-document-processing",
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
