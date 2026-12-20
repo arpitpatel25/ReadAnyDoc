@@ -21,6 +21,11 @@ Tested by someone else: Nutrient ran ReadAnyDoc itself and lists it on its publi
 a page, next to Reducto R-1 59.9, LlamaParse Agentic 56.5 and Docling 40.0. It scores 0 on barcodes and low on charts,
 which it does not read yet.
 
+Listed by other projects: LangChain's [document loader docs](https://docs.langchain.com/oss/python/integrations/document_loaders),
+Tesseract's [user projects](https://tesseract-ocr.github.io/tessdoc/User-Projects-%E2%80%93-3rdParty.html),
+pikepdf's [Used By](https://github.com/pikepdf/pikepdf#used-by) and
+[awesome-opensource-ai](https://github.com/tonyzedginidze/awesome-opensource-ai).
+
 ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
 OpenAI models, or a local vision model through Ollama, vLLM or any OpenAI-compatible server, also work: see
 [models](https://readanydoc.com/docs/concepts/models/); the benchmark numbers are for the default) and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
