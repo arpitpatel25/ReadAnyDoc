@@ -26,6 +26,10 @@ Tesseract's [user projects](https://tesseract-ocr.github.io/tessdoc/User-Project
 pikepdf's [Used By](https://github.com/pikepdf/pikepdf#used-by) and
 [awesome-opensource-ai](https://github.com/tonyzedginidze/awesome-opensource-ai).
 
+Works with Claude: ReadAnyDoc is an open-source document parser that runs on your own Claude API key (Claude Haiku 5.5
+by default) and plugs into Claude Code and Claude Desktop as an
+[MCP server](#inside-claude-cursor-and-other-assistants-mcp).
+
 ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
 OpenAI models, or a local vision model through Ollama, vLLM or any OpenAI-compatible server, also work: see
 [models](https://readanydoc.com/docs/concepts/models/); the benchmark numbers are for the default) and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
