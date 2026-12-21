@@ -16,6 +16,8 @@ also use it from Claude, Cursor and other assistants as an [MCP server](get-star
 [set it up for you](get-started/agent-setup.md).
 AI tools can read these docs as plain text: [llms.txt](https://readanydoc.com/llms.txt) (index) or
 [llms-full.txt](https://readanydoc.com/llms-full.txt) (every page in one file).
+The main pages by address: `/docs/get-started/quickstart/`, `/docs/guides/parse/`, `/docs/guides/extract/`,
+`/docs/reference/python/`, `/docs/get-started/mcp/` and `/docs/deploy/configuration/`.
 
 ![A Loan Estimate with a citation box around every extracted value](assets/showcase/loan-estimate-citations.jpg){ width="520" }
 
