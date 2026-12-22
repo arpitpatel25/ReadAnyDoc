@@ -19,6 +19,15 @@ AI tools can read these docs as plain text: [llms.txt](https://readanydoc.com/ll
 The main pages by address: `/docs/get-started/quickstart/`, `/docs/guides/parse/`, `/docs/guides/extract/`,
 `/docs/reference/python/`, `/docs/get-started/mcp/` and `/docs/deploy/configuration/`.
 
+```python
+# pip install "readanydoc[engine]"   (Python 3.12 or 3.13), and set ANTHROPIC_API_KEY
+import readanydoc
+
+result = readanydoc.parse("invoice.pdf")
+print(result.markdown)            # the whole document as Markdown
+print(result.warnings)            # check this: a missing key does not raise
+```
+
 ![A Loan Estimate with a citation box around every extracted value](assets/showcase/loan-estimate-citations.jpg){ width="520" }
 
 *A real document, unedited: every box is a citation ReadAnyDoc returned. [See both showcase documents](examples/real-documents.md)
