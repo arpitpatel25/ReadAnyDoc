@@ -23,8 +23,10 @@ which it does not read yet.
 
 Listed by other projects: LangChain's [document loader docs](https://docs.langchain.com/oss/python/integrations/document_loaders),
 Tesseract's [user projects](https://tesseract-ocr.github.io/tessdoc/User-Projects-%E2%80%93-3rdParty.html),
-pikepdf's [Used By](https://github.com/pikepdf/pikepdf#used-by) and
-[awesome-opensource-ai](https://github.com/tonyzedginidze/awesome-opensource-ai).
+pikepdf's [Used By](https://github.com/pikepdf/pikepdf#used-by),
+[awesome-opensource-ai](https://github.com/tonyzedginidze/awesome-opensource-ai),
+[agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills/tree/main/skills/readanydoc-document-parsing) and
+[awesome-claude-skills](https://github.com/karanb192/awesome-claude-skills).
 
 Works with Claude: ReadAnyDoc is an open-source document parser that runs on your own Claude API key (Claude Haiku 5.5
 by default) and plugs into Claude Code and Claude Desktop as an
