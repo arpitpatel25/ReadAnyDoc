@@ -239,6 +239,8 @@ security settings and a route-by-route compatibility table: [the documentation](
 Tools that already have a Reducto connector can point it at this server by changing its address: PuffinParse,
 RocketRide, ZGI, Corsair and Centaur (settings for each in the [integrations guide](https://readanydoc.com/docs/guides/integrations/)).
 
+LightRAG can use ReadAnyDoc as a parser engine:
+[lightrag-readanydoc](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/integrations/lightrag-readanydoc).
 Open WebUI can use ReadAnyDoc as its document parser through a one-file adapter:
 [examples/open_webui.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/open_webui.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#open-webui)). LibreChat can use it for OCR the same way:

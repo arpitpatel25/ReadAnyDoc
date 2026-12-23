@@ -84,6 +84,27 @@ docs[0].meta       # {"source": "report.pdf", "page": 1}
 A full indexing pipeline with a retriever is in
 [examples/haystack_pipeline.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/haystack_pipeline.py).
 
+## LightRAG
+
+`lightrag-readanydoc` adds ReadAnyDoc to [LightRAG](https://github.com/HKUDS/LightRAG) as a parser engine, next to its
+own ones. LightRAG gets headings, tables with merged cells and a box on the page for every paragraph.
+
+```bash
+pip install "lightrag-readanydoc @ git+https://github.com/arpitpatel25/ReadAnyDoc#subdirectory=integrations/lightrag-readanydoc"
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Then choose which files go to it in LightRAG's `.env`, or name one file `report.[readanydoc].pdf`:
+
+```bash
+LIGHTRAG_PARSER="pdf:readanydoc,png:readanydoc,jpg:readanydoc"
+```
+
+Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. The result is
+saved next to LightRAG's parsed files, so indexing a file again does not pay again. Needs LightRAG 1.5.8 or later and
+Python 3.12 or 3.13. Settings are in the
+[package README](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/integrations/lightrag-readanydoc).
+
 ## Open WebUI
 
 [Open WebUI](https://github.com/open-webui/open-webui) can hand uploaded files to an outside parser through its
