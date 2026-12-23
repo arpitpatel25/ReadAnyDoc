@@ -25,8 +25,10 @@ Listed by other projects: LangChain's [document loader docs](https://docs.langch
 Tesseract's [user projects](https://tesseract-ocr.github.io/tessdoc/User-Projects-%E2%80%93-3rdParty.html),
 pikepdf's [Used By](https://github.com/pikepdf/pikepdf#used-by),
 [awesome-opensource-ai](https://github.com/tonyzedginidze/awesome-opensource-ai),
-[agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills/tree/main/skills/readanydoc-document-parsing) and
-[awesome-claude-skills](https://github.com/karanb192/awesome-claude-skills).
+[agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills/tree/main/skills/readanydoc-document-parsing),
+[awesome-claude-skills](https://github.com/karanb192/awesome-claude-skills),
+[Awesome-LLMOps](https://github.com/InftyAI/Awesome-LLMOps#rag) and
+[Awesome-AI](https://github.com/cssmagic/Awesome-AI).
 
 Works with Claude: ReadAnyDoc is an open-source document parser that runs on your own Claude API key (Claude Haiku 5.5
 by default) and plugs into Claude Code and Claude Desktop as an
