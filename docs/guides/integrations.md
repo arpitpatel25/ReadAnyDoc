@@ -244,6 +244,36 @@ Good to know:
 We checked this on 24 December 2026 by running both apps' own Docling client code against the adapter, with a text PDF, a
 scan without a model key, a damaged file and a wrong key. We did not run the whole apps.
 
+## FastGPT
+
+[FastGPT](https://github.com/labring/FastGPT) can send PDFs to a
+[parsing service of your own](https://github.com/labring/FastGPT/blob/main/document/content/self-host/config/env.mdx) for
+its enhanced PDF parsing. A small adapter in our examples answers that request with ReadAnyDoc.
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/fastgpt.py
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret
+python fastgpt.py                                  # http://127.0.0.1:8003
+```
+
+Set these for FastGPT, restart it, and turn on enhanced PDF parsing when you upload:
+
+```bash
+CUSTOM_PDF_PARSE_URL=http://127.0.0.1:8003/parse
+CUSTOM_PDF_PARSE_KEY=choose-a-secret               # same as ADAPTER_KEY
+```
+
+If FastGPT runs in Docker, `127.0.0.1` is its own container. Start the adapter with `HOST=0.0.0.0` on a network you
+trust and use `http://host.docker.internal:8003/parse`.
+
+Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. FastGPT waits 10
+minutes for a PDF by default; its settings allow up to 2 hours. A file that cannot be read fails with the reason.
+
+We checked this on 24 December 2026 by running the request code from FastGPT v4.18.4 against the adapter, with a text PDF,
+a scan without a model key, a damaged file and a wrong key. We did not run the whole FastGPT app.
+
 ## PuffinParse
 
 [PuffinParse](https://github.com/puffinparse/puffinparse) puts many document parsers behind one API. Its Reducto
