@@ -67,5 +67,6 @@ readanydoc.parse(
 - 文档（英文）：https://readanydoc.com/docs/
 - 服务快速上手：[server quickstart](https://readanydoc.com/docs/get-started/server-quickstart/)
 - LangChain：[`langchain-readanydoc`](https://pypi.org/project/langchain-readanydoc/)
+- FastGPT（增强 PDF 解析）：[`examples/fastgpt.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#fastgpt)
 
 觉得有用的话，欢迎点个 ⭐。问题和建议请提 [Issue](https://github.com/arpitpatel25/ReadAnyDoc/issues)，中文英文都可以。
