@@ -117,6 +117,48 @@ Good to know:
 We checked this on 23 December 2026 by running Open WebUI's own loader code against the adapter, with a text PDF, a scan
 without a model key, an unknown file type and a wrong key. We did not run the whole Open WebUI app.
 
+## LibreChat
+
+[LibreChat](https://github.com/danny-avila/LibreChat) can send files to any OCR service that answers in Mistral's OCR
+format ([its settings](https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/ocr)). A small
+adapter in our examples answers those requests with ReadAnyDoc, one Markdown text per page.
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/librechat.py
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret
+python librechat.py                                # http://127.0.0.1:8002
+```
+
+In `librechat.yaml`, with the same secret as `READANYDOC_ADAPTER_KEY` in LibreChat's `.env`:
+
+```yaml
+ocr:
+  strategy: "azure_mistral_ocr"                    # sends the file in one request; nothing goes to Azure or Mistral
+  baseURL: "http://127.0.0.1:8002/v1"
+  apiKey: "${READANYDOC_ADAPTER_KEY}"
+  allowedAddresses:
+    - "127.0.0.1:8002"                             # LibreChat blocks private addresses unless listed
+timeouts:
+  ocrMs: 3600000                                   # one hour; the default is 5 minutes
+```
+
+If LibreChat runs in Docker, `127.0.0.1` is its own container. Start the adapter with `HOST=0.0.0.0` on a network you
+trust and use `host.docker.internal:8002` in both places.
+
+Good to know:
+
+- LibreChat uses OCR for files added with **Upload as Text** and for an agent's **File Context**.
+- Pages go to Claude on your own key by default, for every user who uploads a file.
+- It is slow: typically 20 to 50 seconds a page, so a long PDF needs the longer timeout above.
+- If the adapter fails, LibreChat can fall back to its built-in text extraction without telling the user. The reason is
+  in LibreChat's log, and pages that could not be read are named in the adapter's log.
+
+We checked this on 24 December 2026 by running the OCR code from LibreChat v0.8.9 against the adapter, with a text PDF, a
+scan without a model key, a damaged file, a wrong key and an address that was not on the list. We did not run the whole
+LibreChat app.
+
 ## PuffinParse
 
 [PuffinParse](https://github.com/puffinparse/puffinparse) puts many document parsers behind one API. Its Reducto
