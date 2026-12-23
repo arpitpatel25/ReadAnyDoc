@@ -180,6 +180,45 @@ We checked this on 24 December 2026 by running the OCR code from LibreChat v0.8.
 scan without a model key, a damaged file, a wrong key and an address that was not on the list. We did not run the whole
 LibreChat app.
 
+## Papra and DeepTutor (apps that call Docling)
+
+Some apps send files to a [Docling server](https://github.com/docling-project/docling-serve) and read Markdown back. A
+small adapter in our examples answers that request with ReadAnyDoc.
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/docling_serve.py
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret
+python docling_serve.py                            # http://127.0.0.1:5001
+```
+
+[Papra](https://github.com/papra-hq/papra) (document archive), as environment variables:
+
+```bash
+CONTENT_EXTRACTION_STRATEGY=docling,internal
+DOCLING_BASE_URL=http://127.0.0.1:5001
+DOCLING_API_KEY=choose-a-secret                    # same as ADAPTER_KEY
+DOCLING_REQUEST_TIMEOUT_MS=3600000                 # one hour; the default is 5 minutes
+```
+
+[DeepTutor](https://github.com/HKUDS/DeepTutor) (AI tutor): in **Settings > Document Parsing**, choose Docling in remote
+mode, with `http://127.0.0.1:5001` as the server address and your `ADAPTER_KEY` as the key.
+
+If the app runs in Docker, `127.0.0.1` is its own container. Start the adapter with `HOST=0.0.0.0` on a network you
+trust and use `http://host.docker.internal:5001`.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, for every file the app sends.
+- It is slow: typically 20 to 50 seconds a page. DeepTutor stops waiting after 5 minutes, so there it only suits short
+  files. Papra's limit can be raised as above.
+- When a file cannot be read, DeepTutor shows the reason. Papra moves on to its built-in extractor.
+- The adapter returns Markdown only. Apps that need Docling's JSON document or its async jobs will not work with it.
+
+We checked this on 24 December 2026 by running both apps' own Docling client code against the adapter, with a text PDF, a
+scan without a model key, a damaged file and a wrong key. We did not run the whole apps.
+
 ## PuffinParse
 
 [PuffinParse](https://github.com/puffinparse/puffinparse) puts many document parsers behind one API. Its Reducto

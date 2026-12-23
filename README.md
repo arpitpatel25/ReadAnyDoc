@@ -245,7 +245,9 @@ Open WebUI can use ReadAnyDoc as its document parser through a one-file adapter:
 [examples/open_webui.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/open_webui.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#open-webui)). LibreChat can use it for OCR the same way:
 [examples/librechat.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/librechat.py)
-([setup](https://readanydoc.com/docs/guides/integrations/#librechat)).
+([setup](https://readanydoc.com/docs/guides/integrations/#librechat)). Papra, DeepTutor and other apps that ask a
+Docling server for Markdown can use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)
+([setup](https://readanydoc.com/docs/guides/integrations/#papra-and-deeptutor-apps-that-call-docling)).
 
 ### Inside Claude, Cursor and other assistants (MCP)
 
