@@ -83,12 +83,19 @@ or a script that cannot use the shell, set it before the first call:
 
 ```python
 import os
-os.environ["ANTHROPIC_API_KEY"] = "sk-ant-..."   # or load it from a .env file; never commit it
+os.environ["ANTHROPIC_API_KEY"] = "sk-ant-..."   # never commit it
+```
+
+ReadAnyDoc does not read a `.env` file by itself. If you keep the key in one, load it into the shell first:
+
+```bash
+set -a; source .env; set +a
 ```
 
 !!! note "The first run downloads models"
     The first engine parse downloads the layout and OCR weights (100 to 200 MB, Apache-2.0) into
-    `~/.cache/readanydoc`, so it takes a few minutes longer. ReadAnyDoc prints a line when it starts. Later runs
+    `~/.cache/readanydoc`, so it takes a few minutes longer. This
+    happens even when no key is set. ReadAnyDoc prints a line when it starts. Later runs
     start straight away. The download is a plain public file from Hugging Face: it needs no account and no API key.
     On a machine with no internet access, copy `~/.cache/readanydoc` from one that has it and set
     `READANYDOC_LAYOUT_NO_DOWNLOAD=1`.
