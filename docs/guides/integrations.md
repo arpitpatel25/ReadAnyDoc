@@ -105,6 +105,31 @@ saved next to LightRAG's parsed files, so indexing a file again does not pay aga
 Python 3.12 or 3.13. Settings are in the
 [package README](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/integrations/lightrag-readanydoc).
 
+## RAG-Anything
+
+[RAG-Anything](https://github.com/HKUDS/RAG-Anything) accepts your own parser class. One file from our examples registers
+ReadAnyDoc under the name `readanydoc`; tables go to RAG-Anything's table processing.
+
+```bash
+pip install raganything "readanydoc[engine]"       # Python 3.12 or 3.13
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/rag_anything.py
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+```python
+import rag_anything                                # registers the parser
+from raganything import RAGAnything, RAGAnythingConfig
+
+rag = RAGAnything(config=RAGAnythingConfig(parser="readanydoc"), llm_model_func=llm, embedding_func=embeddings)
+await rag.process_document_complete(file_path="report.pdf")
+```
+
+Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. Figures come as a
+short text note, not as image items. A file with no readable text raises an error with the reason.
+
+We checked this on 24 December 2026 with RAG-Anything 1.4.4, stand-in language and embedding models, a text PDF, a table,
+a scan without a model key and a damaged file. No page was read by a model.
+
 ## Open WebUI
 
 [Open WebUI](https://github.com/open-webui/open-webui) can hand uploaded files to an outside parser through its
