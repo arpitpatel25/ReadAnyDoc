@@ -84,6 +84,39 @@ docs[0].meta       # {"source": "report.pdf", "page": 1}
 A full indexing pipeline with a retriever is in
 [examples/haystack_pipeline.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/haystack_pipeline.py).
 
+## Open WebUI
+
+[Open WebUI](https://github.com/open-webui/open-webui) can hand uploaded files to an outside parser through its
+[External extraction engine](https://docs.openwebui.com/features/knowledge/external-extraction). A small adapter in our
+examples answers those requests with ReadAnyDoc: each page comes back as its own document, with its page number.
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/open_webui.py
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret
+python open_webui.py                               # http://127.0.0.1:8001
+```
+
+In Open WebUI, open **Settings > Documents** (admin section), set **Content Extraction Engine** to **External**, and
+fill in:
+
+- **Document Loader URL**: `http://127.0.0.1:8001`, without `/process`.
+- **API Key**: your `ADAPTER_KEY`. With this field empty, Open WebUI silently uses its built-in parser.
+
+If Open WebUI runs in Docker, `127.0.0.1` is its own container. Start the adapter with `HOST=0.0.0.0` on a network you
+trust and use `http://host.docker.internal:8001`.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, for every user who uploads a file.
+- It is slow: typically 20 to 50 seconds a page, and the upload waits until it is done.
+- If no page could be read, the upload fails with the reason. If only some pages failed, the rest is indexed and the
+  adapter's log names the missing pages.
+
+We checked this on 23 December 2026 by running Open WebUI's own loader code against the adapter, with a text PDF, a scan
+without a model key, an unknown file type and a wrong key. We did not run the whole Open WebUI app.
+
 ## PuffinParse
 
 [PuffinParse](https://github.com/puffinparse/puffinparse) puts many document parsers behind one API. Its Reducto
