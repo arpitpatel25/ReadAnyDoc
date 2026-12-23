@@ -1,0 +1,37 @@
+[project]
+name = "lightrag-readanydoc"
+version = "0.1.0"
+description = "LightRAG parser plugin for ReadAnyDoc: scans, PDFs, photos and Office files read by a vision model, with headings, tables and page positions"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Arpit Patel", email = "arpit@readanydoc.com" }]
+keywords = ["lightrag", "parser", "pdf", "ocr", "document-parsing", "rag", "readanydoc"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Text Processing",
+]
+dependencies = [
+    "readanydoc[engine]>=0.4.11",
+    "lightrag-hku>=1.5.8",
+]
+
+[project.entry-points."lightrag.parsers"]
+readanydoc = "lightrag_readanydoc:register"
+
+[project.urls]
+Homepage = "https://readanydoc.com/"
+Documentation = "https://readanydoc.com/docs/guides/integrations/#lightrag"
+Repository = "https://github.com/arpitpatel25/ReadAnyDoc"
+Issues = "https://github.com/arpitpatel25/ReadAnyDoc/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["lightrag_readanydoc"]
