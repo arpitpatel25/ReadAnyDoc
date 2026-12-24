@@ -239,7 +239,7 @@ Good to know:
 - It is slow: typically 20 to 50 seconds a page. DeepTutor stops waiting after 5 minutes, so there it only suits short
   files. Papra's limit can be raised as above.
 - When a file cannot be read, DeepTutor shows the reason. Papra moves on to its built-in extractor.
-- These two apps get Markdown. Apps that use Docling's async jobs will not work with the adapter.
+- These two apps get Markdown.
 
 We checked this on 24 December 2026 by running both apps' own Docling client code against the adapter, with a text PDF, a
 scan without a model key, a damaged file and a wrong key. We did not run the whole apps.
@@ -281,6 +281,43 @@ Good to know:
 
 We checked this on 24 December 2026 by running RAGFlow v1.1.0's own Docling code against the adapter, with a text PDF, a
 damaged file and a wrong key. We did not run the whole RAGFlow app.
+
+## OpenRAG
+
+[OpenRAG](https://github.com/langflow-ai/openrag) reads every uploaded file with a Docling server. The same adapter as above
+can take that server's place.
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/docling_serve.py
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret                 # letters and digits only: it goes into an address below
+HOST=0.0.0.0 PORT=5002 python docling_serve.py     # OpenRAG's own Docling server already uses 5001
+```
+
+In OpenRAG's `.env`, then restart it:
+
+```bash
+DOCLING_SERVE_URL=http://key:choose-a-secret@host.docker.internal:5002   # the part after "key:" is ADAPTER_KEY
+```
+
+OpenRAG has no setting for a Docling key, so the key goes into the address. OpenRAG can then write it to its own logs: use a
+key you use nowhere else, and only on a network you trust.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, for every file you add to OpenRAG.
+- It is slow: typically 20 to 50 seconds a page, two files at a time. OpenRAG gives up after 30 minutes. For long PDFs,
+  add `DOCLING_POLL_MAX_SECONDS=7200` under the backend's `environment` in its `docker-compose.yml`; in `.env` alone it is
+  not passed on.
+- For PDFs, OpenRAG gets each block with its page and box, and tables as cells. Other files arrive without page numbers.
+  Figures arrive as a text description, not as images.
+- OpenRAG's own OCR and table settings have no effect on ReadAnyDoc.
+- Jobs are kept in memory. If you restart the adapter while a file is being read, add that file again.
+
+We checked this on 25 December 2026 by running the Docling client code from OpenRAG v0.8.2 against the adapter, with a
+ready-made reading of a PDF and a Word file, a damaged file, a crash during reading, and a missing and a wrong key. We did
+not run the whole OpenRAG app.
 
 ## FastGPT
 
