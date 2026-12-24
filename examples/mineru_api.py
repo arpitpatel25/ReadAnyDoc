@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a self-hosted MinerU server (WeKnora, Dify's MinerU plugin).
+"""Use ReadAnyDoc in apps that can call a self-hosted MinerU server (WeKnora, Dify, Zotero AI Butler, DocuTranslate).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
@@ -7,17 +7,21 @@
 
 Then give the app http://127.0.0.1:8004 as its self-hosted MinerU address and ADAPTER_KEY as the API key.
 
-This answers one request, POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes.
-There is no /v1/health here on purpose: its absence tells the app to use this older request. Images are not returned.
+This answers one request, POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes,
+as JSON or, when asked, as a zip file. There is no /v1/health here on purpose: its absence tells the app to use this
+older request. Images are not returned.
 """
 
 import hmac
+import io
+import json
 import logging
 import os
+import zipfile
 from pathlib import Path
 
 import uvicorn
-from fastapi import Depends, FastAPI, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, Form, Header, HTTPException, Response, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 import readanydoc
@@ -58,18 +62,31 @@ def read(data: bytes, filename: str, pages: list[int] | None) -> dict:
     return {"backend": "readanydoc", "version": readanydoc.__version__, "results": {Path(filename).stem: entry}}
 
 
-@app.post("/file_parse", dependencies=[Depends(check_key)])
+def zipped(name: str, entry: dict) -> bytes:
+    """The layout of MinerU's own zip: a folder named after the file."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{name}/{name}.md", entry["md_content"])
+        z.writestr(f"{name}/{name}_content_list.json", json.dumps(entry["content_list"], ensure_ascii=False))
+    return buffer.getvalue()
+
+
+@app.post("/file_parse", response_model=None, dependencies=[Depends(check_key)])
 async def file_parse(files: list[UploadFile], start_page_id: int = Form(0), end_page_id: int = Form(LAST_PAGE),
-                     response_format_zip: bool = Form(False)) -> dict:
-    if len(files) != 1 or response_format_zip:
-        raise HTTPException(400, "Send one file and ask for JSON; this adapter does not return zip files")
+                     response_format_zip: bool = Form(False)) -> dict | Response:
+    if len(files) != 1:
+        raise HTTPException(400, "Send one file")
     pages = None
     if start_page_id > 0 or end_page_id < LAST_PAGE:
         if not 0 <= start_page_id <= end_page_id < LAST_PAGE:
             raise HTTPException(400, "Give both a first and a last page")
         pages = list(range(start_page_id + 1, end_page_id + 2))
     name = Path(files[0].filename or "document").name
-    return await run_in_threadpool(read, await files[0].read(), name, pages)
+    result = await run_in_threadpool(read, await files[0].read(), name, pages)
+    if response_format_zip:
+        [(stem, entry)] = result["results"].items()
+        return Response(zipped(stem, entry), media_type="application/zip")
+    return result
 
 
 if __name__ == "__main__":
