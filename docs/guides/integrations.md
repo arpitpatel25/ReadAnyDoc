@@ -461,12 +461,42 @@ Good to know:
 - You get Markdown plus the page and position of each block, so WeKnora can point back to the source page. Images are not
   returned, and MinerU's own settings (backend, language, formulas) have no effect.
 - A file that cannot be read fails with the reason.
-- The adapter answers the `/file_parse` request of MinerU 1.x to 3.x. Apps that only speak MinerU 4's newer API, or that
-  ask for a zip file, will not work with it.
+- The adapter answers the `/file_parse` request of MinerU 1.x to 3.x, as JSON or as a zip file. Apps that only speak
+  MinerU 4's newer API will not work with it.
 
 We checked this on 24 December 2026 by running the MinerU client code of WeKnora v0.9.1 and of Dify's plugin 0.7.1
 against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. We did not run the whole
 apps.
+
+## Zotero AI Butler and DocuTranslate
+
+Two more apps that can use your own MinerU server also work with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way.
+
+**[Zotero AI Butler](https://github.com/steven-jianhao-li/zotero-AI-Butler)** (reads and summarises papers in Zotero): in
+the API settings, set the PDF mode to MinerU and choose **Custom server**. Enter `http://127.0.0.1:8004` as the server
+address and your `ADAPTER_KEY` as the key, and pick **MinerU 2.x / 3.x (native API)** as the format.
+
+**[DocuTranslate](https://github.com/xunbu/docutranslate)** (translates documents):
+
+```python
+result = client.translate(
+    "report.pdf",
+    convert_engine="mineru_deploy",
+    mineru_deploy_base_url="http://127.0.0.1:8004",
+    mineru_deploy_api_key="your ADAPTER_KEY",
+)
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page.
+- You get the text, with tables as HTML. Figures are not returned as images.
+- DocuTranslate waits about 33 minutes for a file. Zotero may stop waiting sooner, so try a short paper first.
+
+We checked this on 25 December 2026 by running the MinerU client code of Zotero AI Butler v5.2.0 and DocuTranslate 1.7.11
+against the adapter, with a ready-made reading of a PDF, a 30 MB file and a wrong key. We did not run it inside Zotero, or
+run a full translation.
 
 ## PuffinParse
 
