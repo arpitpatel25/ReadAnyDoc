@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a Docling server (Papra, DeepTutor, RAGFlow, OpenRAG, RuoYi, Haystack, trpc-agent-go).
+"""Use ReadAnyDoc in apps that can call a Docling server (RAGFlow, OpenRAG, Papra, Haystack, trpc-agent-go and others).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
