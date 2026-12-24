@@ -69,6 +69,7 @@ readanydoc.parse(
 - LangChain：[`langchain-readanydoc`](https://pypi.org/project/langchain-readanydoc/)
 - RAGFlow（填 Docling 服务地址即可）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#ragflow)
 - 芋道 RuoYi-Vue-Pro（知识库解析引擎选 Docling，填服务地址即可）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#ruoyi-vue-pro)
+- trpc-agent-go（腾讯 Go 智能体框架，Docling 提取器填服务地址即可）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#trpc-agent-go)
 - FastGPT（增强 PDF 解析）：[`examples/fastgpt.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#fastgpt)
 - WeKnora 与 Dify 的 MinerU 插件（填自建 MinerU 地址即可）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)
 

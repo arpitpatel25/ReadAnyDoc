@@ -368,6 +368,32 @@ Good to know:
 We checked this on 25 December 2026 by running RuoYi's own Docling client and result parser against the adapter, with a
 ready-made reading of a PDF, a damaged file and a wrong key. We did not run the whole app.
 
+## trpc-agent-go
+
+[trpc-agent-go](https://github.com/trpc-group/trpc-agent-go), Tencent's agent framework for Go, can read knowledge files
+with a Docling server. The same adapter as above can take that server's place. Start it as for [OpenRAG](#openrag), then
+pass its address to the extractor:
+
+```go
+ext := docling.New( // trpc.group/trpc-go/trpc-agent-go/knowledge/extractor/docling
+	docling.WithEndpoint("http://key:"+os.Getenv("ADAPTER_KEY")+"@127.0.0.1:5002"),
+	docling.WithTimeout(60*time.Minute), // the default of 5 minutes only suits short files
+)
+src := file.New([]string{"report.pdf"}, file.WithExtractor(ext)) // .../knowledge/source/file
+```
+
+The extractor has no setting for a key, so the key goes inside the address.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page.
+- You get Markdown with tables. Plain-text output is refused, and images are not returned.
+- The framework sends files without their names. PDF, Word, Excel and images are recognised anyway; CSV and HTML files
+  arrive as plain text.
+
+We checked this on 25 December 2026 with trpc-agent-go v1.13.0 and a ready-made reading of a PDF, an image and a wrong
+key. No page was read by a model in that check.
+
 ## FastGPT
 
 [FastGPT](https://github.com/labring/FastGPT) can send PDFs to a

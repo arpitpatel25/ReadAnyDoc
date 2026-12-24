@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a Docling server (Papra, DeepTutor, RAGFlow, OpenRAG, Haystack, RuoYi).
+"""Use ReadAnyDoc in apps that can call a Docling server (RAGFlow, OpenRAG, Papra, Haystack, trpc-agent-go and others).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
@@ -8,17 +8,20 @@
 Then give the app http://127.0.0.1:5001 as its Docling address and ADAPTER_KEY as the Docling API key.
 
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
-/v1/convert/file (Papra, DeepTutor, Haystack), POST /v1/convert/source with the file inside (RAGFlow), and POST
-/v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the JSON document has the page box of every block.
+/v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go), POST /v1/convert/source with the file inside (RAGFlow),
+and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the JSON document has the page box of
+every block.
 Jobs are kept in memory. Files given as a web address are refused.
 """
 
 import base64
 import hmac
+import io
 import logging
 import os
 import re
 import uuid
+import zipfile
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
@@ -119,7 +122,17 @@ def text_fields(block: readanydoc.Block) -> dict:
     return fields | {"text": text}
 
 
+def is_xlsx(data: bytes) -> bool:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            return "xl/workbook.xml" in z.namelist()
+    except zipfile.BadZipFile:
+        return False
+
+
 def convert(data: bytes, filename: str, positions: bool = False) -> dict:
+    if not Path(filename).suffix and is_xlsx(data):  # trpc-agent-go calls every file "document"
+        filename += ".xlsx"
     try:
         result = readanydoc.parse(data, filename=filename)
     except IntakeError as e:  # unreadable, encrypted or unknown file type
