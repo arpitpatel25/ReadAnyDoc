@@ -16,7 +16,7 @@ speaks Reducto's v3 HTTP API, and Reducto's own SDKs work against it with one ch
 | Where documents go | Reducto's cloud | your machine, and the model provider you choose under your account |
 | Model | Reducto's own r-1 | Claude Haiku 5.5 by default; any Claude, OpenAI or self-hosted model |
 | Source | closed | open source, Apache-2.0 |
-| Accuracy | see [Benchmarks](../resources/benchmarks.md): ahead on layout, formulas, header removal and speed | ahead on text and multi-column pages, level on tables and forms |
+| Accuracy | see [Benchmarks](../resources/benchmarks.md): ahead on layout, formulas, olmOCR-bench tables and speed | ahead on text and multi-column pages, level on other table tests, forms, and headers and footers |
 
 ## Step 1: run ReadAnyDoc
 
