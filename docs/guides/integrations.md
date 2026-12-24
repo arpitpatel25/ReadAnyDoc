@@ -274,6 +274,50 @@ minutes for a PDF by default; its settings allow up to 2 hours. A file that cann
 We checked this on 24 December 2026 by running the request code from FastGPT v4.18.4 against the adapter, with a text PDF,
 a scan without a model key, a damaged file and a wrong key. We did not run the whole FastGPT app.
 
+## WeKnora and Dify (apps that call MinerU)
+
+[WeKnora](https://github.com/Tencent/WeKnora) and Dify's
+[MinerU plugin](https://github.com/langgenius/dify-official-plugins/tree/main/tools/mineru) can send files to a MinerU
+server you run yourself. A small adapter in our examples answers that request with ReadAnyDoc.
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/mineru_api.py
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret
+python mineru_api.py                               # http://127.0.0.1:8004
+```
+
+**WeKnora:** in the parser engine settings, open MinerU (self-hosted) and enter `http://127.0.0.1:8004` as the endpoint
+and your `ADAPTER_KEY` as the API key. Then choose MinerU as the parser for PDFs in your knowledge base. WeKnora blocks
+private addresses by default, so allow this one and give long files more time:
+
+```bash
+SSRF_WHITELIST=127.0.0.1                           # add to your list if you already have one
+WEKNORA_MINERU_TIMEOUT=60m                         # the default is about 17 minutes
+```
+
+**Dify:** install the MinerU plugin, choose **Local Deployment**, and enter `http://127.0.0.1:8004` as the Base URL and
+your `ADAPTER_KEY` as the API token. The tool waits 9 minutes by default. For longer files, raise its timeout and Dify's own
+`PLUGIN_MAX_EXECUTION_TIMEOUT` (600 seconds by default).
+
+If the app runs in Docker, `127.0.0.1` is its own container. Start the adapter with `HOST=0.0.0.0` on a network you
+trust and use `http://host.docker.internal:8004` (for WeKnora, allow `host.docker.internal` instead).
+
+Good to know:
+
+- Pages go to Claude on your own key by default, for every file the app sends.
+- It is slow: typically 20 to 50 seconds a page.
+- You get Markdown plus the page and position of each block, so WeKnora can point back to the source page. Images are not
+  returned, and MinerU's own settings (backend, language, formulas) have no effect.
+- A file that cannot be read fails with the reason.
+- The adapter answers the `/file_parse` request of MinerU 1.x to 3.x. Apps that only speak MinerU 4's newer API, or that
+  ask for a zip file, will not work with it.
+
+We checked this on 24 December 2026 by running the MinerU client code of WeKnora v0.9.1 and of Dify's plugin 0.7.1
+against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. We did not run the whole
+apps.
+
 ## PuffinParse
 
 [PuffinParse](https://github.com/puffinparse/puffinparse) puts many document parsers behind one API. Its Reducto

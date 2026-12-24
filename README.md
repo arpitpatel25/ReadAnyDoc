@@ -251,7 +251,9 @@ Open WebUI can use ReadAnyDoc as its document parser through a one-file adapter:
 Docling server for Markdown can use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#papra-and-deeptutor-apps-that-call-docling)). FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing
-([setup](https://readanydoc.com/docs/guides/integrations/#fastgpt)).
+([setup](https://readanydoc.com/docs/guides/integrations/#fastgpt)). WeKnora and Dify's MinerU plugin
+can use [examples/mineru_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)
+([setup](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)).
 
 ### Inside Claude, Cursor and other assistants (MCP)
 
