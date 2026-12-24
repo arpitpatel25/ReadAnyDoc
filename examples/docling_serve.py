@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a Docling server (Papra, DeepTutor, RAGFlow, OpenRAG).
+"""Use ReadAnyDoc in apps that can call a Docling server (Papra, DeepTutor, RAGFlow, OpenRAG, Haystack, RuoYi).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
@@ -7,9 +7,10 @@
 
 Then give the app http://127.0.0.1:5001 as its Docling address and ADAPTER_KEY as the Docling API key.
 
-This answers three docling-serve requests: POST /v1/convert/file (Papra, DeepTutor) with Markdown, POST
-/v1/convert/source (RAGFlow) with Markdown and Docling's JSON document, and POST /v1/convert/file/async (OpenRAG) with
-the same as a background job. For PDFs the JSON document has the page box of every block. Jobs are kept in memory.
+This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
+/v1/convert/file (Papra, DeepTutor, Haystack), POST /v1/convert/source with the file inside (RAGFlow), and POST
+/v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the JSON document has the page box of every block.
+Jobs are kept in memory. Files given as a web address are refused.
 """
 
 import base64
@@ -145,9 +146,10 @@ def failure(filename: str, reason: str) -> dict:
 
 @app.post("/v1/convert/file", dependencies=[Depends(check_key)])
 async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["md"])) -> dict:
-    if len(files) != 1 or to_formats != ["md"]:
-        raise HTTPException(422, "Send one file with to_formats=md; this adapter returns only Markdown")
-    return await run_in_threadpool(convert, await files[0].read(), Path(files[0].filename or "").name)
+    if len(files) != 1 or not {"md", "json"} & set(to_formats):
+        raise HTTPException(422, "Send one file and ask for md or json; this adapter returns no other format")
+    name = Path(files[0].filename or "").name
+    return await run_in_threadpool(convert, await files[0].read(), name, "json" in to_formats)
 
 
 @app.post("/v1/convert/source", dependencies=[Depends(check_key)])
