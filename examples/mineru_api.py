@@ -1,0 +1,78 @@
+"""Use ReadAnyDoc in apps that can call a self-hosted MinerU server (WeKnora, Dify's MinerU plugin).
+
+    pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+    export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
+    export ADAPTER_KEY=choose-a-secret
+    python examples/mineru_api.py           # http://127.0.0.1:8004
+
+Then give the app http://127.0.0.1:8004 as its self-hosted MinerU address and ADAPTER_KEY as the API key.
+
+This answers one request, POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes.
+There is no /v1/health here on purpose: its absence tells the app to use this older request. Images are not returned.
+"""
+
+import hmac
+import logging
+import os
+from pathlib import Path
+
+import uvicorn
+from fastapi import Depends, FastAPI, Form, Header, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
+
+import readanydoc
+from readanydoc.intake.errors import IntakeError
+
+log = logging.getLogger("uvicorn.error")
+KEY = os.environ.get("ADAPTER_KEY", "")
+LAST_PAGE = 99999  # what MinerU clients send for "to the end"
+app = FastAPI()
+
+
+def check_key(authorization: str = Header("")) -> None:
+    if not hmac.compare_digest(authorization.encode(), f"Bearer {KEY}".encode()):
+        raise HTTPException(401, "Wrong or missing API key")
+
+
+def layout(block: readanydoc.Block, first: int) -> dict:
+    """One entry of MinerU's content_list: pages count from 0 in the whole file, boxes from 0 to 1000."""
+    kind = "table" if block.type == "Table" else "text"
+    item = {"type": kind, "table_body" if kind == "table" else "text": block.content}
+    if box := block.bbox:
+        corners = (box.left, box.top, box.left + box.width, box.top + box.height)
+        item |= {"page_idx": first + box.page - 1, "bbox": [round(1000 * c) for c in corners]}
+    return item
+
+
+def read(data: bytes, filename: str, pages: list[int] | None) -> dict:
+    try:
+        result = readanydoc.parse(data, filename=filename, pages=pages)
+    except IntakeError as e:  # unreadable, encrypted or unknown file type
+        raise HTTPException(415, str(e))
+    for warning in result.warnings:
+        log.warning("%s: %s", filename, warning)
+    if not result.markdown.strip():  # for example a scan when no model key is set
+        raise HTTPException(422, "No text could be read. " + " ".join(result.warnings[-2:]))
+    content = [layout(b, pages[0] - 1 if pages else 0) for b in result.blocks if b.content]
+    entry = {"md_content": result.markdown, "content_list": content, "images": {}}
+    return {"backend": "readanydoc", "version": readanydoc.__version__, "results": {Path(filename).stem: entry}}
+
+
+@app.post("/file_parse", dependencies=[Depends(check_key)])
+async def file_parse(files: list[UploadFile], start_page_id: int = Form(0), end_page_id: int = Form(LAST_PAGE),
+                     response_format_zip: bool = Form(False)) -> dict:
+    if len(files) != 1 or response_format_zip:
+        raise HTTPException(400, "Send one file and ask for JSON; this adapter does not return zip files")
+    pages = None
+    if start_page_id > 0 or end_page_id < LAST_PAGE:
+        if not 0 <= start_page_id <= end_page_id < LAST_PAGE:
+            raise HTTPException(400, "Give both a first and a last page")
+        pages = list(range(start_page_id + 1, end_page_id + 2))
+    name = Path(files[0].filename or "document").name
+    return await run_in_threadpool(read, await files[0].read(), name, pages)
+
+
+if __name__ == "__main__":
+    if not KEY:
+        raise SystemExit("Set ADAPTER_KEY, and use the same value as the MinerU API key in your app.")
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8004")))
