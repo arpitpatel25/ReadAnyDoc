@@ -244,6 +244,43 @@ Good to know:
 We checked this on 24 December 2026 by running both apps' own Docling client code against the adapter, with a text PDF, a
 scan without a model key, a damaged file and a wrong key. We did not run the whole apps.
 
+## RAGFlow
+
+[RAGFlow](https://github.com/infiniflow/ragflow) can parse PDFs with a
+[Docling server you run](https://github.com/infiniflow/ragflow/blob/main/docs/faq.mdx). The same adapter as above answers
+that request with ReadAnyDoc.
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/docling_serve.py
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret
+python docling_serve.py                            # http://127.0.0.1:5001
+```
+
+In RAGFlow's `docker/.env`, then restart it:
+
+```bash
+DOCLING_SERVER_URL=https://parser.example.com      # where RAGFlow can reach the adapter
+DOCLING_API_KEY=choose-a-secret                    # same as ADAPTER_KEY
+```
+
+Then choose **Docling** as the PDF parser in your dataset.
+
+RAGFlow refuses private addresses such as `localhost` and `host.docker.internal` for this. Give the adapter a public HTTPS
+address (a reverse proxy in front of it), and keep the key secret. For a test on your own machine, RAGFlow has
+`ALLOW_ANY_HOST=1`, which turns that protection off for all its requests; its authors say not to use it in production.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. RAGFlow waits 20
+  minutes for a file by default (`LLM_HTTP_RESPONSE_HEADER_TIMEOUT`).
+- RAGFlow gets the text and tables as Markdown, without positions, so it cannot highlight the source on the page.
+- When a file cannot be read or the key is wrong, RAGFlow only shows "HTTP 404". The reason is in the adapter's log.
+
+We checked this on 24 December 2026 by running RAGFlow v1.1.0's own Docling code against the adapter, with a text PDF, a
+damaged file and a wrong key. We did not run the whole RAGFlow app.
+
 ## FastGPT
 
 [FastGPT](https://github.com/labring/FastGPT) can send PDFs to a

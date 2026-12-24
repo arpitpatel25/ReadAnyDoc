@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a Docling server (Papra, DeepTutor).
+"""Use ReadAnyDoc in apps that can call a Docling server (Papra, DeepTutor, RAGFlow).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
@@ -7,10 +7,11 @@
 
 Then give the app http://127.0.0.1:5001 as its Docling address and ADAPTER_KEY as the Docling API key.
 
-This answers one docling-serve request, POST /v1/convert/file, with Markdown. Apps that need Docling's JSON document or
-its async jobs will not work with it.
+This answers two docling-serve requests with Markdown: POST /v1/convert/file (Papra, DeepTutor) and POST
+/v1/convert/source (RAGFlow). Apps that need Docling's JSON document or its async jobs will not work with it.
 """
 
+import base64
 import hmac
 import logging
 import os
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import Depends, FastAPI, Form, Header, HTTPException, UploadFile
+from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 import readanydoc
@@ -28,8 +30,19 @@ KEY = os.environ.get("ADAPTER_KEY", "")
 app = FastAPI()
 
 
-def check_key(x_api_key: str = Header("")) -> None:
-    if not hmac.compare_digest(x_api_key.encode(), KEY.encode()):
+class Source(BaseModel):
+    filename: str
+    base64_string: str
+
+
+class SourceRequest(BaseModel):
+    sources: list[Source]
+    options: dict = {}
+
+
+def check_key(x_api_key: str = Header(""), authorization: str = Header("")) -> None:
+    sent = x_api_key or authorization.removeprefix("Bearer ")
+    if not hmac.compare_digest(sent.encode(), KEY.encode()):
         raise HTTPException(401, "Wrong or missing API key")
 
 
@@ -59,6 +72,19 @@ async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["m
     if len(files) != 1 or to_formats != ["md"]:
         raise HTTPException(422, "Send one file with to_formats=md; this adapter returns only Markdown")
     return await run_in_threadpool(convert, await files[0].read(), Path(files[0].filename or "").name)
+
+
+@app.post("/v1/convert/source", dependencies=[Depends(check_key)])
+async def convert_source(request: SourceRequest) -> dict:
+    # RAGFlow retries a file it got no text for with do_chunking. Refuse that before reading: it would pay twice.
+    if len(request.sources) != 1 or request.options.get("do_chunking"):
+        raise HTTPException(422, "Send one file without do_chunking; this adapter returns only Markdown")
+    source = request.sources[0]
+    try:
+        data = base64.b64decode(source.base64_string, validate=True)
+    except ValueError:
+        raise HTTPException(422, "base64_string is not valid base64")
+    return await run_in_threadpool(convert, data, Path(source.filename).name)
 
 
 @app.get("/health")

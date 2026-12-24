@@ -67,6 +67,7 @@ readanydoc.parse(
 - 文档（英文）：https://readanydoc.com/docs/
 - 服务快速上手：[server quickstart](https://readanydoc.com/docs/get-started/server-quickstart/)
 - LangChain：[`langchain-readanydoc`](https://pypi.org/project/langchain-readanydoc/)
+- RAGFlow（填 Docling 服务地址即可）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#ragflow)
 - FastGPT（增强 PDF 解析）：[`examples/fastgpt.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#fastgpt)
 - WeKnora 与 Dify 的 MinerU 插件（填自建 MinerU 地址即可）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)
 
