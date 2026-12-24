@@ -298,7 +298,8 @@ WEKNORA_MINERU_TIMEOUT=60m                         # the default is about 17 min
 ```
 
 **Dify:** install the MinerU plugin, choose **Local Deployment**, and enter `http://127.0.0.1:8004` as the Base URL and
-your `ADAPTER_KEY` as the API token. Raise the tool's timeout for long files; the default is 9 minutes.
+your `ADAPTER_KEY` as the API token. The tool waits 9 minutes by default. For longer files, raise its timeout and Dify's own
+`PLUGIN_MAX_EXECUTION_TIMEOUT` (600 seconds by default).
 
 If the app runs in Docker, `127.0.0.1` is its own container. Start the adapter with `HOST=0.0.0.0` on a network you
 trust and use `http://host.docker.internal:8004` (for WeKnora, allow `host.docker.internal` instead).
