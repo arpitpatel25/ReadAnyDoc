@@ -239,7 +239,7 @@ Good to know:
 - It is slow: typically 20 to 50 seconds a page. DeepTutor stops waiting after 5 minutes, so there it only suits short
   files. Papra's limit can be raised as above.
 - When a file cannot be read, DeepTutor shows the reason. Papra moves on to its built-in extractor.
-- The adapter returns Markdown only. Apps that need Docling's JSON document or its async jobs will not work with it.
+- These two apps get Markdown. Apps that use Docling's async jobs will not work with the adapter.
 
 We checked this on 24 December 2026 by running both apps' own Docling client code against the adapter, with a text PDF, a
 scan without a model key, a damaged file and a wrong key. We did not run the whole apps.
@@ -275,7 +275,8 @@ Good to know:
 
 - Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. RAGFlow waits 20
   minutes for a file by default (`LLM_HTTP_RESPONSE_HEADER_TIMEOUT`).
-- RAGFlow gets the text and tables as Markdown, without positions, so it cannot highlight the source on the page.
+- RAGFlow gets each block with its page and box, so it can show where an answer came from. Tables keep their merged cells.
+  Figures arrive as a text description, not as images.
 - When a file cannot be read or the key is wrong, RAGFlow only shows "HTTP 404". The reason is in the adapter's log.
 
 We checked this on 24 December 2026 by running RAGFlow v1.1.0's own Docling code against the adapter, with a text PDF, a
