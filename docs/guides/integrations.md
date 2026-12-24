@@ -84,6 +84,26 @@ docs[0].meta       # {"source": "report.pdf", "page": 1}
 A full indexing pipeline with a retriever is in
 [examples/haystack_pipeline.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/haystack_pipeline.py).
 
+### Already using Haystack's DoclingServeConverter?
+
+Point it at our [Docling adapter](#papra-and-deeptutor-apps-that-call-docling) and keep the rest of your pipeline:
+
+```python
+from haystack.utils import Secret
+from haystack_integrations.components.converters.docling_serve import DoclingServeConverter
+
+converter = DoclingServeConverter(
+    base_url="http://127.0.0.1:5001",
+    api_key=Secret.from_token("choose-a-secret"),  # same as ADAPTER_KEY
+    mode="async",
+    job_timeout=3600,                              # one hour; reading takes 20 to 50 seconds a page
+)
+documents = converter.run(sources=["report.pdf"])["documents"]
+```
+
+Markdown (the default) and `ExportType.JSON` work; plain text and web addresses as sources do not. We checked this on
+25 December 2026 with `docling-serve-haystack` 2.0.0, using a ready-made reading of a PDF, a damaged file and a wrong key.
+
 ## LightRAG
 
 `lightrag-readanydoc` adds ReadAnyDoc to [LightRAG](https://github.com/HKUDS/LightRAG) as a parser engine, next to its
@@ -318,6 +338,35 @@ Good to know:
 We checked this on 25 December 2026 by running the Docling client code from OpenRAG v0.8.2 against the adapter, with a
 ready-made reading of a PDF and a Word file, a damaged file, a crash during reading, and a missing and a wrong key. We did
 not run the whole OpenRAG app.
+
+## RuoYi-Vue-Pro
+
+[RuoYi-Vue-Pro](https://github.com/YunaiV/ruoyi-vue-pro) (芋道) can read knowledge-base files with a Docling server. The same
+adapter as above can take that server's place. Start it as for [OpenRAG](#openrag), then set this in `application.yaml` of
+`yudao-server`:
+
+```yaml
+yudao:
+  ai:
+    knowledge:
+      docling:
+        enabled: true
+        url: http://127.0.0.1:5002
+        api-key: ${DOCLING_API_KEY:}   # set DOCLING_API_KEY to your ADAPTER_KEY
+        timeout: 60m                   # the default of 5 minutes only suits short files
+```
+
+Then choose Docling as the parsing engine (解析引擎) of the knowledge base.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page.
+- You get Markdown with tables and the page count. Images in the file are not returned.
+- We have not measured accuracy on Chinese documents.
+- The Docling option is on RuoYi's main branch, after the v2026.11 release.
+
+We checked this on 25 December 2026 by running RuoYi's own Docling client and result parser against the adapter, with a
+ready-made reading of a PDF, a damaged file and a wrong key. We did not run the whole app.
 
 ## FastGPT
 
