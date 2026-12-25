@@ -74,6 +74,7 @@ readanydoc.parse(
 - WeKnora 与 Dify 的 MinerU 插件（填自建 MinerU 地址即可）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)
 - Cherry Studio（文档处理选 Open MinerU）与 OpenMAIC（设置 `PDF_MINERU_BASE_URL`）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#cherry-studio-and-openmaic)
 - llm-for-zotero（勾选本地 MinerU 服务）与 DEEIX-Chat（自部署 MinerU）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#llm-for-zotero-and-deeix-chat)
+- LaTeXSnipper（外部模型选 MinerU）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#latexsnipper)
 - Zotero AI 管家（自定义 MinerU 服务器，格式选 MinerU 2.x / 3.x）与 DocuTranslate：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#zotero-ai-butler-and-docutranslate)
 
 觉得有用的话，欢迎点个 ⭐。问题和建议请提 [Issue](https://github.com/arpitpatel25/ReadAnyDoc/issues)，中文英文都可以。

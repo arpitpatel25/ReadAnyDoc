@@ -183,6 +183,10 @@ Good to know:
 We checked this on 23 December 2026 by running Open WebUI's own loader code against the adapter, with a text PDF, a scan
 without a model key, an unknown file type and a wrong key. We did not run the whole Open WebUI app.
 
+[HaloWebUI](https://github.com/ztx888/HaloWebUI), which is built on Open WebUI, has the same external engine and works with
+the same adapter. Use that rather than its MinerU option, whose local mode sends no API key. We checked its loader code on
+25 December 2026 with a ready-made reading, a damaged file and a wrong key.
+
 ## LibreChat
 
 [LibreChat](https://github.com/danny-avila/LibreChat) can send files to any OCR service that answers in Mistral's OCR
@@ -521,6 +525,24 @@ Good to know:
 We checked this on 25 December 2026 by running the MinerU client code of llm-for-zotero v3.9.24 and DEEIX-Chat v0.4.6
 against the adapter, with a ready-made reading of a PDF, a 30 MB file and a wrong key. We did not run it inside Zotero, or
 run the whole chat app.
+
+## LaTeXSnipper
+
+[LaTeXSnipper](https://github.com/SakuraMathcraft/LaTeXSnipper) (desktop formula and page OCR) can use a local MinerU
+server as its external model, so it works with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way. In the external model settings, choose
+MinerU, then enter `http://127.0.0.1:8004` as the address and your `ADAPTER_KEY` as the API key. Leave the endpoints at
+`/file_parse` and `/health`.
+
+Good to know:
+
+- Raise the timeout from 60 to 300 seconds, the most it allows. Pages go to Claude on your own key by default and typically
+  take 20 to 50 seconds each, so send a few pages at a time.
+- Its connection test passes even with a wrong key, so test with a real page.
+- You get Markdown for the whole page. For a single cropped formula, its built-in recogniser is made for that.
+
+We checked this on 25 December 2026 by running LaTeXSnipper's own MinerU client code against the adapter, with a ready-made
+reading of a PDF, an image and a 30 MB file, plus a damaged file and a wrong key. We did not run the desktop app.
 
 ## Zotero AI Butler and DocuTranslate
 
