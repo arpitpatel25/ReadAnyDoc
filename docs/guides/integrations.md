@@ -268,6 +268,46 @@ Good to know:
 We checked this on 24 December 2026 by running both apps' own Docling client code against the adapter, with a text PDF, a
 scan without a model key, a damaged file and a wrong key. We did not run the whole apps.
 
+## haiku.rag and JamAIBase
+
+Both can send files to a Docling server, so the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way.
+
+[haiku.rag](https://github.com/ggozad/haiku.rag) (local-first RAG for Python), in `haiku.rag.yaml`:
+
+```yaml
+processing:
+  converter: docling-serve
+  chunker: docling-local                           # the default; the adapter does not split text into chunks
+providers:
+  docling_serve:
+    base_url: http://127.0.0.1:5001
+    api_key: choose-a-secret                       # same as ADAPTER_KEY
+```
+
+[JamAIBase](https://github.com/EmbeddedLLM/JamAIBase) (AI spreadsheets and knowledge tables), in its `.env`. It has no
+setting for a key, so the key goes inside the address:
+
+```bash
+OWL_DOCLING_URL=http://key:choose-a-secret@host.docker.internal:5001
+OWL_USE_VLM_OCR=false                              # otherwise it reads files with its own vision model instead
+```
+
+JamAIBase runs in Docker, so start the adapter with `HOST=0.0.0.0` on a network you trust.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. JamAIBase waits up
+  to 20 minutes for a file; raise `OWL_DOCLING_TIMEOUT_SEC` for long ones. haiku.rag waits until the file is done.
+- haiku.rag gets headings, tables and, for PDFs, the page and box of every block. JamAIBase gets Markdown.
+- PDF, Word, PowerPoint and Excel files work with both, and haiku.rag can also send images, CSV and text. HTML, EPUB and
+  LaTeX files are refused: with haiku.rag, use the `docling-local` converter for those.
+- When a file cannot be read, haiku.rag shows the reason. JamAIBase gets no text; the reason is in the adapter's log.
+
+We checked this on 25 December 2026 by running haiku.rag 0.118.1's converter and JamAIBase's own Docling client (main
+branch) against the adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not
+run the whole apps.
+
 ## RAGFlow
 
 [RAGFlow](https://github.com/infiniflow/ragflow) can parse PDFs with a
