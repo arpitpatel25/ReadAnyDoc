@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a self-hosted MinerU server (WeKnora, Dify, Zotero AI Butler, DocuTranslate).
+"""Use ReadAnyDoc in apps that can call a self-hosted MinerU server (Cherry Studio, OpenMAIC, WeKnora, Dify and others).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
@@ -87,6 +87,12 @@ async def file_parse(files: list[UploadFile], start_page_id: int = Form(0), end_
         [(stem, entry)] = result["results"].items()
         return Response(zipped(stem, entry), media_type="application/zip")
     return result
+
+
+@app.get("/health")
+async def health() -> dict:
+    """Cherry Studio asks this first. "healthy" is MinerU 2.x-3.x's word for it."""
+    return {"status": "healthy", "version": readanydoc.__version__}
 
 
 if __name__ == "__main__":

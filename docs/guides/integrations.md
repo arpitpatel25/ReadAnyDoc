@@ -468,6 +468,33 @@ We checked this on 24 December 2026 by running the MinerU client code of WeKnora
 against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. We did not run the whole
 apps.
 
+## Cherry Studio and OpenMAIC
+
+Both can send PDFs to your own MinerU server, so they work with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way.
+
+**[Cherry Studio](https://github.com/CherryHQ/cherry-studio)** (desktop AI client): in its file processing settings, under
+**Doc Parsing**, choose **Open MinerU**. Enter `http://127.0.0.1:8004` as the **API Base URL** and your `ADAPTER_KEY` as
+the **API Key**. If you downloaded the adapter before 25 December 2026, download it again: Cherry Studio needs its new health check.
+
+**[OpenMAIC](https://github.com/THU-MAIC/OpenMAIC)** (turns documents into AI classes): set these for the server, then
+choose MinerU to read PDFs.
+
+```bash
+PDF_MINERU_BASE_URL=http://127.0.0.1:8004          # from Docker: http://host.docker.internal:8004
+PDF_MINERU_API_KEY=your-ADAPTER_KEY
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. Try a short PDF
+  first.
+- You get the text, with tables as HTML. Figures are not returned as images, so OpenMAIC has none to put in a class.
+
+We checked this on 25 December 2026 by running the MinerU client code of Cherry Studio v2.2.11 and OpenMAIC v1.7.1 against
+the adapter, with a ready-made reading of a PDF and a wrong key, plus a damaged and a 30 MB file for Cherry Studio. We did
+not run the whole apps.
+
 ## Zotero AI Butler and DocuTranslate
 
 Two more apps that can use your own MinerU server also work with the adapter from the
