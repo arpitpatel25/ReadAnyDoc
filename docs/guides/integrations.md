@@ -674,6 +674,39 @@ Good to know:
 We checked this on 25 December 2026 by running LLM Wiki's own MinerU client (version 0.6.13) against the adapter, with a
 ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole app.
 
+## SAG
+
+[SAG](https://github.com/Zleap-AI/SAG) (an open-source knowledge base for people and agents) can send PDFs to a self-hosted
+MinerU 4 server. So it works with the adapter from the [section above](#weknora-and-dify-apps-that-call-mineru). Start it the
+same way, with `HOST=0.0.0.0` so SAG's container can reach it. If you downloaded the adapter before 26 December 2026, download
+it again: older copies do not know the requests SAG sends.
+
+In SAG's `.env`:
+
+```bash
+SAG_DOCUMENT_PARSER=auto
+SAG_MINERU_PROVIDER=self_hosted
+SAG_MINERU_BASE_URL=http://host.docker.internal:8004
+SAG_MINERU_API_KEY=your-ADAPTER_KEY
+SAG_MINERU_ALLOW_PRIVATE_BASE_URL=true                    # the adapter runs on your own machine or network
+```
+
+On Linux, also add `extra_hosts: ["host.docker.internal:host-gateway"]` to the `api` service in its `compose.yaml`. Then run
+`docker compose up -d` again. MinerU settings you saved in SAG earlier win over these lines.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. SAG waits 5 minutes
+  for a PDF. For longer ones, add `SAG_MINERU_POLL_TIMEOUT: 3600` to the `api` service's `environment` in `compose.yaml`: its
+  `compose.yaml` does not pass that setting on from `.env`.
+- After any error, such as a wrong key or the time limit, SAG reads the PDF with its own MarkItDown instead and carries on. If
+  a scan fails or tables look flat, check the adapter's log.
+- SAG sends only PDFs here, not images or Office files. Headings come back with their page. Figures are not returned as images.
+
+We checked this on 26 December 2026 by running SAG's own document preparation code against the adapter, with a ready-made
+reading of a PDF with a table, a real reading of a PDF's own text, a damaged file and a wrong key. No page was read by a model,
+and we did not run the whole app.
+
 ## Knowhere
 
 [Knowhere](https://github.com/Ontos-AI/knowhere) (turns documents into chunks for AI agents) can take the text of PDF pages
