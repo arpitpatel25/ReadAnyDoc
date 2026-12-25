@@ -526,6 +526,32 @@ Good to know:
 We checked this on 25 December 2026 by running Banana Slides' own file parser (main branch) against the adapter, with a
 ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole app.
 
+## LandPPT
+
+[LandPPT](https://github.com/sligter/LandPPT) (makes slide decks from your documents) can read PDFs through MinerU's hosted
+service, and lets you change that address. So it works with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way. If you downloaded the adapter before
+26 December 2026, download it again: LandPPT needs its new upload requests.
+
+In LandPPT's AI settings, open the MinerU section and fill in **MinerU API Key** and **MinerU API Base URL**. Or set the
+same values in its `.env`:
+
+```bash
+MINERU_API_KEY=your-ADAPTER_KEY
+MINERU_BASE_URL=http://127.0.0.1:8004/api/v4       # from Docker: http://host.docker.internal:8004/api/v4
+```
+
+Good to know:
+
+- When you create a deck, set PDF 处理方式 (PDF processing) to 高质量 · Mineru (`magic_pdf`).
+- It stops waiting after 5 minutes and then reads the PDF with its own basic reader (PyPDF2 or MarkItDown), noting that
+  only in its log. Pages go to Claude on your own key by default and typically take 20 to 50 seconds each, so use it for
+  short PDFs.
+- You get the text, with tables as HTML. Figures are not returned as images.
+
+We checked this on 25 December 2026 by running LandPPT's own MinerU client (version 0.6.0) against the adapter, with a
+ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole app.
+
 ## MemoryBear and Bisheng
 
 Both can send PDFs to your own MinerU server, so they work with the adapter from the
