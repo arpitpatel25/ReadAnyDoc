@@ -336,6 +336,32 @@ We checked this on 26 December 2026 by running version 0.279.0's own Docling cli
 readings of an image and a PDF, a damaged file and a missing key. No page was read by a model, and we did not run the whole
 server.
 
+## docling-graph
+
+[docling-graph](https://github.com/docling-project/docling-graph) (turns documents into knowledge graphs) can leave the
+document reading to a Docling server. The adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way, then:
+
+```bash
+export DOCLING_SERVE_URL=http://127.0.0.1:5001
+export DOCLING_SERVE_API_KEY=choose-a-secret                 # same as ADAPTER_KEY
+docling-graph convert report.pdf --template "templates.Report"
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. docling-graph waits 5
+  minutes for a file. For longer ones, set `docling_serve_timeout` in `PipelineConfig`, or `docling: serve: timeout:` in
+  `config.yaml`, in seconds.
+- Only the reading moves to the adapter. docling-graph still calls its own language model to build the graph.
+- It gets headings, text and tables with their rows and columns. For PDFs, each one also has its page and box.
+- Give it files on disk. A web address as the source is refused. With `backend="vlm"` it reads files itself and never calls the
+  adapter.
+
+We checked this on 26 December 2026 by running docling-graph's own Docling client (main branch, docling-slim 2.159.2) against the
+adapter, with a ready-made reading of a PDF with a table, real readings of PDFs with their own text and a Word file, a damaged
+file and a wrong key. No page was read by a model, and we did not build a graph.
+
 ## RAGFlow
 
 [RAGFlow](https://github.com/infiniflow/ragflow) can parse PDFs with a
