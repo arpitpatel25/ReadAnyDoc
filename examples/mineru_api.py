@@ -9,9 +9,10 @@ Then give the app http://127.0.0.1:8004 as its self-hosted MinerU address and AD
 If the app has no field for a key, put it in the address: http://key:choose-a-secret@127.0.0.1:8004
 
 This answers POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes, as JSON or, when
-asked, as a zip file. It also answers MinerU 3's POST /tasks, which reads the file while the app checks back. Tasks are
-kept in memory: the last 50 finished ones, until the adapter stops. There is no /v1/health here on purpose: its absence
-tells the app to use these older requests. Images are not returned.
+asked, as a zip file. It also answers MinerU 3's POST /tasks, which reads the file while the app checks back, and the
+upload requests of the hosted MinerU API (/api/v4), for apps that let you change that address. Tasks are kept in memory:
+the last 50 finished ones, until the adapter stops. There is no /v1/health here on purpose: its absence tells the app to
+use these older requests. Images are not returned.
 """
 
 import asyncio
@@ -27,7 +28,7 @@ import zipfile
 from pathlib import Path
 
 import uvicorn
-from fastapi import Depends, FastAPI, Form, Header, HTTPException, Response, UploadFile
+from fastapi import Body, Depends, FastAPI, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
@@ -40,6 +41,8 @@ LAST_PAGE = 99999  # what MinerU clients send for "to the end"
 KEPT = 50  # finished tasks to remember
 app = FastAPI()
 tasks: dict[str, tuple[asyncio.Task, bool]] = {}  # id -> (the reading, whether the app wants a zip)
+batches: dict[str, dict[str, str]] = {}  # hosted-style batch id -> {task id: file name}
+waiting: dict[str, str] = {}  # task id -> name of a file that is not uploaded yet
 
 
 def check_key(authorization: str = Header("")) -> None:
@@ -82,12 +85,13 @@ def read(data: bytes, filename: str, pages: list[int] | None) -> dict:
             "results": {Path(filename).stem: entry}}
 
 
-def zipped(name: str, entry: dict) -> bytes:
-    """The layout of MinerU's own zip: a folder named after the file."""
+def zipped(name: str, entry: dict, folder: str | None = None) -> bytes:
+    """The layout of MinerU's own zip: a folder named after the file. The hosted API has full.md and no folder."""
+    path = f"{name}/" if folder is None else folder
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr(f"{name}/{name}.md", entry["md_content"])
-        z.writestr(f"{name}/{name}_content_list.json", json.dumps(entry["content_list"], ensure_ascii=False))
+        z.writestr(f"{path}{name}.md", entry["md_content"])
+        z.writestr(f"{path}{name}_content_list.json", json.dumps(entry["content_list"], ensure_ascii=False))
     return buffer.getvalue()
 
 
@@ -129,14 +133,18 @@ def progress(task_id: str) -> dict:
     return {"task_id": task_id, "status": status, "backend": "readanydoc", "error": error}
 
 
+def start(task_id: str, arguments: tuple[bytes, str, list[int] | None], as_zip: bool = False) -> None:
+    for old in [i for i, (task, _) in tasks.items() if task.done()][:-KEPT]:
+        del tasks[old]
+    tasks[task_id] = asyncio.create_task(run_in_threadpool(read, *arguments)), as_zip
+
+
 @app.post("/tasks", status_code=202, dependencies=[Depends(check_key)])
 async def submit(files: list[UploadFile], start_page_id: int = Form(0), end_page_id: int = Form(LAST_PAGE),
                  response_format_zip: bool = Form(False)) -> dict:
     arguments = await job(files, start_page_id, end_page_id)
-    for old in [i for i, (task, _) in tasks.items() if task.done()][:-KEPT]:
-        del tasks[old]
     task_id = str(uuid.uuid4())
-    tasks[task_id] = asyncio.create_task(run_in_threadpool(read, *arguments)), response_format_zip
+    start(task_id, arguments, response_format_zip)
     return progress(task_id)
 
 
@@ -152,6 +160,58 @@ async def task_result(task_id: str) -> dict | Response:
         return JSONResponse(now, 409 if now["status"] == "failed" else 202)
     task, as_zip = tasks[task_id]
     return answer(task.result(), as_zip)
+
+
+# The hosted MinerU API: ask for an upload address, PUT the file there, check back, download a zip. The upload and
+# download addresses carry no key, as in the real one: the random id in them is the secret.
+@app.post("/api/v4/file-urls/batch", dependencies=[Depends(check_key)])
+async def upload_addresses(request: Request, files: list[dict] = Body(embed=True)) -> dict:
+    if any(f.get("page_ranges") for f in files):
+        return {"code": -1, "msg": "page_ranges is not supported here, send the whole file", "data": None}
+    for old in list(batches)[:-10 * KEPT]:
+        for task_id in batches.pop(old):
+            waiting.pop(task_id, None)
+    batch_id = str(uuid.uuid4())
+    batches[batch_id] = {str(uuid.uuid4()): Path(str(f.get("name") or "document")).name for f in files}
+    waiting.update(batches[batch_id])
+    urls = [str(request.url_for("upload", task_id=i)) for i in batches[batch_id]]
+    return {"code": 0, "msg": "ok", "data": {"batch_id": batch_id, "file_urls": urls}}
+
+
+@app.put("/upload/{task_id}")
+async def upload(task_id: str, request: Request) -> dict:
+    data = await request.body()
+    if task_id not in waiting:
+        raise HTTPException(404, "Unknown or used upload address")
+    start(task_id, (data, waiting.pop(task_id), None))
+    return {}
+
+
+@app.get("/api/v4/extract-results/batch/{batch_id}", dependencies=[Depends(check_key)])
+async def batch_status(batch_id: str, request: Request) -> dict:
+    if batch_id not in batches:
+        return {"code": -60012, "msg": "batch not found", "data": None}
+    found = []
+    for task_id, name in batches[batch_id].items():
+        item = {"file_name": name, "state": "waiting-file", "err_msg": "", "full_zip_url": ""}
+        if task_id in tasks:
+            now = progress(task_id)
+            item["state"] = {"processing": "running", "completed": "done"}.get(now["status"], "failed")
+            item["err_msg"] = now["error"] or ""
+            if item["state"] == "done":
+                item["full_zip_url"] = str(request.url_for("download", task_id=task_id))
+        elif task_id not in waiting:
+            item |= {"state": "failed", "err_msg": "this result is no longer kept"}
+        found.append(item)
+    return {"code": 0, "msg": "ok", "data": {"batch_id": batch_id, "extract_result": found}}
+
+
+@app.get("/download/{task_id}.zip", response_model=None)
+async def download(task_id: str) -> Response:
+    if progress(task_id)["status"] != "completed":
+        raise HTTPException(404, "Not ready")
+    [entry] = tasks[task_id][0].result()["results"].values()
+    return Response(zipped("full", entry, folder=""), media_type="application/zip")
 
 
 @app.get("/health")
