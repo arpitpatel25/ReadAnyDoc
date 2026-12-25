@@ -465,8 +465,8 @@ Good to know:
 - You get Markdown plus the page and position of each block, so WeKnora can point back to the source page. Images are not
   returned, and MinerU's own settings (backend, language, formulas) have no effect.
 - A file that cannot be read fails with the reason.
-- The adapter answers the `/file_parse` request of MinerU 1.x to 3.x, as JSON or as a zip file. Apps that only speak
-  MinerU 4's newer API will not work with it.
+- The adapter answers the `/file_parse` request of MinerU 1.x to 3.x, as JSON or as a zip file, and the `/tasks` requests
+  of MinerU 3. Apps that only speak MinerU 4's newer API will not work with it.
 
 We checked this on 24 December 2026 by running the MinerU client code of WeKnora v0.9.1 and of Dify's plugin 0.7.1
 against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. We did not run the whole
@@ -505,6 +505,46 @@ Good to know:
 We checked this on 25 December 2026 by running the PDF parser and startup check from the installed OpenViking 0.6.0 package
 against the adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file, a wrong key and no key. We did not
 run the whole server.
+
+## MemoryBear and Bisheng
+
+Both can send PDFs to your own MinerU server, so they work with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way. If you downloaded the adapter before
+26 December 2026, download it again: MemoryBear needs its new task requests, and Bisheng loses tables without the newer one.
+
+**[MemoryBear](https://github.com/SuanmoSuanyangTechnology/MemoryBear)** (memory platform for AI agents): it has no field
+for a key, so put your `ADAPTER_KEY` inside the address. Set this wherever MemoryBear reads its settings, because its own
+default is a public server. Then choose MinerU as the PDF parser for your knowledge base.
+
+```bash
+MINERU_V3_APISERVER=http://key:your-ADAPTER_KEY@127.0.0.1:8004   # from Docker: @host.docker.internal:8004
+```
+
+**[Bisheng](https://github.com/dataelement/bisheng)** (platform for building AI apps at work): in the system configuration,
+choose the older MinerU option, not MinerU V4, and raise its timeout from 60 seconds.
+
+```yaml
+knowledges:
+  loader_provider: mineru
+  mineru:
+    url: http://127.0.0.1:8004/file_parse
+    timeout: 3600
+    headers:
+      Authorization: Bearer your-ADAPTER_KEY
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. MemoryBear stops
+  waiting after 30 minutes; raise `MINERU_V3_POLL_TIMEOUT_SECONDS` for long files.
+- In MemoryBear the address, key included, can show up in error messages. Pick a key you use nowhere else, made of letters
+  and digits.
+- In Bisheng the page numbers are right, but the highlighted spot on a page can be off, because this output gives positions
+  on a 0 to 1000 scale.
+- You get the text, with tables as HTML. Figures are not returned as images.
+
+We checked this on 25 December 2026 by running the MinerU client code of MemoryBear v0.5.10 and Bisheng v3.1.3 against the
+adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole apps.
 
 ## Cherry Studio and OpenMAIC
 
