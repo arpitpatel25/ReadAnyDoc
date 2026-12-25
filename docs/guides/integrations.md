@@ -495,6 +495,33 @@ We checked this on 25 December 2026 by running the MinerU client code of Cherry 
 the adapter, with a ready-made reading of a PDF and a wrong key, plus a damaged and a 30 MB file for Cherry Studio. We did
 not run the whole apps.
 
+## llm-for-zotero and DEEIX-Chat
+
+Both can use your own MinerU server, so they work with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way.
+
+**[llm-for-zotero](https://github.com/yilewang/llm-for-zotero)** (chat with your papers inside Zotero): in the plugin's
+**MinerU** settings, check **Enable MinerU** and **Use local MinerU server**. Set **Local API Base URL** to
+`http://127.0.0.1:8004` and **Local service API key** to your `ADAPTER_KEY`. The backend you pick there changes nothing:
+ReadAnyDoc reads the pages.
+
+**[DEEIX-Chat](https://github.com/DEEIX-AI/DEEIX-Chat)** (self-hosted AI chat): in the admin file settings, set
+**MinerU service type** to **Self-hosted** and **MinerU service URL** to the adapter's address (from Docker:
+`http://host.docker.internal:8004`). Use your `ADAPTER_KEY` as the token, and raise the timeout from 180 to 600 seconds,
+the most it allows. Its connection check
+passes even with a wrong key, so test with a real file.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. llm-for-zotero
+  sets no time limit, but DEEIX-Chat gives up after its timeout, so use it for short files.
+- You get the text, with tables as HTML. Figures are not returned as images, so llm-for-zotero cannot show or interpret
+  them from this output.
+
+We checked this on 25 December 2026 by running the MinerU client code of llm-for-zotero v3.9.24 and DEEIX-Chat v0.4.6
+against the adapter, with a ready-made reading of a PDF, a 30 MB file and a wrong key. We did not run it inside Zotero, or
+run the whole chat app.
+
 ## Zotero AI Butler and DocuTranslate
 
 Two more apps that can use your own MinerU server also work with the adapter from the
