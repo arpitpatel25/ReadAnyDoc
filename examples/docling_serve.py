@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a Docling server (RAGFlow, OpenRAG, Papra, Haystack, trpc-agent-go and others).
+"""Use ReadAnyDoc in apps that can call a Docling server (RAGFlow, OGX, OpenRAG, Papra, Haystack and others).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
@@ -10,13 +10,14 @@ Then give the app http://127.0.0.1:5001 as its Docling address and ADAPTER_KEY a
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
 /v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go), POST /v1/convert/source with the file inside (RAGFlow),
 and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the JSON document has the page box of
-every block.
+every block. The two /file requests can also return the text already split into chunks, as a zip file (OGX).
 Jobs are kept in memory. Files given as a web address are refused.
 """
 
 import base64
 import hmac
 import io
+import json
 import logging
 import os
 import re
@@ -28,7 +29,7 @@ from pathlib import Path
 
 import pypdfium2
 import uvicorn
-from fastapi import Depends, FastAPI, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, Form, Header, HTTPException, Response, UploadFile
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
@@ -130,6 +131,55 @@ def is_xlsx(data: bytes) -> bool:
         return False
 
 
+def chunk_lines(result: readanydoc.ParseResult, filename: str) -> str:
+    """One JSON object per chunk, in the shape of docling-serve's .chunks.jsonl."""
+    lines, headings = [], {}
+    for chunk in result.raw["result"]["chunks"]:
+        for block in chunk["blocks"]:
+            if block["type"] in ("Title", "Section Header"):
+                if block["type"] == "Title":
+                    headings.clear()
+                headings[block["type"]] = re.sub(r"^#+\s+", "", block["content"])
+        if chunk["content"].strip():
+            pages = sorted({b["bbox"]["page"] for b in chunk["blocks"] if b.get("bbox")})
+            lines.append(json.dumps({"filename": filename, "chunk_index": len(lines), "text": chunk["content"],
+                                     "headings": list(headings.values()) or None, "page_numbers": pages or None,
+                                     "doc_items": []}, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def convert_to_chunks(data: bytes, filename: str, max_tokens: int) -> bytes:
+    """A zip with the chunks. About 3 characters count as a token, so chunks stay under the limit; tables stay whole."""
+    chunking = {"chunk_mode": "variable", "chunk_size": max_tokens * 3}
+    options = {"retrieval": {"chunking": chunking, "filter_blocks": ["Header", "Footer", "Page Number"]}}
+    result = readanydoc.parse(data, filename=filename, options=options)
+    for warning in result.warnings:
+        log.warning("%s: %s", filename, warning)
+    if not (lines := chunk_lines(result, filename)):
+        raise IntakeError("No text could be read. " + " ".join(result.warnings[-2:]))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{Path(filename).stem}.chunks.jsonl", lines)
+    return buffer.getvalue()
+
+
+def chunk_limit(to_formats: list[str], target_type: str, chunking_options: str) -> int | None:
+    """The size limit in tokens when the app wants chunks, None when it wants the document."""
+    if target_type not in ("inbody", "zip"):  # Docling's own client asks for presigned_url first, then for inbody
+        raise HTTPException(422, f"target_type {target_type} is not allowed")
+    if "chunks" not in to_formats:
+        return None
+    if to_formats != ["chunks"] or target_type != "zip":
+        raise HTTPException(422, "Chunks come alone and as a zip: set to_formats to chunks and target_type to zip")
+    try:
+        limit = int(json.loads(chunking_options or "{}").get("max_tokens") or 512)
+    except (ValueError, TypeError, AttributeError):
+        limit = 0
+    if limit < 1:
+        raise HTTPException(422, "chunking_options is not valid")
+    return limit
+
+
 def convert(data: bytes, filename: str, positions: bool = False) -> dict:
     if not Path(filename).suffix and is_xlsx(data):  # trpc-agent-go calls every file "document"
         filename += ".xlsx"
@@ -157,11 +207,18 @@ def failure(filename: str, reason: str) -> dict:
             "processing_time": 0}
 
 
-@app.post("/v1/convert/file", dependencies=[Depends(check_key)])
-async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["md"])) -> dict:
-    if len(files) != 1 or not {"md", "json"} & set(to_formats):
-        raise HTTPException(422, "Send one file and ask for md or json; this adapter returns no other format")
+@app.post("/v1/convert/file", response_model=None, dependencies=[Depends(check_key)])
+async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["md"]), target_type: str = Form("inbody"),
+                       chunking_options: str = Form("")) -> dict | Response:
+    if len(files) != 1 or not {"md", "json", "chunks"} & set(to_formats):
+        raise HTTPException(422, "Send one file and ask for md, json or chunks; this adapter returns no other format")
     name = Path(files[0].filename or "").name
+    if limit := chunk_limit(to_formats, target_type, chunking_options):
+        try:
+            content = await run_in_threadpool(convert_to_chunks, await files[0].read(), name, limit)
+        except IntakeError as e:
+            raise HTTPException(422, str(e))
+        return Response(content, media_type="application/zip")
     return await run_in_threadpool(convert, await files[0].read(), name, "json" in to_formats)
 
 
@@ -180,11 +237,15 @@ async def convert_source(request: SourceRequest) -> dict:
 
 
 @app.post("/v1/convert/file/async", dependencies=[Depends(check_key)])
-async def convert_file_async(files: list[UploadFile]) -> dict:
+async def convert_file_async(files: list[UploadFile], to_formats: list[str] = Form(["md"]),
+                             target_type: str = Form("inbody"), chunking_options: str = Form("")) -> dict:
     if len(files) != 1:
         raise HTTPException(422, "Send one file")
+    limit = chunk_limit(to_formats, target_type, chunking_options)
     task_id = str(uuid.uuid4())
-    jobs[task_id] = workers.submit(convert, await files[0].read(), Path(files[0].filename or "").name, True)
+    data, name = await files[0].read(), Path(files[0].filename or "").name
+    jobs[task_id] = workers.submit(convert_to_chunks, data, name, limit) if limit else workers.submit(
+        convert, data, name, True)
     while len(jobs) > KEPT_JOBS:
         jobs.popitem(last=False)[1].cancel()
     return task_status(task_id)
@@ -195,11 +256,15 @@ async def poll(task_id: str) -> dict:
     return task_status(task_id)
 
 
-@app.get("/v1/result/{task_id}", dependencies=[Depends(check_key)])
-async def job_result(task_id: str) -> dict:
-    if task_status(task_id)["task_status"] != "success":
+@app.get("/v1/result/{task_id}", response_model=None, dependencies=[Depends(check_key)])
+async def job_result(task_id: str) -> dict | Response:
+    status = task_status(task_id)
+    if status["task_status"] == "failure":
+        raise HTTPException(422, status["error_message"])
+    if status["task_status"] != "success":
         raise HTTPException(404, "No result for this task")
-    return jobs[task_id].result()
+    result = jobs[task_id].result()
+    return Response(result, media_type="application/zip") if isinstance(result, bytes) else result
 
 
 def task_status(task_id: str) -> dict:
