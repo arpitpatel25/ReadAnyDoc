@@ -251,10 +251,11 @@ Open WebUI can use ReadAnyDoc as its document parser through a one-file adapter:
 Docling server for Markdown can use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#papra-and-deeptutor-apps-that-call-docling)). RAGFlow
 ([setup](https://readanydoc.com/docs/guides/integrations/#ragflow)), OpenRAG
-([setup](https://readanydoc.com/docs/guides/integrations/#openrag)), RuoYi-Vue-Pro
+([setup](https://readanydoc.com/docs/guides/integrations/#openrag)), RuoYi-Vue-Pro and yudao-cloud
 ([setup](https://readanydoc.com/docs/guides/integrations/#ruoyi-vue-pro)), Tencent's trpc-agent-go
 ([setup](https://readanydoc.com/docs/guides/integrations/#trpc-agent-go)), OGX
-([setup](https://readanydoc.com/docs/guides/integrations/#ogx)), haiku.rag and JamAIBase
+([setup](https://readanydoc.com/docs/guides/integrations/#ogx)), opendataloader-pdf
+([setup](https://readanydoc.com/docs/guides/integrations/#opendataloader-pdf)), haiku.rag and JamAIBase
 ([setup](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)) and Haystack's `DoclingServeConverter`
 ([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing

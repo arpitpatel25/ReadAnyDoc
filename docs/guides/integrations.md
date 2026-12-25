@@ -414,6 +414,34 @@ We checked this on 25 December 2026 by running the Docling client code from Open
 ready-made reading of a PDF and a Word file, a damaged file, a crash during reading, and a missing and a wrong key. We did
 not run the whole OpenRAG app.
 
+## opendataloader-pdf
+
+[opendataloader-pdf](https://github.com/opendataloader-project/opendataloader-pdf) converts PDFs on your computer, and can send
+the hard pages (tables, scans) to a Docling server. The adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way. If
+you downloaded the adapter before 26 December 2026, download it again: it could not read single pages before.
+
+```bash
+opendataloader-pdf report.pdf -o out -f markdown,json \
+  --hybrid docling-fast \
+  --hybrid-chunk-size 1 \
+  --hybrid-url http://127.0.0.1:5001/key/choose-a-secret     # the last part is your ADAPTER_KEY
+```
+
+Good to know:
+
+- By default the tool picks the pages to send, and reads the rest itself for free. Add `--hybrid-mode full` to send every
+  page. `--hybrid-chunk-size 1` makes sure you don't pay for the pages in between.
+- Where the PDF has its own text, the tool keeps that text and takes the layout and tables from ReadAnyDoc. On scanned pages
+  the text is ReadAnyDoc's too.
+- The pages it sends go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. The tool
+  waits as long as it takes.
+- If a page fails, the run stops with an error. With `--hybrid-fallback` the tool reads that page itself instead.
+- The key is part of the address here, so it can show up in your shell history. The adapter keeps it out of its own log.
+
+We checked this on 25 December 2026 with opendataloader-pdf 2.7.0: a PDF with tables, a two-page scan and a wrong key, with
+ready-made readings in place of a model. We have not measured whether the result is more accurate than with Docling.
+
 ## RuoYi-Vue-Pro
 
 [RuoYi-Vue-Pro](https://github.com/YunaiV/ruoyi-vue-pro) (芋道) can read knowledge-base files with a Docling server. The same
@@ -439,6 +467,8 @@ Good to know:
 - You get Markdown with tables and the page count. Images in the file are not returned.
 - We have not measured accuracy on Chinese documents.
 - The Docling option is on RuoYi's main branch, after the v2026.11 release.
+- [yudao-cloud](https://github.com/YunaiV/yudao-cloud), the microservice edition, has the same Docling client and the same
+  settings. They are in `application.yaml` of its AI server module.
 
 We checked this on 25 December 2026 by running RuoYi's own Docling client and result parser against the adapter, with a
 ready-made reading of a PDF, a damaged file and a wrong key. We did not run the whole app.
