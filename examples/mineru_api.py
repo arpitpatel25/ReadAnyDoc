@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that can call a self-hosted MinerU server (Cherry Studio, OpenMAIC, WeKnora, Dify and others).
+"""Use ReadAnyDoc in apps that can call a self-hosted MinerU server (OpenViking, Cherry Studio, WeKnora, Dify, more).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default
@@ -6,12 +6,15 @@
     python examples/mineru_api.py           # http://127.0.0.1:8004
 
 Then give the app http://127.0.0.1:8004 as its self-hosted MinerU address and ADAPTER_KEY as the API key.
+If the app has no field for a key, put it in the address: http://key:choose-a-secret@127.0.0.1:8004
 
 This answers one request, POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes,
 as JSON or, when asked, as a zip file. There is no /v1/health here on purpose: its absence tells the app to use this
 older request. Images are not returned.
 """
 
+import base64
+import binascii
 import hmac
 import io
 import json
@@ -34,7 +37,15 @@ app = FastAPI()
 
 
 def check_key(authorization: str = Header("")) -> None:
-    if not hmac.compare_digest(authorization.encode(), f"Bearer {KEY}".encode()):
+    scheme, _, sent = authorization.partition(" ")
+    if scheme == "Basic":  # what a client sends for http://key:SECRET@host
+        try:
+            sent = base64.b64decode(sent, validate=True).decode().partition(":")[2]
+        except (binascii.Error, UnicodeDecodeError):
+            sent = ""
+    elif scheme != "Bearer":
+        sent = ""
+    if not KEY or not hmac.compare_digest(sent.encode(), KEY.encode()):
         raise HTTPException(401, "Wrong or missing API key")
 
 
@@ -59,7 +70,8 @@ def read(data: bytes, filename: str, pages: list[int] | None) -> dict:
         raise HTTPException(422, "No text could be read. " + " ".join(result.warnings[-2:]))
     content = [layout(b, pages[0] - 1 if pages else 0) for b in result.blocks if b.content]
     entry = {"md_content": result.markdown, "content_list": content, "images": {}}
-    return {"backend": "readanydoc", "version": readanydoc.__version__, "results": {Path(filename).stem: entry}}
+    return {"status": "completed", "backend": "readanydoc", "version": readanydoc.__version__,
+            "results": {Path(filename).stem: entry}}
 
 
 def zipped(name: str, entry: dict) -> bytes:
@@ -91,8 +103,8 @@ async def file_parse(files: list[UploadFile], start_page_id: int = Form(0), end_
 
 @app.get("/health")
 async def health() -> dict:
-    """Cherry Studio asks this first. "healthy" is MinerU 2.x-3.x's word for it."""
-    return {"status": "healthy", "version": readanydoc.__version__}
+    """Cherry Studio and OpenViking ask this first. The words, and protocol 1, are MinerU 3.0's."""
+    return {"status": "healthy", "protocol_version": 1, "version": readanydoc.__version__}
 
 
 if __name__ == "__main__":
