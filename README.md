@@ -265,6 +265,7 @@ can use [examples/mineru_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob
 ([setup](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)), and so can
 OpenViking ([setup](https://readanydoc.com/docs/guides/integrations/#openviking)),
 LLM Wiki ([setup](https://readanydoc.com/docs/guides/integrations/#llm-wiki)),
+SAG ([setup](https://readanydoc.com/docs/guides/integrations/#sag)),
 Knowhere ([setup](https://readanydoc.com/docs/guides/integrations/#knowhere)),
 Banana Slides ([setup](https://readanydoc.com/docs/guides/integrations/#banana-slides)),
 LandPPT ([setup](https://readanydoc.com/docs/guides/integrations/#landppt)),

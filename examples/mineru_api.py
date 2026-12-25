@@ -10,9 +10,10 @@ If the app has no field for a key, put it in the address: http://key:choose-a-se
 
 This answers POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes, as JSON or, when
 asked, as a zip file. It also answers MinerU 3's POST /tasks, which reads the file while the app checks back, and the
-upload requests of the hosted MinerU API (/api/v4), for apps that let you change that address. Tasks are kept in memory:
-the last 50 finished ones, until the adapter stops. There is no /v1/health here on purpose: its absence tells the app to
-use these older requests. Images are not returned.
+upload requests of the hosted MinerU API (/api/v4), for apps that let you change that address, and the upload and job
+requests of MinerU 4.0 (/v1), for apps that know nothing older. Tasks are kept in memory: the last 50 finished ones,
+until the adapter stops. There is no /v1/health here on purpose: its absence tells apps that know both to use the older
+requests. Images are not returned.
 """
 
 import asyncio
@@ -23,6 +24,7 @@ import io
 import json
 import logging
 import os
+import re
 import uuid
 import zipfile
 from pathlib import Path
@@ -43,6 +45,7 @@ app = FastAPI()
 tasks: dict[str, tuple[asyncio.Task, bool]] = {}  # id -> (the reading, whether the app wants a zip)
 batches: dict[str, dict[str, str]] = {}  # hosted-style batch id -> {task id: file name}
 waiting: dict[str, str] = {}  # task id -> name of a file that is not uploaded yet
+uploads: dict[str, tuple[str, bytes | None]] = {}  # /v1 file id -> name and contents, until a job reads it
 
 
 def check_key(authorization: str = Header("")) -> None:
@@ -232,6 +235,80 @@ async def download(task_id: str) -> Response:
         raise HTTPException(404, "Not ready")
     [entry] = tasks[task_id][0].result()["results"].values()
     return Response(zipped("full", entry, folder=""), media_type="application/zip")
+
+
+# MinerU 4.0: ask for an upload address, PUT the file there, start a job, check back, download a zip.
+@app.post("/v1/uploads", dependencies=[Depends(check_key)])
+async def v1_upload(request: Request, filename: str = Body(embed=True)) -> dict:
+    for old in list(uploads)[:-KEPT]:
+        del uploads[old]
+    file_id = str(uuid.uuid4())
+    uploads[file_id] = Path(filename).name or "document", None
+    return {"id": file_id, "object": "upload", "status": "pending", "upload_method": "PUT", "upload_headers": {},
+            "upload_url": str(request.url_for("v1_content", file_id=file_id)), "file": None}
+
+
+def uploaded(file_id: str) -> tuple[str, bytes | None]:
+    if file_id not in uploads:
+        raise HTTPException(404, "Unknown file, or already read: upload it again")
+    return uploads[file_id]
+
+
+@app.put("/v1/uploads/{file_id}/content", dependencies=[Depends(check_key)])
+async def v1_content(file_id: str, request: Request) -> dict:
+    name, _ = uploaded(file_id)
+    uploads[file_id] = name, await request.body()
+    return {}
+
+
+@app.post("/v1/uploads/{file_id}/complete", dependencies=[Depends(check_key)])
+async def v1_complete(file_id: str) -> dict:
+    name, data = uploaded(file_id)
+    if data is None:
+        raise HTTPException(409, "The file has not been uploaded yet")
+    return {"id": file_id, "object": "upload", "status": "completed",
+            "file": {"id": file_id, "filename": name, "bytes": len(data)}}
+
+
+def v1_progress(job_id: str) -> dict:
+    now = progress(job_id)
+    status = "running" if now["status"] == "processing" else now["status"]
+    done = {"zip": {"file_id": job_id}} if status == "completed" else None
+    error = {"code": "parse_failed", "message": now["error"]} if status == "failed" else None
+    return {"job_id": job_id, "status": status, "output_formats": ["zip"],
+            "files": [{"status": status, "output_files": done, "error": error}]}
+
+
+@app.post("/v1/parse/jobs", status_code=202, dependencies=[Depends(check_key)])
+async def v1_job(files: list[dict] = Body(), output_formats: list[str] = Body(["zip"])) -> dict:
+    if len(files) != 1 or files[0].get("page_range") or output_formats != ["zip"]:
+        raise HTTPException(400, "Send one whole file and ask for zip")
+    file_id = str((files[0].get("source") or {}).get("file_id"))
+    name, data = uploaded(file_id)
+    if data is None:
+        raise HTTPException(409, "The file has not been uploaded yet")
+    del uploads[file_id]
+    job_id = str(uuid.uuid4())
+    start(job_id, (data, name, None))
+    return v1_progress(job_id)
+
+
+@app.get("/v1/parse/jobs/{job_id}", dependencies=[Depends(check_key)])
+async def v1_job_status(job_id: str) -> dict:
+    return v1_progress(job_id)
+
+
+@app.get("/v1/files/{job_id}/content", response_model=None, dependencies=[Depends(check_key)])
+async def v1_file(job_id: str) -> Response:
+    if progress(job_id)["status"] != "completed":
+        raise HTTPException(404, "Not ready")
+    [entry] = tasks[job_id][0].result()["results"].values()
+    levels = {text.strip(): len(marks) for marks, text in re.findall(r"^(#{1,6}) +(.+)$", entry["md_content"], re.M)}
+    content = []
+    for item in entry["content_list"]:  # apps take headings and their pages from this
+        text = item.get("text", "").lstrip("# ").strip()
+        content.append(item | {"text": text, "text_level": levels[text]} if text in levels else item)
+    return Response(zipped("markdown", entry | {"content_list": content}, folder=""), media_type="application/zip")
 
 
 @app.get("/health")
