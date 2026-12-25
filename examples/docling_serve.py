@@ -6,12 +6,14 @@
     python examples/docling_serve.py        # http://127.0.0.1:5001
 
 Then give the app http://127.0.0.1:5001 as its Docling address and ADAPTER_KEY as the Docling API key.
+If the app has no field for a key, put it in the address: http://key:choose-a-secret@127.0.0.1:5001, or
+http://127.0.0.1:5001/key/choose-a-secret when the app ignores that form.
 
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
-/v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go), POST /v1/convert/source with the file inside (RAGFlow),
-and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the JSON document has the page box of
+/v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the file
+inside (RAGFlow), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the JSON document has the page box of
 every block. The two /file requests can also return the text already split into chunks, as a zip file (OGX).
-Jobs are kept in memory. Files given as a web address are refused.
+page_ranges ("3-5") reads only those pages. Jobs are kept in memory. Files given as a web address are refused.
 """
 
 import base64
@@ -29,7 +31,7 @@ from pathlib import Path
 
 import pypdfium2
 import uvicorn
-from fastapi import Depends, FastAPI, Form, Header, HTTPException, Response, UploadFile
+from fastapi import Depends, FastAPI, Form, Header, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
@@ -57,6 +59,15 @@ class SourceRequest(BaseModel):
     options: dict = {}
 
 
+@app.middleware("http")
+async def key_in_path(request: Request, call_next):
+    """/key/SECRET/v1/... is /v1/... with that key. The path is rewritten, so the key stays out of the access log."""
+    if m := re.fullmatch(r"/key/([^/]+)(/.*)", request.scope["path"]):
+        request.scope["path"], request.scope["raw_path"] = m[2], m[2].encode()
+        request.scope["headers"] = [*request.scope["headers"], (b"x-api-key", m[1].encode())]
+    return await call_next(request)
+
+
 def check_key(x_api_key: str = Header(""), authorization: str = Header("")) -> None:
     sent = x_api_key or authorization.removeprefix("Bearer ")
     if authorization.startswith("Basic "):  # from an address like http://key:ADAPTER_KEY@host:5001
@@ -80,11 +91,18 @@ def table_data(content: str) -> dict | None:
     cells = [{"text": c.text, "row_span": c.rowspan, "col_span": c.colspan, "column_header": c.header,
               "start_row_offset_idx": c.row, "end_row_offset_idx": c.row + c.rowspan,
               "start_col_offset_idx": c.col, "end_col_offset_idx": c.col + c.colspan} for c in grid.cells]
-    return {"table_cells": cells, "num_rows": grid.n_rows, "num_cols": grid.n_cols}
+    rows = [[{"text": "", "row_span": 1, "col_span": 1} for _ in range(grid.n_cols)] for _ in range(grid.n_rows)]
+    for cell in cells:  # as in Docling, a merged cell is repeated in every place it covers
+        for row in rows[cell["start_row_offset_idx"]:cell["end_row_offset_idx"]]:
+            for i in range(cell["start_col_offset_idx"], min(cell["end_col_offset_idx"], grid.n_cols)):
+                row[i] = cell
+    return {"table_cells": cells, "num_rows": grid.n_rows, "num_cols": grid.n_cols, "grid": rows}
 
 
-def docling_document(blocks: list[readanydoc.Block], sizes: list[tuple[float, float]], filename: str) -> dict:
-    """The blocks as a DoclingDocument. A figure is its description, as text; images are not returned."""
+def docling_document(blocks: list[readanydoc.Block], sizes: list[tuple[float, float]], filename: str,
+                     first: int = 1) -> dict:
+    """The blocks as a DoclingDocument. A figure is its description, as text; images are not returned.
+    ``first`` is the first page that was read; the blocks count pages from there."""
     doc = {"schema_name": "DoclingDocument", "version": "1.0.0", "name": Path(filename).stem, "texts": [], "tables": [],
            "pages": {str(n): {"page_no": n, "size": {"width": w, "height": h}} for n, (w, h) in enumerate(sizes, 1)}}
     order = []
@@ -95,8 +113,9 @@ def docling_document(blocks: list[readanydoc.Block], sizes: list[tuple[float, fl
         kind = "tables" if data else "texts"
         item = {"self_ref": f"#/{kind}/{len(doc[kind])}", "parent": {"$ref": "#/body"}, "prov": []}
         if sizes and (box := block.bbox):
-            w, h = sizes[box.page - 1]
-            item["prov"] = [{"page_no": box.page, "charspan": [0, 0 if data else len(block.content)], "bbox": {
+            page = first + box.page - 1
+            w, h = sizes[page - 1]
+            item["prov"] = [{"page_no": page, "charspan": [0, 0 if data else len(block.content)], "bbox": {
                 "l": box.left * w, "t": box.top * h, "r": (box.left + box.width) * w, "b": (box.top + box.height) * h,
                 "coord_origin": "TOPLEFT"}}]
         if data:
@@ -180,11 +199,20 @@ def chunk_limit(to_formats: list[str], target_type: str, chunking_options: str) 
     return limit
 
 
-def convert(data: bytes, filename: str, positions: bool = False) -> dict:
+def page_list(page_ranges: str) -> list[int] | None:
+    """opendataloader-pdf asks for the pages it needs as "3-5"."""
+    if not page_ranges:
+        return None
+    if not (m := re.fullmatch(r"(\d{1,6})-(\d{1,6})", page_ranges)) or not 1 <= int(m[1]) <= int(m[2]):
+        raise HTTPException(422, "page_ranges is not valid: use first-last, for example 3-5")
+    return list(range(int(m[1]), int(m[2]) + 1))
+
+
+def convert(data: bytes, filename: str, positions: bool = False, pages: list[int] | None = None) -> dict:
     if not Path(filename).suffix and is_xlsx(data):  # trpc-agent-go calls every file "document"
         filename += ".xlsx"
     try:
-        result = readanydoc.parse(data, filename=filename)
+        result = readanydoc.parse(data, filename=filename, pages=pages)
     except IntakeError as e:  # unreadable, encrypted or unknown file type
         return failure(filename, str(e))
     for warning in result.warnings:
@@ -194,7 +222,7 @@ def convert(data: bytes, filename: str, positions: bool = False) -> dict:
     document = {"filename": filename, "md_content": result.markdown}
     if positions:
         sizes = page_sizes(data) if data.lstrip().startswith(b"%PDF") else []  # boxes need a page size in points
-        document["json_content"] = docling_document(result.blocks, sizes, filename)
+        document["json_content"] = docling_document(result.blocks, sizes, filename, pages[0] if pages else 1)
     return {"document": document, "status": "success", "errors": [], "processing_time": result.usage.seconds}
 
 
@@ -208,8 +236,9 @@ def failure(filename: str, reason: str) -> dict:
 
 
 @app.post("/v1/convert/file", response_model=None, dependencies=[Depends(check_key)])
-async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["md"]), target_type: str = Form("inbody"),
-                       chunking_options: str = Form("")) -> dict | Response:
+async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["md", "json"]),
+                       target_type: str = Form("inbody"), chunking_options: str = Form(""),
+                       page_ranges: str = Form("")) -> dict | Response:
     if len(files) != 1 or not {"md", "json", "chunks"} & set(to_formats):
         raise HTTPException(422, "Send one file and ask for md, json or chunks; this adapter returns no other format")
     name = Path(files[0].filename or "").name
@@ -219,7 +248,8 @@ async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["m
         except IntakeError as e:
             raise HTTPException(422, str(e))
         return Response(content, media_type="application/zip")
-    return await run_in_threadpool(convert, await files[0].read(), name, "json" in to_formats)
+    pages = page_list(page_ranges)
+    return await run_in_threadpool(convert, await files[0].read(), name, "json" in to_formats, pages)
 
 
 @app.post("/v1/convert/source", dependencies=[Depends(check_key)])
