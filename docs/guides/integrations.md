@@ -442,6 +442,49 @@ Good to know:
 We checked this on 25 December 2026 with opendataloader-pdf 2.7.0: a PDF with tables, a two-page scan and a wrong key, with
 ready-made readings in place of a model. We have not measured whether the result is more accurate than with Docling.
 
+## paperless-gpt, gowall and Synaplan
+
+[paperless-gpt](https://github.com/icereed/paperless-gpt) (AI helper for paperless-ngx),
+[gowall](https://github.com/Achno/gowall) (command-line image and OCR tool) and
+[Synaplan](https://github.com/metadist/synaplan) (self-hosted AI platform) can read files with a Docling server. The adapter
+from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way.
+If you downloaded the adapter before 26 December 2026, download it again: none of the three has a field for a key, and older
+copies don't accept one in the address used below.
+
+In paperless-gpt's environment:
+
+```yaml
+OCR_PROVIDER: "docling"
+DOCLING_URL: "http://host.docker.internal:5001/key/choose-a-secret"   # the last part is your ADAPTER_KEY
+OCR_PROCESS_MODE: "whole_pdf"                                         # "image" and "pdf" send one page at a time
+```
+
+With gowall:
+
+```bash
+export DOCLING_BASE_URL=http://127.0.0.1:5001/key/choose-a-secret
+gowall ocr invoice.pdf -p docling -m docling -f md      # -m is required but not used; -f md is needed to get any text
+```
+
+In Synaplan's `backend/.env`, then put Docling on the document chain under **Admin → AI infrastructure → Document reading**:
+
+```bash
+DOCLING_BASE_URL=http://host.docker.internal:5001/key/choose-a-secret
+DOCLING_TIMEOUT_MS=600000                               # the default of 2 minutes only suits a few pages
+```
+
+Good to know:
+
+- If the app runs in Docker, start the adapter with `HOST=0.0.0.0` so the container can reach it. On Linux, also add
+  `extra_hosts: ["host.docker.internal:host-gateway"]` to the app's service.
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page.
+- paperless-gpt reads only the first 5 pages by default (`OCR_LIMIT_PAGES`), except in `whole_pdf` mode.
+- gowall uses the `docling` command instead of the adapter if that command is installed.
+
+We checked this on 25 December 2026: paperless-gpt's own Docling client and the whole gowall program, each with a PDF, a scan and
+a wrong key, and Synaplan's request sent by hand. The scans used a ready-made reading, not a model. We did not run
+paperless-gpt or Synaplan as a whole.
+
 ## RuoYi-Vue-Pro
 
 [RuoYi-Vue-Pro](https://github.com/YunaiV/ruoyi-vue-pro) (芋道) can read knowledge-base files with a Docling server. The same
