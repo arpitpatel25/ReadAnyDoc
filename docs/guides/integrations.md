@@ -465,8 +465,8 @@ Good to know:
 - You get Markdown plus the page and position of each block, so WeKnora can point back to the source page. Images are not
   returned, and MinerU's own settings (backend, language, formulas) have no effect.
 - A file that cannot be read fails with the reason.
-- The adapter answers the `/file_parse` request of MinerU 1.x to 3.x, as JSON or as a zip file, and the `/tasks` requests
-  of MinerU 3. Apps that only speak MinerU 4's newer API will not work with it.
+- The adapter answers the `/file_parse` request of MinerU 1.x to 3.x, as JSON or as a zip file, the `/tasks` requests of
+  MinerU 3, and the upload requests of MinerU's hosted API (`/api/v4`). Apps that only speak MinerU 4's newer API will not work with it.
 
 We checked this on 24 December 2026 by running the MinerU client code of WeKnora v0.9.1 and of Dify's plugin 0.7.1
 against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. We did not run the whole
@@ -478,13 +478,14 @@ apps.
 MinerU server, so it works with the adapter from the [section above](#weknora-and-dify-apps-that-call-mineru). Start it the
 same way. If you downloaded the adapter before 26 December 2026, download it again: OpenViking needs the newer one.
 
-In `ov.conf`, point the PDF parser at the adapter, with your `ADAPTER_KEY` inside the address:
+In `ov.conf`, point the PDF parser at the adapter and use your `ADAPTER_KEY` as the token:
 
 ```json
 "parsers": {
   "pdf": {
     "strategy": "mineru",
-    "mineru_endpoint": "http://key:your-ADAPTER_KEY@127.0.0.1:8004",
+    "mineru_endpoint": "http://127.0.0.1:8004/api/v4",
+    "mineru_token": "your-ADAPTER_KEY",
     "mineru_timeout": 3600
   }
 }
@@ -492,19 +493,38 @@ In `ov.conf`, point the PDF parser at the adapter, with your `ADAPTER_KEY` insid
 
 Good to know:
 
-- Leave `mineru_token` empty. Setting it makes OpenViking use MinerU's hosted service format, which the adapter does not
-  answer.
-- Use `"mineru"`, not `"auto"`. With `"auto"`, a wrong key or a failed file quietly falls back to OpenViking's built-in PDF
-  reader. Its startup check passes even with a wrong key, so test with a real PDF.
-- The address, key included, can show up in OpenViking's error messages and logs. Pick a key you use nowhere else, made of
-  letters and digits.
+- Use `"mineru"`, not `"auto"`. With `"auto"`, a failed file quietly falls back to OpenViking's built-in PDF reader.
+- A wrong key stops OpenViking at its startup check, before any file is sent.
 - Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. The default timeout
   is 5 minutes, so raise it as above.
 - You get the text, with tables as HTML. Figures are not returned as images.
 
 We checked this on 25 December 2026 by running the PDF parser and startup check from the installed OpenViking 0.6.0 package
-against the adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file, a wrong key and no key. We did not
-run the whole server.
+against the adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the
+whole server.
+
+## Banana Slides
+
+[Banana Slides](https://github.com/Anionex/banana-slides) (makes slide decks with AI) reads reference PDFs through MinerU's
+hosted service, and lets you change that address. So it works with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way. If you downloaded the adapter before
+26 December 2026, download it again: Banana Slides needs its new upload requests.
+
+Set these in its `.env`, or enter the same values as the MinerU address and token in its settings:
+
+```bash
+MINERU_API_BASE=http://127.0.0.1:8004              # from Docker: http://host.docker.internal:8004
+MINERU_TOKEN=your-ADAPTER_KEY
+```
+
+Good to know:
+
+- Banana Slides stops waiting after 10 minutes. Pages go to Claude on your own key by default and typically take 20 to 50
+  seconds each, so use it for short PDFs.
+- You get the text, with tables as HTML. Figures are not returned as images, so it cannot reuse them in the slides.
+
+We checked this on 25 December 2026 by running Banana Slides' own file parser (main branch) against the adapter, with a
+ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole app.
 
 ## MemoryBear and Bisheng
 
