@@ -308,6 +308,34 @@ We checked this on 25 December 2026 by running haiku.rag 0.118.1's converter and
 branch) against the adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not
 run the whole apps.
 
+## Nextcloud MCP server
+
+[nextcloud-mcp-server](https://github.com/cbcoutinho/nextcloud-mcp-server) (lets Claude and other AI apps work with your
+Nextcloud) can send photos and scans to a Docling server. The adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way, with
+`HOST=0.0.0.0` on a network you trust if the MCP server runs in Docker. There is no setting for a key, so the key goes inside
+the address:
+
+```bash
+DOCLING_API_URL=http://host.docker.internal:5001/key/choose-a-secret   # the end is your ADAPTER_KEY
+ENABLE_DOCLING=true                                                    # photos and other images
+DOCUMENT_OCR_ENABLED=true                                              # scanned PDFs
+DOCUMENT_OCR_PROVIDER=docling
+DOCUMENT_OCR_TIMEOUT_SECONDS=1800                                      # 180 if you leave it out
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. An image has to be
+  done within `DOCLING_TIMEOUT` (120 seconds).
+- Tables in images come through. **Tables in scanned PDFs do not:** for those, the MCP server keeps only the text blocks of the
+  answer, whichever Docling server it talks to.
+- PDFs that already have text, and Office files, never go to the adapter: the MCP server reads them itself.
+
+We checked this on 26 December 2026 by running version 0.279.0's own Docling client against the adapter, with ready-made
+readings of an image and a PDF, a damaged file and a missing key. No page was read by a model, and we did not run the whole
+server.
+
 ## RAGFlow
 
 [RAGFlow](https://github.com/infiniflow/ragflow) can parse PDFs with a
@@ -541,6 +569,39 @@ Good to know:
 
 We checked this on 25 December 2026 with trpc-agent-go v1.13.0 and a ready-made reading of a PDF, an image and a wrong
 key. No page was read by a model in that check.
+
+## AgenticOS
+
+[AgenticOS](https://github.com/vstorm-co/agenticos) (self-hosted platform for AI agents and their knowledge bases) can read
+documents with a "Markdown server" that you run. Download
+[examples/agenticos.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/agenticos.py) and start it where
+AgenticOS can reach it, on a network you trust:
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+export ANTHROPIC_API_KEY=sk-ant-...
+export ADAPTER_KEY=choose-a-secret
+HOST=0.0.0.0 python agenticos.py            # port 8005
+```
+
+In AgenticOS, add a service connection of the kind **Document parser** and the Markdown style. Give it the address of the
+adapter (for example `http://host.docker.internal:8005`) and a Vault key that holds your `ADAPTER_KEY`. **Test** shows the
+ReadAnyDoc version when both are right. Then choose that connection as the parser of a collection.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. AgenticOS waits 10
+  minutes for a file; for long ones, raise the collection's `parse_timeout_seconds` (3600 at most).
+- When AgenticOS stops waiting and sends the file again, it gets the reading already under way. You do not pay twice, unless
+  the adapter was restarted in between.
+- Text is kept page by page, so answers can name the page. `max_pages` is respected: later pages of a PDF are not read.
+- Scans are read whether or not `ocr` is on. HTML and EPUB files are refused: use another parser for those. Old and
+  OpenDocument formats (.xls, .odt) need LibreOffice on the machine that runs the adapter.
+- When a file cannot be read, AgenticOS shows only the status; the reason is in the adapter's log.
+
+We checked this on 26 December 2026 by running AgenticOS's own Markdown server client against the adapter, with ready-made
+readings, real readings of PDFs with their own text and a Word file, a damaged file, a wrong key and a wait that ran out. No
+page was read by a model, and we did not run the whole app.
 
 ## FastGPT
 

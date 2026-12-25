@@ -257,10 +257,13 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 ([setup](https://readanydoc.com/docs/guides/integrations/#ogx)), opendataloader-pdf
 ([setup](https://readanydoc.com/docs/guides/integrations/#opendataloader-pdf)), paperless-gpt, gowall and Synaplan
 ([setup](https://readanydoc.com/docs/guides/integrations/#paperless-gpt-gowall-and-synaplan)), haiku.rag and JamAIBase
-([setup](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)) and Haystack's `DoclingServeConverter`
+([setup](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)), the Nextcloud MCP server
+([setup](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server)) and Haystack's `DoclingServeConverter`
 ([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing
-([setup](https://readanydoc.com/docs/guides/integrations/#fastgpt)). WeKnora and Dify's MinerU plugin
+([setup](https://readanydoc.com/docs/guides/integrations/#fastgpt)), and AgenticOS can use
+[examples/agenticos.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/agenticos.py)
+([setup](https://readanydoc.com/docs/guides/integrations/#agenticos)). WeKnora and Dify's MinerU plugin
 can use [examples/mineru_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)), and so can
 OpenViking ([setup](https://readanydoc.com/docs/guides/integrations/#openviking)),
