@@ -674,6 +674,36 @@ Good to know:
 We checked this on 25 December 2026 by running LLM Wiki's own MinerU client (version 0.6.13) against the adapter, with a
 ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole app.
 
+## Knowhere
+
+[Knowhere](https://github.com/Ontos-AI/knowhere) (turns documents into chunks for AI agents) can take the text of PDF pages
+from MinerU's hosted API, and lets you change that API's address. So it works with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way, with `HOST=0.0.0.0` so Knowhere's container can
+reach it. If you downloaded the adapter before 26 December 2026, download it again: Knowhere needs a file that older copies did
+not return.
+
+In the `.env` of your [self-hosted Knowhere](https://github.com/Ontos-AI/knowhere-self-hosted), then restart it:
+
+```bash
+PAGE_MEMORY_FINE_TEXT_EXTRACTOR=mineru                    # off by default
+MINERU_URL=http://host.docker.internal:8004/api/v4
+MINERU_API_KEYS=your-ADAPTER_KEY
+```
+
+On Linux, also add `extra_hosts: ["host.docker.internal:host-gateway"]` to the `app` service in its `compose.yaml`.
+
+Good to know:
+
+- Without the first line, Knowhere reads PDFs itself and never calls the adapter.
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. Knowhere waits about
+  20 minutes for each part of a document, then uses its own OCR instead. It does the same after any error, such as a wrong
+  key, so check its log.
+- Knowhere takes the text and the tables. Figures are not returned as images.
+
+We checked this on 26 December 2026 by running Knowhere's own MinerU client and page-text code against the adapter, with a
+ready-made reading of a PDF with a table, a real reading of a PDF's own text, and a wrong key. No page was read by a model, and
+we did not run the whole app.
+
 ## Banana Slides
 
 [Banana Slides](https://github.com/Anionex/banana-slides) (makes slide decks with AI) reads reference PDFs through MinerU's

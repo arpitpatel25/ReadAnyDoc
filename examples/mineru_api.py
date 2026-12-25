@@ -85,13 +85,33 @@ def read(data: bytes, filename: str, pages: list[int] | None) -> dict:
             "results": {Path(filename).stem: entry}}
 
 
+def layout_json(content: list[dict]) -> dict:
+    """MinerU's layout.json, for apps that take the text of each page from it. Boxes run from 0 to 1000 here too."""
+    pages: dict[int, list[dict]] = {}
+    for item in content:
+        body, box = item.get("table_body", item.get("text", "")), item.get("bbox", [0, 0, 0, 0])
+        if item["type"] == "table" and "<table" in body:
+            block = {"type": "table", "bbox": box, "blocks": [
+                {"type": "table_body", "bbox": box,
+                 "lines": [{"bbox": box, "spans": [{"type": "table", "bbox": box, "html": body}]}]}]}
+        else:
+            block = {"type": "text", "bbox": box,
+                     "lines": [{"bbox": box, "spans": [{"type": "text", "bbox": box, "content": body}]}]}
+        pages.setdefault(item.get("page_idx", 0), []).append(block)
+    return {"_backend": "readanydoc", "pdf_info": [
+        {"page_idx": i, "page_size": [1000, 1000], "para_blocks": blocks} for i, blocks in sorted(pages.items())]}
+
+
 def zipped(name: str, entry: dict, folder: str | None = None) -> bytes:
-    """The layout of MinerU's own zip: a folder named after the file. The hosted API has full.md and no folder."""
+    """The layout of MinerU's own zip: a folder named after the file. The hosted API has full.md, layout.json and no
+    folder."""
     path = f"{name}/" if folder is None else folder
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{path}{name}.md", entry["md_content"])
         z.writestr(f"{path}{name}_content_list.json", json.dumps(entry["content_list"], ensure_ascii=False))
+        if folder == "":
+            z.writestr("layout.json", json.dumps(layout_json(entry["content_list"]), ensure_ascii=False))
     return buffer.getvalue()
 
 
