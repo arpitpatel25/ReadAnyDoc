@@ -253,7 +253,8 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 ([setup](https://readanydoc.com/docs/guides/integrations/#ragflow)), OpenRAG
 ([setup](https://readanydoc.com/docs/guides/integrations/#openrag)), RuoYi-Vue-Pro
 ([setup](https://readanydoc.com/docs/guides/integrations/#ruoyi-vue-pro)), Tencent's trpc-agent-go
-([setup](https://readanydoc.com/docs/guides/integrations/#trpc-agent-go)), haiku.rag and JamAIBase
+([setup](https://readanydoc.com/docs/guides/integrations/#trpc-agent-go)), OGX
+([setup](https://readanydoc.com/docs/guides/integrations/#ogx)), haiku.rag and JamAIBase
 ([setup](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)) and Haystack's `DoclingServeConverter`
 ([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing

@@ -346,6 +346,37 @@ Good to know:
 We checked this on 24 December 2026 by running RAGFlow v1.1.0's own Docling code against the adapter, with a text PDF, a
 damaged file and a wrong key. We did not run the whole RAGFlow app.
 
+## OGX
+
+[OGX](https://github.com/ogx-ai/ogx) (open-source AI server with OpenAI-compatible files and vector stores) can send files to
+a Docling server and get them back split into chunks. The adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way. If
+you downloaded the adapter before 26 December 2026, download it again: it could not return chunks before.
+
+In OGX's config file, under `providers`, replace the file processor with this one:
+
+```yaml
+file_processors:
+  - provider_id: docling-serve
+    provider_type: remote::docling-serve
+    config:
+      base_url: http://127.0.0.1:5001
+      api_key: choose-a-secret                     # same as ADAPTER_KEY
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. OGX stops waiting
+  after 5 minutes, so use it for short files.
+- Every chunk carries its headings and page numbers. Page headers, footers and page numbers are left out.
+- The chunk size from OGX is followed approximately, counting 3 characters as a token. A table is never split, so a long
+  one can go over the limit.
+- PDF, Word, PowerPoint and images work. HTML files are refused.
+
+We checked this on 25 December 2026 by running the Docling processor from OGX 2.0.0 against the adapter, in both its modes,
+with a PDF, a Word file with a long table, a scan without a model key, a damaged file and a wrong key. No page was read by
+a model in that check, and we did not run the whole server.
+
 ## OpenRAG
 
 [OpenRAG](https://github.com/langflow-ai/openrag) reads every uploaded file with a Docling server. The same adapter as above
