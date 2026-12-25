@@ -503,6 +503,33 @@ We checked this on 25 December 2026 by running the PDF parser and startup check 
 against the adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the
 whole server.
 
+## LLM Wiki
+
+[LLM Wiki](https://github.com/nashsu/llm_wiki) (a desktop app that turns your documents into a wiki) can read PDFs through a
+MinerU server you run yourself. So it works with the adapter from the
+[section above](#weknora-and-dify-apps-that-call-mineru). Start it the same way. If you downloaded the adapter before
+26 December 2026, download it again: LLM Wiki needs its newer task requests.
+
+In LLM Wiki's settings, open **MinerU PDF Parser**, turn on **Enable MinerU** and set:
+
+| Setting | Value |
+|---|---|
+| Backend | Official self-hosted mineru-api |
+| Local service endpoint | `http://127.0.0.1:8004` |
+| Local API key (optional) | your `ADAPTER_KEY` |
+| Parsing backend | leave it on Hybrid engine |
+
+Good to know:
+
+- LLM Wiki calls this backend "private, offline". With ReadAnyDoc, pages go to Claude on your own key by default. To keep
+  them on your machine, point ReadAnyDoc at [a model you run yourself](../concepts/models.md).
+- It waits up to an hour for a file, so longer PDFs work too. If reading fails, it uses its built-in parser instead.
+- Its connection test does not check the key. A wrong key shows up only when you add a PDF.
+- You get the text, with tables as Markdown. Figures are not returned as images.
+
+We checked this on 25 December 2026 by running LLM Wiki's own MinerU client (version 0.6.13) against the adapter, with a
+ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole app.
+
 ## Banana Slides
 
 [Banana Slides](https://github.com/Anionex/banana-slides) (makes slide decks with AI) reads reference PDFs through MinerU's
