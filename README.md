@@ -260,6 +260,7 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 can use [examples/mineru_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)), and so can
 OpenViking ([setup](https://readanydoc.com/docs/guides/integrations/#openviking)),
+MemoryBear and Bisheng ([setup](https://readanydoc.com/docs/guides/integrations/#memorybear-and-bisheng)),
 Cherry Studio and OpenMAIC ([setup](https://readanydoc.com/docs/guides/integrations/#cherry-studio-and-openmaic)),
 llm-for-zotero and DEEIX-Chat ([setup](https://readanydoc.com/docs/guides/integrations/#llm-for-zotero-and-deeix-chat)),
 LaTeXSnipper ([setup](https://readanydoc.com/docs/guides/integrations/#latexsnipper)), and
