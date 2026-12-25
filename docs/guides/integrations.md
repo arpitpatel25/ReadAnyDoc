@@ -472,6 +472,40 @@ We checked this on 24 December 2026 by running the MinerU client code of WeKnora
 against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. We did not run the whole
 apps.
 
+## OpenViking
+
+[OpenViking](https://github.com/volcengine/OpenViking) (memory and knowledge store for AI agents) can send PDFs to your own
+MinerU server, so it works with the adapter from the [section above](#weknora-and-dify-apps-that-call-mineru). Start it the
+same way. If you downloaded the adapter before 26 December 2026, download it again: OpenViking needs the newer one.
+
+In `ov.conf`, point the PDF parser at the adapter, with your `ADAPTER_KEY` inside the address:
+
+```json
+"parsers": {
+  "pdf": {
+    "strategy": "mineru",
+    "mineru_endpoint": "http://key:your-ADAPTER_KEY@127.0.0.1:8004",
+    "mineru_timeout": 3600
+  }
+}
+```
+
+Good to know:
+
+- Leave `mineru_token` empty. Setting it makes OpenViking use MinerU's hosted service format, which the adapter does not
+  answer.
+- Use `"mineru"`, not `"auto"`. With `"auto"`, a wrong key or a failed file quietly falls back to OpenViking's built-in PDF
+  reader. Its startup check passes even with a wrong key, so test with a real PDF.
+- The address, key included, can show up in OpenViking's error messages and logs. Pick a key you use nowhere else, made of
+  letters and digits.
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. The default timeout
+  is 5 minutes, so raise it as above.
+- You get the text, with tables as HTML. Figures are not returned as images.
+
+We checked this on 25 December 2026 by running the PDF parser and startup check from the installed OpenViking 0.6.0 package
+against the adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file, a wrong key and no key. We did not
+run the whole server.
+
 ## Cherry Studio and OpenMAIC
 
 Both can send PDFs to your own MinerU server, so they work with the adapter from the
