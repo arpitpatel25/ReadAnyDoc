@@ -9,11 +9,11 @@ Then give the app http://127.0.0.1:8004 as its self-hosted MinerU address and AD
 If the app has no field for a key, put it in the address: http://key:choose-a-secret@127.0.0.1:8004
 
 This answers POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes, as JSON or, when
-asked, as a zip file. It also answers MinerU 3's POST /tasks, which reads the file while the app checks back, and the
-upload requests of the hosted MinerU API (/api/v4), for apps that let you change that address, and the upload and job
-requests of MinerU 4.0 (/v1), for apps that know nothing older. Tasks are kept in memory: the last 50 finished ones,
-until the adapter stops. There is no /v1/health here on purpose: its absence tells apps that know both to use the older
-requests. Images are not returned.
+asked, as a zip file. A file sent under the name "pdf" (PPTAgent) always gets a zip file. It also answers MinerU 3's
+POST /tasks, which reads the file while the app checks back, and the upload requests of the hosted MinerU API
+(/api/v4), for apps that let you change that address, and the upload and job requests of MinerU 4.0 (/v1), for apps
+that know nothing older. Tasks are kept in memory: the last 50 finished ones, until the adapter stops. There is no
+/v1/health here on purpose: its absence tells apps that know both to use the older requests. Images are not returned.
 """
 
 import asyncio
@@ -30,7 +30,7 @@ import zipfile
 from pathlib import Path
 
 import uvicorn
-from fastapi import Body, Depends, FastAPI, Form, Header, HTTPException, Request, Response, UploadFile
+from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
@@ -138,10 +138,10 @@ def answer(result: dict, as_zip: bool) -> dict | Response:
 
 
 @app.post("/file_parse", response_model=None, dependencies=[Depends(check_key)])
-async def file_parse(files: list[UploadFile], start_page_id: int = Form(0), end_page_id: int = Form(LAST_PAGE),
-                     response_format_zip: bool = Form(False)) -> dict | Response:
-    result = await run_in_threadpool(read, *await job(files, start_page_id, end_page_id))
-    return answer(result, response_format_zip)
+async def file_parse(files: list[UploadFile] = File([]), pdf: UploadFile | None = None, start_page_id: int = Form(0),
+                     end_page_id: int = Form(LAST_PAGE), response_format_zip: bool = Form(False)) -> dict | Response:
+    result = await run_in_threadpool(read, *await job(files + [pdf] if pdf else files, start_page_id, end_page_id))
+    return answer(result, response_format_zip or pdf is not None)
 
 
 def progress(task_id: str) -> dict:
