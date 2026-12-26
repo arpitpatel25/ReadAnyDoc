@@ -6,7 +6,8 @@
     python examples/open_webui.py           # http://127.0.0.1:8001
 
 Then in Open WebUI, Settings > Documents: engine "External", Document Loader URL http://127.0.0.1:8001 and
-ADAPTER_KEY as the API key. Every page comes back as one document with its page number.
+ADAPTER_KEY as the API key. Every page comes back as one document with its page number, counted from 0 as Open WebUI
+expects, so a citation opens the PDF on the right page.
 """
 
 import hmac
@@ -40,7 +41,7 @@ def parse(data: bytes, filename: str) -> list[dict]:
             pages.setdefault(block.bbox.page if block.bbox else 1, []).append(block.content)
     if not pages:  # for example a scan when no model key is set
         raise HTTPException(422, "No text could be read. " + " ".join(result.warnings[-2:]))
-    return [{"page_content": "\n\n".join(texts), "metadata": {"source": filename, "page": page}}
+    return [{"page_content": "\n\n".join(texts), "metadata": {"source": filename, "page": page - 1}}
             for page, texts in sorted(pages.items())]
 
 
