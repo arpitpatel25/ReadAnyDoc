@@ -243,6 +243,7 @@ LightRAG can use ReadAnyDoc as a parser engine:
 [lightrag-readanydoc](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/integrations/lightrag-readanydoc).
 RAG-Anything can use it through [examples/rag_anything.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/rag_anything.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#rag-anything)).
+DocETL can call it from a custom parsing tool in the pipeline file ([setup](https://readanydoc.com/docs/guides/integrations/#docetl)).
 Open WebUI can use ReadAnyDoc as its document parser through a one-file adapter:
 [examples/open_webui.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/open_webui.py)
 ([setup](https://readanydoc.com/docs/guides/integrations/#open-webui)). LibreChat can use it for OCR the same way:

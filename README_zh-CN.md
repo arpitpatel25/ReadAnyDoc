@@ -76,6 +76,7 @@ readanydoc.parse(
 - haiku.rag（`converter: docling-serve`）与 JamAIBase（设置 `OWL_DOCLING_URL`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)
 - docling-graph（设置 `DOCLING_SERVE_URL` 和 `DOCLING_SERVE_API_KEY`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#docling-graph)
 - CubePlex（设置 `parsers.docling_serve`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#cubeplex)
+- DocETL（在流水线文件里用自定义解析函数，直接调用 Python 库）：[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#docetl)
 - Nextcloud MCP 服务器（设置 `DOCLING_API_URL`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server)
 - AgenticOS（Document parser 连接，选 Markdown 类型）：[`examples/agenticos.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/agenticos.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#agenticos)
 - FastGPT（增强 PDF 解析）：[`examples/fastgpt.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#fastgpt)
