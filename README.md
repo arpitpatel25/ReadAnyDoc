@@ -296,6 +296,9 @@ In Claude Code you can install the plugin instead (server plus a skill): `/plugi
 then `/plugin install readanydoc@readanydoc`.
 
 Gives the assistant two tools, `parse_document` and `extract_fields` (with citations), on files on your computer.
+In Codex CLI: `codex mcp add readanydoc --env ANTHROPIC_API_KEY=your-key -- readanydoc mcp`, plus a
+[longer tool time limit](https://readanydoc.com/docs/get-started/mcp/#codex-cli).
+
 Setup for Claude Desktop, Cursor and others: [MCP guide](https://readanydoc.com/docs/get-started/mcp/).
 
 ### LangChain and LlamaIndex
