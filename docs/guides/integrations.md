@@ -362,6 +362,34 @@ We checked this on 26 December 2026 by running docling-graph's own Docling clien
 adapter, with a ready-made reading of a PDF with a table, real readings of PDFs with their own text and a Word file, a damaged
 file and a wrong key. No page was read by a model, and we did not build a graph.
 
+## CubePlex
+
+[CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
+adapter from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same
+way, then in CubePlex's `config/config.production.local.yaml`:
+
+```yaml
+parsers:
+  docling_serve:
+    base_url: "http://127.0.0.1:5001"      # where CubePlex can reach the adapter
+    api_key: "choose-a-secret"             # same as ADAPTER_KEY
+    timeout_sync_seconds: 1800
+    async_threshold_mb: 100
+```
+
+Good to know:
+
+- Set the last two lines. Without them CubePlex waits only 30 seconds for a file, and sends files over 3 MB as a background job
+  that the adapter does not have.
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page.
+- CubePlex takes the first 20,000 characters of a file. For the rest it asks for a page range such as `3-5`, and only those pages of
+  a PDF are read.
+- When a file cannot be read, CubePlex shows the text `None` instead of an error. The reason is in the adapter's log.
+
+We checked this on 26 December 2026 by running CubePlex's own Docling parser (main branch) against the adapter, with a ready-made
+reading, real readings of a PDF with its own text and a Word file, page ranges, a damaged file and a wrong key. No page was read
+by a model, and we did not run the whole app.
+
 ## RAGFlow
 
 [RAGFlow](https://github.com/infiniflow/ragflow) can parse PDFs with a
