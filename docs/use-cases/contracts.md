@@ -5,7 +5,7 @@ description: Pull parties, dates, terms and clauses out of long contracts and ag
 
 # Extract clauses and terms from contracts
 
-Contracts are long, mostly prose, and the answer to a question is often one sentence on page 23. ReadAnyDoc parses the whole document, keeps section structure, and extracts into your schema with a citation for each value so a reviewer can jump straight to the clause.
+Contracts are long, mostly prose, and the answer to a question is often one sentence on page 23. ReadAnyDoc parses the whole document, keeps section structure, and extracts into your schema with a citation for most values so a reviewer can jump straight to the clause.
 
 ```bash
 pip install "readanydoc[engine]"

@@ -57,7 +57,7 @@ Only Haiku 5.5 was tested; Sonnet and Opus cost more per page and are not in thi
 ## The middle path: the same Claude model with an engine
 
 ReadAnyDoc is what you would end up building around Claude: a layout model for positions and block types, page-by-page
-reading, tables checked against the page, a schema that always validates, and a citation for every value. Same Haiku
+reading, tables checked against the page, a schema that always validates, and a citation for most values. Same Haiku
 model, your own key, Apache-2.0.
 
 ```bash

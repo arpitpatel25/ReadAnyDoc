@@ -1,6 +1,6 @@
 ---
 title: Extract data from invoices
-description: Turn PDF and scanned invoices into typed data (vendor, invoice number, dates, line items, totals) with a citation for every value, in Python, using Claude Haiku or any model.
+description: Turn PDF and scanned invoices into typed data (vendor, invoice number, dates, line items, totals) with a citation for most values, in Python, using Claude Haiku or any model.
 ---
 
 # Extract data from invoices

@@ -40,7 +40,7 @@ On public benchmarks, each scored with the benchmark's own grader (full method i
 
 - **You use Reducto today and want to cut cost or keep data on your own model account**: ReadAnyDoc. Keep your
   Reducto SDK code and [change one URL](../migrate/from-reducto.md).
-- **You need typed fields with a citation for every value** (finance, insurance, legal review): ReadAnyDoc or Reducto.
+- **You need typed fields with citations** (finance, insurance, legal review): ReadAnyDoc or Reducto.
 - **No model provider at all; everything on your own hardware**: Docling or Marker, or ReadAnyDoc pointed at a
   self-hosted OpenAI-compatible vision model (accuracy unmeasured).
 - **Speed matters more than cost** (interactive upload, sub-10-second pages): Reducto or a cloud document API.

@@ -115,7 +115,7 @@ as a floor for the old version, not a verdict on the new one.
 
 - **No GPU to buy or run.**
 - **Old scans, handwriting, multi-column pages**: the gap on olmOCR-bench old scans is about 19 points.
-- **Fields, not just Markdown**: extraction into your schema with a word-level citation for every value.
+- **Fields, not just Markdown**: extraction into your schema with a word-level citation for most values.
 - **You use Reducto today**: same API, one changed URL.
 
 ReadAnyDoc uses Docling's small open layout model ("heron") on the CPU to find blocks, so this is not either/or.

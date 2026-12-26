@@ -49,7 +49,7 @@ which "1,575.00" is the total by looking at the words next to it.
 ## 3. Get the box with the value (any document)
 
 The reliable way is for the step that extracts the value to also say where it read it. ReadAnyDoc (open source,
-Apache-2.0) returns a citation for every field of your schema:
+Apache-2.0) returns a citation for most fields of your schema:
 
 ```python
 import readanydoc

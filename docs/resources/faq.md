@@ -4,8 +4,8 @@
 
 **Is ReadAnyDoc the same as AnyDoc or Read AI?**
 No. ReadAnyDoc (one word, PyPI: `readanydoc`) is an open-source document parser and intelligent document processing
-(IDP) library from Unmute: it turns PDFs, scans and forms into Markdown and typed data with a citation for every
-value. AnyDoc, Firecrawl's anydoc and Read AI are unrelated products.
+(IDP) library from Unmute: it turns PDFs, scans and forms into Markdown and typed data with a citation for most
+values (70% to 100% of them, by document type: [benchmarks](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md)). AnyDoc, Firecrawl's anydoc and Read AI are unrelated products.
 
 **Is it really free?**
 Yes. ReadAnyDoc is Apache-2.0. You pay only your model provider for the calls it makes; every result reports what
@@ -49,13 +49,13 @@ gives a LangChain loader that keeps tables as tables (HTML inside the Markdown) 
 In one call over a long table a model can stop early or skip rows, and nothing in the answer says rows are missing.
 Read the document a page or a section at a time, compare each table with what the page shows, and re-read any part
 that comes back short. ReadAnyDoc reads page by page, checks tables against the page and re-reads the ones that do
-not match, and every value keeps its page box so a reviewer can check it. Long tables stay hard: on our long-report
+not match, and most values keep a page box so a reviewer can check them. Long tables stay hard: on our long-report
 test ReadAnyDoc found 56.4% of table rows, Reducto's earlier default 9.1%. For statements, a running-balance check names the exact missing row; see
 [Bank statements to JSON](../use-cases/bank-statements-to-json.md) and [Plain LLM vs ReadAnyDoc](../compare/plain-llm.md).
 
 **How do I get the key terms out of a long contract with a source for every value?**
 Write the terms you want as a schema (parties, effective date, term, governing law, notice period, liability cap) and
-extract into it. Each value comes back with a citation: the text it was read from, the page and the box on that page,
+extract into it. Most values (92.6% on our contracts set) come back with a citation: the text it was read from, the page and the box on that page,
 so a reviewer can jump to the clause. A value that is not in the document gets no citation, and long contracts are
 read in parts automatically. The [contracts guide](../use-cases/contracts.md) has the code, and
 [show the source on the page](../use-cases/show-source-on-page.md) draws each box for review.
@@ -64,7 +64,7 @@ read in parts automatically. The [contracts guide](../use-cases/contracts.md) ha
 Check every number before you save it: is it printed on the page, does the arithmetic hold (line items add up to
 the subtotal), do two reads agree, does it have a source box, and send anything flagged to a person. The
 [number-checking guide](../use-cases/check-extracted-numbers.md) has all five checks in Python. ReadAnyDoc returns
-a source box for each value, and a value it cannot read comes back as `null` with a warning instead of a guess; on
+a source box for most values, and a value it cannot read comes back as `null` with a warning instead of a guess; on
 our 20-invoice set it found 99.8% of values ([scanned invoices to JSON](../use-cases/scanned-invoices-to-json.md)).
 
 **Is the confidence a probability?**

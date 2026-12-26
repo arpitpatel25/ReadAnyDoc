@@ -66,7 +66,7 @@ or browse the [use cases](use-cases/index.md).*
 | Function | What you get | Library | Server |
 |---|---|---|---|
 | [Parse](guides/parse.md) | Typed blocks (text, tables, form fields, figures, headers) with positions, Markdown, chunks for search | `readanydoc.parse` | `POST /parse` |
-| [Extract](guides/extract.md) | Your schema filled in, with a citation for every value | `readanydoc.extract` | `POST /extract` |
+| [Extract](guides/extract.md) | Your schema filled in, with a citation for most values | `readanydoc.extract` | `POST /extract` |
 | [Split](guides/split.md) | Where each document starts and ends inside one combined PDF | | `POST /split` |
 | [Classify](guides/classify.md) | A document type label, with the text that supports it | | `POST /classify` |
 | [Edit](guides/edit.md) | PDF forms filled in, including flat and scanned ones | | `POST /edit` |

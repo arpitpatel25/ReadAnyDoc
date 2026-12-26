@@ -12,7 +12,7 @@ the records linked at the end; nothing is estimated unless it says so.
 - **The bet held for reading.** On the complete public benchmarks, plain Haiku ties Reducto's own model on tables
   and beats it on general pages and text accuracy, at a fifth to a ninth of the price.
 - **The engineering is in what the model does not give you:** page structure (block types, positions, forms,
-  headers and footers), exact citations for every value, output that always fits your schema, and documents of any
+  headers and footers), citations for most values, output that always fits your schema, and documents of any
   size. Our parser closes most of the structure gap; our extractor is more accurate than Reducto on every set we
   measured except credit agreements, with citations on the right row more often.
 - **What we accept:** speed. A general model read through an API takes seconds per page; a purpose-built model on its
@@ -188,7 +188,7 @@ that agrees, the PDF's own text, a checked total).
 ## Part 4. Stage two: the extractor
 
 The extractor fills a schema you give it (a JSON Schema or a Python class) from the parsed document, with a
-citation for every value: what Reducto calls Extract.
+citation for most values: what Reducto calls Extract.
 
 ### What real teams need
 
@@ -343,7 +343,7 @@ A team's in-house pipeline reported 2 model calls per contract form. Ours, on on
 Thinking, not the number of calls, is the cost. The extraction calls wrote about 15,000 output tokens for answers of
 about 2,500; the rest is the model thinking, and output tokens cost 5 times input tokens. A pipeline that sends the
 PDF and the schema in one call (plain Haiku: 1 call, about 4,400 output tokens, $0.003, 13-19 seconds) thinks once.
-What our extra calls buy: output that always fits the schema, a citation box on every value, documents of any size,
+What our extra calls buy: output that always fits the schema, a citation box on most values, documents of any size,
 and accuracy (99.1% against 98.3% on these forms, 129 against 111 values on the report).
 
 ### One stage: let the model read the file itself
