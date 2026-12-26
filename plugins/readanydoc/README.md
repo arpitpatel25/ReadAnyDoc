@@ -1,6 +1,6 @@
 # ReadAnyDoc plugin for Claude Code
 
-Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for every value,
+Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for most values,
 right inside Claude Code.
 
 ```text

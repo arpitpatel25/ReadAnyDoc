@@ -37,7 +37,7 @@ Unstructured on our benchmarks.**
 ## Where ReadAnyDoc is the better fit
 
 - **Hard pages**: scans, multi-column layouts, dense tables, handwriting, read by a vision model with checks.
-- **Typed extraction with a citation for every value** (finance, insurance, legal review).
+- **Typed extraction with a citation for most values** (finance, insurance, legal review).
 - **Cost**: vision-quality reading for about a sixth of Unstructured's VLM rate.
 - **Evidence**: public, repeatable benchmark results against Reducto.
 

@@ -32,7 +32,7 @@ public: [olmOCR-bench](https://github.com/allenai/olmocr), [OmniDocBench](https:
 ## 1. ReadAnyDoc: best for hard pages without a GPU
 
 Open source. A vision model you already have an account with (Claude Haiku 5.5 by default) reads each page, and an
-engine adds positions, table checks and a citation for every extracted value. About $0.003-0.005 a page.
+engine adds positions, table checks and a citation for most extracted values. About $0.003-0.005 a page.
 On olmOCR-bench: tables 89.8, old scans 52.9, long tiny text 94.1.
 On [ParseBench 2](https://github.com/run-llama/ParseBench), LlamaIndex's public benchmark (4,317 pages, their
 scorer): 85.05 overall, next to Reducto's 85.43 (r-1: 88.30); our row is waiting for their re-score.

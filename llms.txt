@@ -31,9 +31,9 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [How to get a confidence score for every field extracted from a PDF](https://readanydoc.com/docs/use-cases/confidence-score-per-field/): three sources of a per-field score, Python that routes low-confidence fields to review, measured accuracy by tier on 10-Q filings (high 94.3%, low 79.3%)
 - [How to extract a borderless table from a PDF into rows and columns](https://readanydoc.com/docs/use-cases/borderless-tables/): why default extractors return nothing, a tested pdfplumber text-strategy function, four cases where it breaks, table scores against Reducto (89.8 vs 92.7 on olmOCR-bench tables)
 - [RAG gives wrong answers on scanned PDFs: how to find the cause and fix it](https://readanydoc.com/docs/use-cases/rag-scanned-pdf-wrong-answers/): a ten-line check that finds pages with no text, then three fixes with working Python, cheapest first
-- [Extract clauses and terms from contracts](https://readanydoc.com/docs/use-cases/contracts/): parties, dates, terms and clauses from long contracts (PDF or Word) into your schema, with a citation for each value
+- [Extract clauses and terms from contracts](https://readanydoc.com/docs/use-cases/contracts/): parties, dates, terms and clauses from long contracts (PDF or Word) into your schema, with a citation for most values
 - [Extract transactions from bank statements](https://readanydoc.com/docs/use-cases/bank-statements/): date, description, amount and balance as a list, with citations
-- [Extract data from invoices](https://readanydoc.com/docs/use-cases/invoices/): vendor, invoice number, dates, line items and totals as typed data, with a citation for every value
+- [Extract data from invoices](https://readanydoc.com/docs/use-cases/invoices/): vendor, invoice number, dates, line items and totals as typed data, with a citation for most values
 - [Extract data from receipts](https://readanydoc.com/docs/use-cases/receipts/): photos and scans into merchant, date, items, tax and total
 - [Extract data from tax forms (W-2, W-9, 1099)](https://readanydoc.com/docs/use-cases/tax-forms/): fields and checkboxes, scanned or fillable
 - [Extract tables from PDFs](https://readanydoc.com/docs/use-cases/tables-from-pdf/): HTML, Markdown or structured rows, including merged cells and tables that span pages

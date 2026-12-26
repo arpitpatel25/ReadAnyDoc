@@ -57,7 +57,7 @@ word is marked low confidence instead of pretending. A faded 1904 invoice is in 
 
 Already using Claude's own citations? They give the page and the quoted text, not a box on the page, and not on scans:
 [Claude citations give you the page, not the box](https://readanydoc.com/docs/use-cases/claude-citations-bounding-boxes/)
-shows what they return and how to get page plus bounding-box citations for every extracted field.
+shows what they return and how to get page plus bounding-box citations for extracted fields.
 
 Small projects to copy from:
 [invoice-to-json-with-citations](https://github.com/arpitpatel25/invoice-to-json-with-citations) (an invoice to JSON,

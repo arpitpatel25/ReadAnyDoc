@@ -43,7 +43,7 @@ is 1,403 pages of hard PDFs scored by unit tests.
 ## 1. ReadAnyDoc: best for agentic-quality reading on your own model account
 
 Open source (Apache-2.0). A vision model you choose reads each page (Claude Haiku 5.5 by default) and an engine adds
-block positions, table checks, long-document handling and a citation for every extracted value. About $0.003-0.005
+block positions, table checks, long-document handling and a citation for most extracted values. About $0.003-0.005
 a page, paid to your model provider. Also runs as a server with Reducto's API.
 **Weak spots:** 20-50 seconds a page; behind Reducto on formulas and layout; only measured with Claude Haiku.
 [ReadAnyDoc vs LlamaParse](llamaparse.md)

@@ -63,7 +63,7 @@ What maps over from Chunkr:
 |---|---|
 | Parse task: segments with type, box and content | `readanydoc.parse()`: typed blocks with boxes, Markdown, tables |
 | Chunking for RAG | `retrieval.chunking.chunk_mode`: `page`, `block`, `section`, `variable` |
-| Extract task: schema in, JSON with citations out | `readanydoc.extract()` with a pydantic class or JSON Schema; a citation for every value |
+| Extract task: schema in, JSON with citations out | `readanydoc.extract()` with a pydantic class or JSON Schema; a citation for most values |
 | Create a task, poll or get a webhook | the HTTP server has jobs and webhooks; the library call simply returns |
 | Your own LLM in `models.yaml` | Claude Haiku by default, or any vision model |
 

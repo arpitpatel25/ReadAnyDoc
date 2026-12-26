@@ -23,8 +23,8 @@ number from the wrong row scores 99. The third kind is the one to route review o
 
 ## Per-field confidence with citations
 
-ReadAnyDoc (open source, Apache-2.0) returns every extracted value with the text it was read from, the page and box,
-a confidence tier and a score:
+ReadAnyDoc (open source, Apache-2.0) returns most extracted values with the text they were read from, the page and box,
+a confidence tier and a score. A value it cannot find on the page comes back without a citation:
 
 ```python
 import readanydoc

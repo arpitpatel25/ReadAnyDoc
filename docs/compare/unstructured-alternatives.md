@@ -36,7 +36,7 @@ hard PDFs scored by unit tests.
 ## 1. ReadAnyDoc: best when the hard pages matter
 
 A vision model reads every page, so scans, multi-column pages, handwriting and dense tables come out right, and
-extraction into your own schema returns a citation for every value. No GPU. About $0.003-0.005 a page, paid to your
+extraction into your own schema returns a citation for most values. No GPU. About $0.003-0.005 a page, paid to your
 model provider. Ships LangChain and LlamaIndex loaders.
 **Weak spots:** pages go to a model provider unless you host the model; 20-50 seconds a page; no connectors.
 

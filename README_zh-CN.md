@@ -3,7 +3,7 @@
 [English](README.md) | 中文
 
 **开源版的 Reducto。** ReadAnyDoc 是面向大模型的开源文档解析工具：用视觉模型逐页读取 PDF、扫描件、照片和
-Office 文件，输出带类型的版面块、表格、Markdown，或按你的 Schema 抽取的字段，并且每个值都附带它在页面上的
+Office 文件，输出带类型的版面块、表格、Markdown，或按你的 Schema 抽取的字段，并且大多数值都附带它在页面上的
 位置（页码 + 坐标框）。可以作为 Python 库使用，也可以作为兼容 [Reducto](https://reducto.ai) HTTP API 的服务运行，
 已有的 Reducto 集成只需改一个 URL。Apache-2.0 协议。
 
@@ -23,7 +23,7 @@ print(result.markdown)
 ## 能做什么
 
 - **解析**：PDF、扫描件、照片、DOCX、XLSX、PPTX、CSV、邮件 → Markdown / 版面块 / 表格（表格保留结构）。
-- **抽取**：给一个 JSON Schema 或 Pydantic 模型，返回结构化字段，每个值附页码和坐标框引用。
+- **抽取**：给一个 JSON Schema 或 Pydantic 模型，返回结构化字段，大多数值附页码和坐标框引用。
 - **拆分、分类、填表**：`/split`、`/classify`、`/edit`（填写 PDF 表单）。
 - **服务模式**：`readanydoc serve` 提供与 Reducto v3 相同的接口（`/upload`、`/parse`、`/extract` 等），
   Reducto 官方 SDK 改 `base_url` 即可使用。
