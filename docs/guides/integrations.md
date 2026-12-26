@@ -727,11 +727,12 @@ Good to know:
   returned, and MinerU's own settings (backend, language, formulas) have no effect.
 - A file that cannot be read fails with the reason.
 - The adapter answers the `/file_parse` request of MinerU 1.x to 3.x, as JSON or as a zip file, the `/tasks` requests of
-  MinerU 3, and the upload requests of MinerU's hosted API (`/api/v4`). Apps that only speak MinerU 4's newer API will not work with it.
+  MinerU 3, the upload requests of MinerU's hosted API (`/api/v4`), and the upload and job requests of MinerU 4.0 (`/v1`).
+  It does not answer the task requests MinerU 4.1 added.
 
-We checked this on 24 December 2026 by running the MinerU client code of WeKnora v0.9.1 and of Dify's plugin 0.7.1
-against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. We did not run the whole
-apps.
+We checked this by running the MinerU client code of WeKnora v0.9.3 (27 December 2026) and of Dify's plugin 0.7.1
+(24 December 2026) against the adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. In
+WeKnora each block kept its page and position. We did not run the whole apps.
 
 ## OpenViking
 
