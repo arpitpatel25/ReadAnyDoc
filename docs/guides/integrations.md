@@ -1060,6 +1060,58 @@ provider sends (upload, `/parse` with its `settings.model` values, `/parse_async
 readanydoc 0.4.13. The `settings.model` value is accepted and ignored: pages are read by the model your server is
 configured with.
 
+## DocETL
+
+[DocETL](https://github.com/ucbepic/docetl) (pipelines that run a language model over many documents) reads PDFs with PyMuPDF when
+you point it at a folder, which finds no text in a scan. A custom parsing tool can use ReadAnyDoc instead. DocETL runs the
+function inside its own Python, so install both in one environment (Python 3.12 or 3.13):
+
+```bash
+pip install docetl "readanydoc[engine]"
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+List your files in `files.json`, for example `[{"id": 1, "path": "reports/q3.pdf"}]`. Then, in your pipeline file:
+
+```yaml
+parsing_tools:
+  - name: readanydoc_to_markdown
+    function_code: |
+      import threading
+      import readanydoc
+
+      one_at_a_time = threading.Lock()    # DocETL starts many files at once
+
+      def readanydoc_to_markdown(document: Dict) -> List[Dict]:
+          try:
+              with one_at_a_time:
+                  result = readanydoc.parse(document["path"])
+          except Exception as error:       # damaged or protected file
+              return [{"text": "", "parse_warnings": [str(error)]}]
+          return [{"text": result.markdown, "parse_warnings": result.warnings}]
+
+datasets:
+  documents:
+    type: file
+    path: files.json
+    parsing:
+      - function: readanydoc_to_markdown
+```
+
+Your operations can then use `{{ input.text }}`.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. That comes on top of what
+  DocETL's own model calls cost.
+- Look at `parse_warnings` before you trust a result. A missing or wrong key does not raise an error; it shows up there.
+- Without the `try`, one damaged file stops the whole pipeline.
+- The parsing runs again each time DocETL loads the dataset, so you pay for the pages again. For a set you will reuse, parse once,
+  save the rows as JSON, and point DocETL at that file.
+
+We checked this on 26 December 2026 by loading this configuration with DocETL's own dataset loader (main branch, 0.3.0): a PDF with
+its own text, a Word file and a damaged file. No page was read by a model, and we did not run a whole pipeline.
+
 ## RocketRide
 
 [RocketRide](https://github.com/rocketride-org/rocketride-server)'s Reducto node talks to Reducto through the official
