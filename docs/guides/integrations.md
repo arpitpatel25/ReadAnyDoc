@@ -425,10 +425,12 @@ Good to know:
   minutes for a file by default (`LLM_HTTP_RESPONSE_HEADER_TIMEOUT`).
 - RAGFlow gets each block with its page and box, so it can show where an answer came from. Tables keep their merged cells.
   Figures arrive as a text description, not as images.
+- RAGFlow's `DOCLING_DO_OCR` and `DOCLING_PDF_BACKEND` settings have no effect on ReadAnyDoc.
 - When a file cannot be read or the key is wrong, RAGFlow only shows "HTTP 404". The reason is in the adapter's log.
 
 We checked this on 24 December 2026 by running RAGFlow v1.1.0's own Docling code against the adapter, with a text PDF, a
-damaged file and a wrong key. We did not run the whole RAGFlow app.
+damaged file and a wrong key. On 27 December 2026 the same checks gave the same results with RAGFlow's development version
+(commit 03efdff). We did not run the whole RAGFlow app.
 
 ## OGX
 
