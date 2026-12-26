@@ -177,6 +177,8 @@ Good to know:
 
 - Pages go to Claude on your own key by default, for every user who uploads a file.
 - It is slow: typically 20 to 50 seconds a page, and the upload waits until it is done.
+- Copies of the adapter from before 26 December 2026 sent page numbers one too high, so a citation opened the page after the
+  right one. Download it again and upload the files again to correct them.
 - If no page could be read, the upload fails with the reason. If only some pages failed, the rest is indexed and the
   adapter's log names the missing pages.
 
