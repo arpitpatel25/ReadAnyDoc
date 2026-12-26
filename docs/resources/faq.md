@@ -18,7 +18,8 @@ on speed (20-50 s a page against about 4 s), formulas and page layout (about 1 p
 On LlamaIndex's ParseBench 2 (4,317 pages, official scorer) the overall is 85.05: 0.4 behind Reducto's earlier
 default (85.43) and 3.3 behind r-1 (88.30), its default model since 7 December 2026. Ahead of both on tables and
 text, behind on where blocks sit on the page, at 0.54 cents a page against 1.0 for r-1 (3.0 for the earlier
-default). The other comparisons above were measured against Reducto's earlier default.
+default). The other parsing comparisons above were run in November 2026 on Reducto's default
+settings, and its responses name the model as r-1; Reducto updated r-1 on 7 December and we have not re-run them since.
 See [ReadAnyDoc vs Reducto](../compare/reducto.md) and [Benchmarks](benchmarks.md).
 
 **Has anyone other than you tested it?**
@@ -50,7 +51,7 @@ In one call over a long table a model can stop early or skip rows, and nothing i
 Read the document a page or a section at a time, compare each table with what the page shows, and re-read any part
 that comes back short. ReadAnyDoc reads page by page, checks tables against the page and re-reads the ones that do
 not match, and most values keep a page box so a reviewer can check them. Long tables stay hard: on our long-report
-test ReadAnyDoc found 56.4% of table rows, Reducto's earlier default 9.1%. For statements, a running-balance check names the exact missing row; see
+test ReadAnyDoc found 56.4% of table rows, Reducto 9.1% (November 2026). For statements, a running-balance check names the exact missing row; see
 [Bank statements to JSON](../use-cases/bank-statements-to-json.md) and [Plain LLM vs ReadAnyDoc](../compare/plain-llm.md).
 
 **How do I get the key terms out of a long contract with a source for every value?**
