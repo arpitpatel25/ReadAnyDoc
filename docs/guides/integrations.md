@@ -969,6 +969,33 @@ Good to know:
 We checked this on 25 December 2026 by running the MinerU client code of MemoryBear v0.5.10 and Bisheng v3.1.3 against the
 adapter, with a ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole apps.
 
+## KnowWork
+
+[KnowWork](https://github.com/knowflow-ai/KnowWork) (self-hosted agent platform for teams) reads scans and pictures attached to
+a chat with a MinerU server you run. The adapter from the [section above](#weknora-and-dify-apps-that-call-mineru) can take
+that server's place. KnowWork runs in Docker, so start the adapter so that containers can reach it, on a network you trust:
+
+```bash
+HOST=0.0.0.0 python mineru_api.py
+```
+
+In KnowWork's admin console, open **Models → Document parsing** (模型 → 文档解析). Enter the address of the machine the adapter
+runs on, for example `http://192.168.1.20:8004`, and your `ADAPTER_KEY` as the token. Leave the parsing mode on automatic.
+
+Good to know:
+
+- Pages go to Claude on your own key by default. KnowWork takes the text of ordinary PDF, Word and PowerPoint attachments itself,
+  so only scans and pictures are sent.
+- The connection test in KnowWork also passes with a wrong key. Send one scan in a chat to be sure.
+- Reading is slow: typically 20 to 50 seconds a page. KnowWork stops waiting after 10 minutes, so use it for short scans.
+- KnowWork gets the text, with tables as HTML. Figures are not returned as images.
+- The enterprise edition's built-in knowledge base also asks for MinerU's own layout data, which the adapter does not return.
+  We have not tested it.
+
+We checked this on 27 December 2026 by running the MinerU client code from KnowWork's main branch (commit 9f5154c) against the
+adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. No page was read by a model in that check,
+and we did not run the whole app.
+
 ## Cherry Studio and OpenMAIC
 
 Both can send PDFs to your own MinerU server, so they work with the adapter from the
