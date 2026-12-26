@@ -10,10 +10,11 @@ If the app has no field for a key, put it in the address: http://key:choose-a-se
 http://127.0.0.1:5001/key/choose-a-secret when the app ignores that form.
 
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
-/v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the file
-inside (RAGFlow), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the JSON document has the page box of
-every block. The two /file requests can also return the text already split into chunks, as a zip file (OGX).
-page_ranges ("3-5") reads only those pages. Jobs are kept in memory. Files given as a web address are refused.
+/v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the
+file inside (RAGFlow, CubePlex), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the
+JSON document has the page box of every block. The two /file requests can also return the text already split into
+chunks, as a zip file (OGX). page_ranges, or page_range in /source requests, reads only those pages of a PDF ("3-5").
+Jobs are kept in memory. Files given as a web address are refused.
 """
 
 import base64
@@ -208,6 +209,23 @@ def page_list(page_ranges: str) -> list[int] | None:
     return list(range(int(m[1]), int(m[2]) + 1))
 
 
+def page_span(data: bytes, span: object) -> list[int] | None:
+    """The pages of a PDF in page_range: Docling's [first, last], or "3-5" or "3" (CubePlex). None is the whole file."""
+    if not span or not data.lstrip().startswith(b"%PDF"):
+        return None
+    numbers = re.fullmatch(r"\[?(\d+)(?:\s*[-,]\s*(\d+))?\]?", str(span))
+    if not numbers or not 1 <= (first := int(numbers[1])) <= (last := int(numbers[2] or first)):
+        raise HTTPException(422, "page_range is not valid: use first and last page, for example 3-5")
+    try:
+        with pypdfium2.PdfDocument(data) as pdf:
+            count = len(pdf)
+    except pypdfium2.PdfiumError:  # damaged or encrypted: the parser says which
+        return None
+    if first > count:
+        raise HTTPException(422, f"The file has only {count} pages")
+    return None if first == 1 and last >= count else list(range(first, min(last, count) + 1))
+
+
 def convert(data: bytes, filename: str, positions: bool = False, pages: list[int] | None = None) -> dict:
     if not Path(filename).suffix and is_xlsx(data):  # trpc-agent-go calls every file "document"
         filename += ".xlsx"
@@ -263,7 +281,8 @@ async def convert_source(request: SourceRequest) -> dict:
     except ValueError:
         raise HTTPException(422, "base64_string is not valid base64")
     positions = "json" in request.options.get("to_formats", [])
-    return await run_in_threadpool(convert, data, Path(source.filename).name, positions)
+    pages = page_span(data, request.options.get("page_range"))
+    return await run_in_threadpool(convert, data, Path(source.filename).name, positions, pages)
 
 
 @app.post("/v1/convert/file/async", dependencies=[Depends(check_key)])

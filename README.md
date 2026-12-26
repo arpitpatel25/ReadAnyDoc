@@ -259,7 +259,8 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 ([setup](https://readanydoc.com/docs/guides/integrations/#paperless-gpt-gowall-and-synaplan)), haiku.rag and JamAIBase
 ([setup](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)), the Nextcloud MCP server
 ([setup](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server)), docling-graph
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-graph)) and Haystack's `DoclingServeConverter`
+([setup](https://readanydoc.com/docs/guides/integrations/#docling-graph)), CubePlex
+([setup](https://readanydoc.com/docs/guides/integrations/#cubeplex)) and Haystack's `DoclingServeConverter`
 ([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing
 ([setup](https://readanydoc.com/docs/guides/integrations/#fastgpt)), and AgenticOS can use
