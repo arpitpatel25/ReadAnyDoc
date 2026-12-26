@@ -903,6 +903,29 @@ Good to know:
 We checked this on 25 December 2026 by running LandPPT's own MinerU client (version 0.6.0) against the adapter, with a
 ready-made reading of a PDF, a 30 MB file, a damaged file and a wrong key. We did not run the whole app.
 
+## PPTAgent
+
+[PPTAgent](https://github.com/icip-cas/PPTAgent) (makes slide decks with AI) can read source PDFs through your own MinerU
+address. So it works with the adapter from the [section above](#weknora-and-dify-apps-that-call-mineru). Start it the same
+way. If you downloaded the adapter before 27 December 2026, download it again: PPTAgent needs its new `pdf` upload.
+
+In the environment of PPTAgent's document conversion MCP server (`any2markdown`), set the address, with your
+`ADAPTER_KEY` inside it, and leave `MINERU_API_KEY` unset, because it wins over the address:
+
+```bash
+MINERU_API_URL=http://key:your-ADAPTER_KEY@127.0.0.1:8004/file_parse
+```
+
+Good to know:
+
+- It stops waiting after 5 minutes. Pages go to Claude on your own key by default and typically take 20 to 50 seconds
+  each, so use it for short PDFs.
+- You get the text, with tables as HTML. Figures are not returned as images.
+
+We checked this on 27 December 2026 by running PPTAgent's own MinerU client (version 1.1.39) against the adapter, with a
+text PDF, a damaged file, a wrong key and no key. No page was read by a model in that check, and we did not run the whole
+app.
+
 ## MemoryBear and Bisheng
 
 Both can send PDFs to your own MinerU server, so they work with the adapter from the
