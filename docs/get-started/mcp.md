@@ -36,6 +36,26 @@ Or add only the server:
 claude mcp add readanydoc -e ANTHROPIC_API_KEY=your-key -- readanydoc mcp
 ```
 
+## Codex CLI
+
+```bash
+pip install "readanydoc[engine]"
+codex mcp add readanydoc --env ANTHROPIC_API_KEY=your-key -- readanydoc mcp
+```
+
+Codex stops a tool after 60 seconds unless told otherwise, and a parse typically takes 20 to 50 seconds a page. So add a
+longer limit under the entry that command wrote to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.readanydoc]
+command = "readanydoc"
+args = ["mcp"]
+tool_timeout_sec = 1800                            # 30 minutes
+```
+
+If Codex does not see your virtual environment, use the full path from `which readanydoc`. `codex mcp list` shows whether
+it is there. Checked with Codex CLI 0.180.0 on 27 December 2026.
+
 ## Claude Desktop, Cursor, Windsurf and other clients
 
 Add this to the client's MCP configuration (`claude_desktop_config.json`, `.cursor/mcp.json`, ...). With [uv](https://docs.astral.sh/uv/) installed nothing else is needed; or `pip install "readanydoc[engine,mcp]"` and use
