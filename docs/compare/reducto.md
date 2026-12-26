@@ -10,7 +10,9 @@ On olmOCR-bench (1,403 pages, the benchmark's own grader) ReadAnyDoc scores **85
 about **$0.003-0.005 a page** against Reducto's **$0.010** list price.
 
 It is not a clean sweep. Reducto is **4 to 10 times faster** per page and still ahead on formulas and page layout.
-Every number below was measured in November 2026 on the same files with the same requests, and every per-document
+Unless a row says otherwise, the numbers below were measured in November 2026 on the same files with the same requests.
+Reducto ran on its default settings and its parsing responses name the model as r-1; Reducto updated r-1 on 7 December
+2026 and we have not re-run them since. Every per-document
 score is public in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results).
 
 ## The short answer
