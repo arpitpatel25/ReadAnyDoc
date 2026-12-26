@@ -280,6 +280,7 @@ Banana Slides ([setup](https://readanydoc.com/docs/guides/integrations/#banana-s
 LandPPT ([setup](https://readanydoc.com/docs/guides/integrations/#landppt)),
 PPTAgent ([setup](https://readanydoc.com/docs/guides/integrations/#pptagent)),
 MemoryBear and Bisheng ([setup](https://readanydoc.com/docs/guides/integrations/#memorybear-and-bisheng)),
+KnowWork ([setup](https://readanydoc.com/docs/guides/integrations/#knowwork)),
 Cherry Studio and OpenMAIC ([setup](https://readanydoc.com/docs/guides/integrations/#cherry-studio-and-openmaic)),
 llm-for-zotero and DEEIX-Chat ([setup](https://readanydoc.com/docs/guides/integrations/#llm-for-zotero-and-deeix-chat)),
 LaTeXSnipper ([setup](https://readanydoc.com/docs/guides/integrations/#latexsnipper)), and
