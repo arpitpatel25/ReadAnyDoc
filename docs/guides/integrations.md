@@ -364,6 +364,44 @@ We checked this on 26 December 2026 by running docling-graph's own Docling clien
 adapter, with a ready-made reading of a PDF with a table, real readings of PDFs with their own text and a Word file, a damaged
 file and a wrong key. No page was read by a model, and we did not build a graph.
 
+## docling-mcp
+
+[docling-mcp](https://github.com/docling-project/docling-mcp) lets an AI assistant convert, search and edit documents. By default
+it leaves the reading to a Docling server, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. If you only want an assistant to
+read documents, [ReadAnyDoc's own MCP server](../get-started/mcp.md) is simpler. Start the adapter the same way, then add this to
+your assistant's MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "docling": {
+      "command": "uvx",
+      "args": ["--from=docling-mcp", "docling-mcp-server"],
+      "env": {
+        "DOCLING_MCP_SERVICE_URL": "http://127.0.0.1:5001",
+        "DOCLING_MCP_SERVICE_API_KEY": "choose-a-secret",
+        "DOCLING_MCP_SERVICE_TIMEOUT": "3600"
+      }
+    }
+  }
+}
+```
+
+The key is your `ADAPTER_KEY`. The timeout is in seconds; the default is 5 minutes.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. Your assistant may have
+  its own limit for a tool call, so raise that too for long files.
+- Give it files on disk. Web addresses are refused, so download the file first.
+- For PDFs, each block and table keeps its page and box. Page thumbnails and docling-mcp's own OCR settings do not work with the
+  adapter.
+- When a file cannot be read, the assistant only sees "Error executing tool". The reason is in the adapter's log.
+
+We checked this on 27 December 2026 by running the docling-mcp 3.5.1 server against the adapter through an MCP client, with a
+text PDF, a scan without a model key, a damaged file, a wrong key and a web address. No page was read by a model in that check.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The

@@ -11,9 +11,10 @@ http://127.0.0.1:5001/key/choose-a-secret when the app ignores that form.
 
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
 /v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the
-file inside (RAGFlow, CubePlex), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi). For PDFs the
-JSON document has the page box of every block. The two /file requests can also return the text already split into
-chunks, as a zip file (OGX). page_ranges, or page_range in /source requests, reads only those pages of a PDF ("3-5").
+file inside (RAGFlow, CubePlex), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi, docling-mcp).
+For PDFs the JSON document has the page box of every block. The two /file requests can also return the text already
+split into chunks, as a zip file (OGX). page_ranges, or page_range in /source requests, reads only those pages of a
+PDF ("3-5").
 Jobs are kept in memory. Files given as a web address are refused.
 """
 
@@ -298,6 +299,12 @@ async def convert_file_async(files: list[UploadFile], to_formats: list[str] = Fo
     while len(jobs) > KEPT_JOBS:
         jobs.popitem(last=False)[1].cancel()
     return task_status(task_id)
+
+
+@app.post("/v1/convert/source/async", dependencies=[Depends(check_key)])
+async def convert_source_async() -> None:
+    # Docling's own client sends web addresses here and files to /v1/convert/file/async.
+    raise HTTPException(422, "This adapter does not open web addresses. Download the file and send that")
 
 
 @app.get("/v1/status/poll/{task_id}", dependencies=[Depends(check_key)])
