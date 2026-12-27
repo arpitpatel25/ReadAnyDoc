@@ -946,6 +946,31 @@ We checked this on 27 December 2026 by running KnowFlow's own MinerU client, its
 (commit 7cc9cb6) against the adapter, with a text PDF, a damaged file, a scan that gave no text and a wrong key. No page was read by a
 model in that check, and we did not run the whole app.
 
+## Loupe
+
+[Loupe](https://github.com/AIScientists-Dev/loupe) (a self-hosted AI reviewer for scientific papers) reads the paper through a MinerU
+server. The MinerU adapter from [WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take that server's place. Start it
+the same way, then add two lines to Loupe's `.env`:
+
+```bash
+MINERU_API_URL=http://localhost:8004/key/choose-a-secret/file_parse   # the middle part is your ADAPTER_KEY
+MINERU_TIMEOUT_SECONDS=3600                                           # the default is 10 minutes per part of the paper
+```
+
+Good to know:
+
+- Loupe gets the text, the headings and the place of each block on the page.
+- Loupe skips tables. It looks for a table's text under a name that neither MinerU nor the adapter uses.
+- An unpublished paper leaves your machine, because pages go to Claude on your own key by default. If that is a problem, use a local
+  model for reading. We have not measured how accurate that is.
+- Reading typically takes 20 to 50 seconds a page.
+- Use the `mineru_api.py` from 28 December 2026 or later. With older copies, the page numbers are wrong for every part of the paper
+  after the first.
+
+We checked this on 27 December 2026 by running Loupe's own MinerU client (commit edc33d2) against the adapter, with a whole text PDF,
+parts of it, a damaged file, a scan that gave no text and a wrong key. Headings were checked with a made-up reading. No page was read by
+a model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
