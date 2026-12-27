@@ -465,6 +465,36 @@ We checked this on 27 December 2026 by running Lemma's own Docling code (main br
 text PDF that has a blank page in the middle, a scan without a model key, a damaged file and a wrong key. No page was read by a
 model in that check, and we did not run the whole app.
 
+## LaunchStack
+
+[LaunchStack](https://github.com/Deodat-Lawson/LaunchStack) is a self-hosted AI workspace for startups that answers questions from your
+documents. It can read them with a Docling server, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. If you downloaded the adapter
+before 27 December 2026, download it again: without the new version, all of a document's text is filed under page 1. Start it with
+`HOST=0.0.0.0` on a network you trust, put its address in LaunchStack's `.env`, leave the `ocr` profile off, and run
+`launchstack start`:
+
+```bash
+DOCLING_SERVE_URL=http://host.docker.internal:5001/key/choose-a-secret    # on Linux, the address of your machine
+```
+
+LaunchStack has no setting for a key, so your `ADAPTER_KEY` goes at the end of the address, after `/key/`. The form
+`http://key:secret@host` does not work here.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. LaunchStack stops waiting
+  after 10 minutes and its Docker setup has no variable to raise that, so split long documents.
+- With `OCR_DEFAULT_PROVIDER` unset, LaunchStack tries its readers in its own order. Set it to `DOCLING` to use the adapter first.
+- LaunchStack keeps the text, the tables and the page they came from. It does not use the boxes that show where on the page a
+  value is.
+- When a file cannot be read, LaunchStack gets an empty page and no error. The reason is in the adapter's log. LaunchStack's health
+  check does not test the key, so a wrong key only shows up when you upload a file.
+
+We checked this on 27 December 2026 by running LaunchStack's document converter (main branch, commit 0e9b71b) against the adapter,
+with a text PDF that has a blank page in the middle, a scan without a model key, a damaged file and a wrong key. No page was read by
+a model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
