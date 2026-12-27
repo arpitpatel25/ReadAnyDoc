@@ -428,6 +428,40 @@ We checked this on 27 December 2026 by running docling-agent's own conversion co
 adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. No page was read by a model in that check, and
 we did not run its agents.
 
+## docling-pipelines
+
+[docling-pipelines](https://github.com/docling-project/docling-pipelines) is the Docling project's tool for reading, cleaning and
+indexing many documents at once. Its extract step can send files to a Docling server, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start the adapter the same way,
+then use this in the extract step of your flow:
+
+```json
+"text_extraction": {
+  "provider": "docling_serve",
+  "provider_config": {
+    "base_url": "http://127.0.0.1:5001",
+    "api_key": "choose-a-secret",
+    "additional_formats": ["json"]
+  }
+}
+```
+
+The key is your `ADAPTER_KEY`. Leave out `additional_formats` if you only need Markdown.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. docling-pipelines waits up
+  to 2 hours for one file, so split very long documents.
+- When a file cannot be read, docling-pipelines gets an empty text and counts the file as done. The reason is in the adapter's log,
+  so look there when a document has no text.
+- The adapter returns Markdown and JSON. `html`, `text`, `doctags` and `doclang` do not work, and neither does the setting
+  `doc_format: doclang`.
+- The OCR, table, image and `vlm_pipeline` settings have no effect.
+
+We checked this on 27 December 2026 by running docling-pipelines' own Docling Serve code (main branch, commit 9615e4f) against the
+adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. No page was read by a model in that check, and
+we did not run a whole flow.
+
 ## Docling Studio
 
 [Docling Studio](https://github.com/scub-france/docling-Studio) shows a document page by page with every block outlined, and splits
