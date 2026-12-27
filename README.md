@@ -278,7 +278,8 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 ([setup](https://readanydoc.com/docs/guides/integrations/#ai4j)), Trenova
 ([setup](https://readanydoc.com/docs/guides/integrations/#trenova)), Taiwan Health MCP
 ([setup](https://readanydoc.com/docs/guides/integrations/#taiwan-health-mcp)), dsh Paper Reader
-([setup](https://readanydoc.com/docs/guides/integrations/#dsh-paper-reader)), CubePlex
+([setup](https://readanydoc.com/docs/guides/integrations/#dsh-paper-reader)), MemSlides
+([setup](https://readanydoc.com/docs/guides/integrations/#memslides)), CubePlex
 ([setup](https://readanydoc.com/docs/guides/integrations/#cubeplex)) and Haystack's `DoclingServeConverter`
 ([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing

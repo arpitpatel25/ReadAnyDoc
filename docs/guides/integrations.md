@@ -827,6 +827,40 @@ We checked this on 27 December 2026 by running the plugin's own MinerU client (c
 that has a blank page, a damaged file, a scan that gave no text, a wrong key and no key. No page was read by a model in that check, and
 we did not run the whole plugin.
 
+## MemSlides
+
+[MemSlides](https://github.com/huohua325/MemSlides) (an agent that writes slide decks from your documents and remembers your
+preferences) can read PDFs with MinerU's hosted API, or with a server that answers the same requests. The MinerU adapter from
+[WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can be that server. Start it the same way. Then copy
+`src/memslides/mcp.json` to `src/memslides/mcp.private.json` and add four lines to the `env` of `memslides_document_tools`:
+
+```json
+"MEMSLIDES_MINERU_API_URL": "http://127.0.0.1:8004/api/v4",
+"MEMSLIDES_PDF_PARSER_API_KEY": "choose-a-secret",
+"MEMSLIDES_MINERU_POLL_TIMEOUT_SEC": "3600",
+"MEMSLIDES_PDF_CONVERSION_BACKEND": "pdf_parser"
+```
+
+The key is your `ADAPTER_KEY`. In the shell or `.env` that starts MemSlides, set:
+
+```bash
+MEMSLIDES_MCP_CONFIG_FILE=src/memslides/mcp.private.json
+MEMSLIDES_MCP_CALL_TIMEOUT=3600                      # the default is 30 minutes
+```
+
+Good to know:
+
+- **Figures are not returned.** You get text and tables only, so a deck made this way will not contain the pictures from your paper.
+  If you need them, stay with MinerU.
+- Keep the poll timeout. The default of 3 minutes is too short: reading typically takes 20 to 50 seconds a page.
+- Keep `pdf_parser` as the backend. With the default (`auto`), a failed read quietly falls back to a simpler converter.
+- Pages go to Claude on your own key by default.
+- If MemSlides runs in Docker, start the adapter with `HOST=0.0.0.0` and use `http://host.docker.internal:8004/api/v4`.
+
+We checked this on 27 December 2026 by running MemSlides' own PDF conversion step (commit 1dc8894) against the adapter, with a text PDF
+that has a blank page and a damaged file, and its MinerU client also with a wrong key. No page was read by a model in that check, and
+we did not make a whole deck.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
