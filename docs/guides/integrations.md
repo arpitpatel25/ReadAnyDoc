@@ -525,6 +525,30 @@ We checked this on 27 December 2026 by running rag.computer's own converter (mai
 a text PDF that has a blank page in the middle, a scan without a model key, a damaged file and a wrong key. No page was read by a
 model in that check, and we did not run the whole platform.
 
+## CatWiki
+
+[CatWiki](https://github.com/bulolo/CatWiki) is a self-hosted knowledge base with AI answers, mostly documented in Chinese. It reads
+documents with parser services you add yourself, Docling among them, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that service's place. Start the adapter with
+`HOST=0.0.0.0` on a network you trust. Then open CatWiki's admin site, go to Settings, then document parsing (设置 → 文档解析), add a
+parser and fill in:
+
+- Type: `Docling`
+- API address: `http://host.docker.internal:5001` (on Linux, the address of your machine)
+- API key: the same value as `ADAPTER_KEY`
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. CatWiki stops waiting after
+  10 minutes and has no setting for that, so split long documents.
+- CatWiki's connection test passes even when the key is wrong. The error then shows up when you import a document.
+- When a file cannot be read, CatWiki gets an empty text and no error. The reason is in the adapter's log.
+- The OCR, table and image options in CatWiki's Docling form have no effect. Figures arrive as a text description, not as images.
+
+We checked this on 27 December 2026 by running CatWiki's own Docling code (main branch, commit 964830e) against the adapter, with a
+text PDF, a scan without a model key, a damaged file and a wrong key. No page was read by a model in that check, and we did not run
+the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
