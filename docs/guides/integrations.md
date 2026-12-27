@@ -402,6 +402,41 @@ Good to know:
 We checked this on 27 December 2026 by running the docling-mcp 3.5.1 server against the adapter through an MCP client, with a
 text PDF, a scan without a model key, a damaged file, a wrong key and a web address. No page was read by a model in that check.
 
+## Docling Studio
+
+[Docling Studio](https://github.com/scub-france/docling-Studio) shows a document page by page with every block outlined, and splits
+it into chunks. It can leave the reading to a Docling server, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. If you downloaded the adapter
+before 27 December 2026, download it again: it ignored Docling's page range. Start it with `HOST=0.0.0.0` on a network you trust,
+then start Docling Studio in its remote mode:
+
+```bash
+export CONVERSION_MODE=remote
+export DOCLING_SERVE_URL=http://host.docker.internal:5001    # on Linux, the address of your machine
+export DOCLING_SERVE_API_KEY=choose-a-secret                 # same as ADAPTER_KEY
+docker compose up
+```
+
+Its command line works too, and can read a long PDF a few pages at a time:
+
+```bash
+docling-studio convert report.pdf --provider docling-serve --batch-pages 10 \
+  --docling-serve-url http://127.0.0.1:5001 --docling-serve-api-key choose-a-secret
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. The app stops waiting after
+  15 minutes (`CONVERSION_TIMEOUT`), the command line after 30 minutes for each batch.
+- You get text, headings and tables with their page and box. Figures arrive as a text description, not as images, and there are no
+  confidence scores.
+- When a file cannot be read, the app shows an empty document. The reason is in the adapter's log.
+- On the command line, a batch with no text on any page stops the run, so do not use very small batches.
+
+We checked this on 27 December 2026 by running Docling Studio's own code (main branch, commit 613e5cf) against the adapter: its
+server client with a text PDF, page ranges, a scan without a model key, a damaged file and a wrong key, and its command line with
+page batches. No page was read by a model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The

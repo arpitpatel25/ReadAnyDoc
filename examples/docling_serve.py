@@ -13,8 +13,7 @@ This answers three docling-serve requests with Markdown and, when asked, Docling
 /v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the
 file inside (RAGFlow, CubePlex), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi, docling-mcp).
 For PDFs the JSON document has the page box of every block. The two /file requests can also return the text already
-split into chunks, as a zip file (OGX). page_ranges, or page_range in /source requests, reads only those pages of a
-PDF ("3-5").
+split into chunks, as a zip file (OGX). page_range (or page_ranges="3-5") reads only those pages of a PDF.
 Jobs are kept in memory. Files given as a web address are refused.
 """
 
@@ -102,11 +101,13 @@ def table_data(content: str) -> dict | None:
 
 
 def docling_document(blocks: list[readanydoc.Block], sizes: list[tuple[float, float]], filename: str,
-                     first: int = 1) -> dict:
+                     pages: list[int] | None = None) -> dict:
     """The blocks as a DoclingDocument. A figure is its description, as text; images are not returned.
-    ``first`` is the first page that was read; the blocks count pages from there."""
+    ``pages`` are the pages that were read, None for all; the blocks count pages from the first of them."""
+    first = pages[0] if pages else 1
     doc = {"schema_name": "DoclingDocument", "version": "1.0.0", "name": Path(filename).stem, "texts": [], "tables": [],
-           "pages": {str(n): {"page_no": n, "size": {"width": w, "height": h}} for n, (w, h) in enumerate(sizes, 1)}}
+           "pages": {str(n): {"page_no": n, "size": {"width": w, "height": h}} for n, (w, h) in enumerate(sizes, 1)
+                     if not pages or n in pages}}
     order = []
     for block in blocks:
         if not block.content:
@@ -241,7 +242,7 @@ def convert(data: bytes, filename: str, positions: bool = False, pages: list[int
     document = {"filename": filename, "md_content": result.markdown}
     if positions:
         sizes = page_sizes(data) if data.lstrip().startswith(b"%PDF") else []  # boxes need a page size in points
-        document["json_content"] = docling_document(result.blocks, sizes, filename, pages[0] if pages else 1)
+        document["json_content"] = docling_document(result.blocks, sizes, filename, pages)
     return {"document": document, "status": "success", "errors": [], "processing_time": result.usage.seconds}
 
 
@@ -257,7 +258,7 @@ def failure(filename: str, reason: str) -> dict:
 @app.post("/v1/convert/file", response_model=None, dependencies=[Depends(check_key)])
 async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["md", "json"]),
                        target_type: str = Form("inbody"), chunking_options: str = Form(""),
-                       page_ranges: str = Form("")) -> dict | Response:
+                       page_ranges: str = Form(""), page_range: list[str] = Form([])) -> dict | Response:
     if len(files) != 1 or not {"md", "json", "chunks"} & set(to_formats):
         raise HTTPException(422, "Send one file and ask for md, json or chunks; this adapter returns no other format")
     name = Path(files[0].filename or "").name
@@ -267,8 +268,9 @@ async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["m
         except IntakeError as e:
             raise HTTPException(422, str(e))
         return Response(content, media_type="application/zip")
-    pages = page_list(page_ranges)
-    return await run_in_threadpool(convert, await files[0].read(), name, "json" in to_formats, pages)
+    data = await files[0].read()
+    pages = page_list(page_ranges) or page_span(data, "-".join(page_range))
+    return await run_in_threadpool(convert, data, name, "json" in to_formats, pages)
 
 
 @app.post("/v1/convert/source", dependencies=[Depends(check_key)])
@@ -288,14 +290,15 @@ async def convert_source(request: SourceRequest) -> dict:
 
 @app.post("/v1/convert/file/async", dependencies=[Depends(check_key)])
 async def convert_file_async(files: list[UploadFile], to_formats: list[str] = Form(["md"]),
-                             target_type: str = Form("inbody"), chunking_options: str = Form("")) -> dict:
+                             target_type: str = Form("inbody"), chunking_options: str = Form(""),
+                             page_range: list[str] = Form([])) -> dict:
     if len(files) != 1:
         raise HTTPException(422, "Send one file")
     limit = chunk_limit(to_formats, target_type, chunking_options)
     task_id = str(uuid.uuid4())
     data, name = await files[0].read(), Path(files[0].filename or "").name
     jobs[task_id] = workers.submit(convert_to_chunks, data, name, limit) if limit else workers.submit(
-        convert, data, name, True)
+        convert, data, name, True, page_span(data, "-".join(page_range)))
     while len(jobs) > KEPT_JOBS:
         jobs.popitem(last=False)[1].cancel()
     return task_status(task_id)
