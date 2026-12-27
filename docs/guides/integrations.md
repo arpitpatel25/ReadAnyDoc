@@ -443,7 +443,8 @@ page batches. No page was read by a model in that check, and we did not run the 
 documents to a Docling server, and the adapter from
 [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. If you downloaded the adapter
 before 27 December 2026, download it again: without the new version, all of a document's text is filed under page 1. Start it with
-`HOST=0.0.0.0` on a network you trust, then set these lines in `deploy/compose/.env` (`DOCUMENT_PROCESSOR` is already there) and run `docker compose up -d`:
+`HOST=0.0.0.0` on a network you trust, then set these lines in `deploy/compose/.env` (`DOCUMENT_PROCESSOR` is already there) and
+run `docker compose up -d`:
 
 ```bash
 DOCUMENT_PROCESSOR=docling
