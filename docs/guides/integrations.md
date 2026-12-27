@@ -861,6 +861,63 @@ We checked this on 27 December 2026 by running MemSlides' own PDF conversion ste
 that has a blank page and a damaged file, and its MinerU client also with a wrong key. No page was read by a model in that check, and
 we did not make a whole deck.
 
+## MinerU Web
+
+[MinerU Web](https://github.com/lpdswing/mineru-web) (a self-hosted web page for uploading documents and getting Markdown back) sends
+its files to a MinerU server. The MinerU adapter from [WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take that
+server's place. Start it the same way, with `HOST=0.0.0.0` so that the containers can reach it. Then change these lines in the
+`environment` of both `backend` and `worker` in `docker-compose.yml` (or `docker-compose.mac.yml`):
+
+```yaml
+- MINERU_API_URL=http://host.docker.internal:8004/key/choose-a-secret   # the last part is your ADAPTER_KEY
+- MINERU_API_USE_ASYNC_TASKS=1
+- MINERU_API_TASK_TIMEOUT_SECONDS=3600                                  # the default is 30 minutes
+```
+
+`docker-compose.mac.yml` is the easier start, because it does not run a MinerU server of its own. On Linux, also add
+`extra_hosts: ["host.docker.internal:host-gateway"]` to both services.
+
+Good to know:
+
+- You get the Markdown, and you can read and export it. The view that shows a table beside its place on the PDF needs MinerU's own
+  page files, which the adapter does not make. The same goes for the page-by-page Markdown.
+- Images are not returned.
+- Keep the tasks setting at `1`. With `0`, the app stops waiting after 5 minutes.
+- The backend, language and formula settings have no effect.
+- Pages go to Claude on your own key by default. Reading typically takes 20 to 50 seconds a page.
+- Use the `mineru_api.py` from 27 December 2026 or later. Older copies do not accept a key in the path.
+
+We checked this on 27 December 2026 by running the app's own MinerU client and its step that stores the result (commit 8ac45f8)
+against the adapter, with a text PDF, a damaged file, a scan that gave no text and a wrong key. No page was read by a model in that
+check, and we did not run the whole app.
+
+## ComplyDoc
+
+[ComplyDoc](https://github.com/complydoc/complydoc) runs several document loaders on the same file and shows where their text differs.
+Its author added ReadAnyDoc in version 0.8.11, so you can compare it with your current loader on your own documents:
+
+```bash
+pip install complydoc langchain-readanydoc pymupdf4llm      # Python 3.12 or 3.13
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+```python
+import complydoc as cd
+
+report = cd.compare_loaders(
+    {"ReadAnyDoc": cd.parsers.readanydoc(), "PyMuPDF4LLM": cd.parsers.pymupdf4llm()},
+    paths="report.pdf",
+    allow_network=True,      # ReadAnyDoc sends pages to a model, Claude by default
+)
+for loader in report.loader_comparison.loaders:
+    print(loader)
+```
+
+The first loader is the one the others are measured against, so a low similarity means "different", not "wrong". Open the page to see
+which one is right. ComplyDoc can mask personal data, but the model provider may still get the original pages.
+
+We checked this on 27 December 2026 with ComplyDoc 0.8.11 and a small text PDF. No page was read by a model in that check.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
