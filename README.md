@@ -268,7 +268,8 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 ([setup](https://readanydoc.com/docs/guides/integrations/#docling-studio)), Lemma
 ([setup](https://readanydoc.com/docs/guides/integrations/#lemma)), LaunchStack
 ([setup](https://readanydoc.com/docs/guides/integrations/#launchstack)), rag.computer
-([setup](https://readanydoc.com/docs/guides/integrations/#ragcomputer)), CubePlex
+([setup](https://readanydoc.com/docs/guides/integrations/#ragcomputer)), CatWiki
+([setup](https://readanydoc.com/docs/guides/integrations/#catwiki)), CubePlex
 ([setup](https://readanydoc.com/docs/guides/integrations/#cubeplex)) and Haystack's `DoclingServeConverter`
 ([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing
