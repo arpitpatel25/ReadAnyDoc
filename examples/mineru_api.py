@@ -145,7 +145,10 @@ def answer(result: dict, as_zip: bool) -> dict | Response:
     if as_zip:
         [(stem, entry)] = result["results"].items()
         return Response(zipped(stem, entry), media_type="application/zip")
-    return result
+    # MinerU puts the list in its JSON answer as text, and some apps (dsh Paper Reader) read only that
+    texts = {stem: entry | {"content_list": json.dumps(entry["content_list"], ensure_ascii=False)}
+             for stem, entry in result["results"].items()}
+    return result | {"results": texts}
 
 
 @app.post("/file_parse", response_model=None, dependencies=[Depends(check_key)])

@@ -800,6 +800,33 @@ We checked this on 27 December 2026 by running the app's own MinerU request code
 PDF, a damaged file, a scan that gave no text, a wrong key and no key. No page was read by a model in that check, and we did not run
 the whole app.
 
+## dsh Paper Reader
+
+[dsh Paper Reader](https://github.com/GGboya/dsh-paper-reader) (a DeepSeek Harness plugin for reading research papers) reads scanned
+papers with MinerU. The MinerU adapter from [WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take that server's place.
+Start it the same way. Then open **Settings → Paper Reader → Text & search → MinerU parser** (**MinerU 解析后端**) and set:
+
+- **Mode:** Local
+- **Local service URL:** `http://127.0.0.1:8004`
+- **Local API key:** your `ADAPTER_KEY`
+
+Good to know:
+
+- Use the `mineru_api.py` from 27 December 2026 or later. With older copies the plugin gets the text but no page numbers.
+- Pages go to Claude on your own key by default. The plugin's settings say that local mode keeps papers on your machine; with this
+  adapter that is only true if you also use a local model.
+- Papers that already have a text layer do not need this. The plugin reads those itself, for free.
+- Reading is slow: typically 20 to 50 seconds a page. The plugin gives up after 30 minutes. For a long paper, raise `jobTimeoutMs`
+  under `local` in `~/.dsh/.dsh-paper-reader/mineru.json`.
+- The plugin gets the text with its page numbers. Clicking a formula to cite it does not work, because the adapter sends formulas as
+  plain text.
+- Test connection only checks that the adapter is running. A wrong key shows up when you transcribe the first paper.
+- Backend, effort and parse method have no effect.
+
+We checked this on 27 December 2026 by running the plugin's own MinerU client (commit 54c03f0) against the adapter, with a text PDF
+that has a blank page, a damaged file, a scan that gave no text, a wrong key and no key. No page was read by a model in that check, and
+we did not run the whole plugin.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
