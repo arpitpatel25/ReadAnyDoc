@@ -72,15 +72,18 @@ def check_key(authorization: str = Header("")) -> None:
         raise HTTPException(401, "Wrong or missing API key")
 
 
-def layout(block: readanydoc.Block, first: int) -> dict:
-    """One entry of MinerU's content_list: pages count from 0 in the whole file, boxes from 0 to 1000."""
+def layout(block: readanydoc.Block, levels: dict[str, int]) -> dict:
+    """One entry of MinerU's content_list: headings carry a level, boxes run from 0 to 1000. As in MinerU, pages count
+    from 0 at the first page asked for, and the app adds the rest."""
     kind = "table" if block.type == "Table" else "text"
     item = {"type": kind, "table_body" if kind == "table" else "text": block.content}
     if kind == "table":
         item["table_content"] = block.content  # the name Bisheng reads
+    elif (text := block.content.lstrip("# ").strip()) in levels:
+        item |= {"text": text, "text_level": levels[text]}
     if box := block.bbox:
         corners = (box.left, box.top, box.left + box.width, box.top + box.height)
-        item |= {"page_idx": first + box.page - 1, "bbox": [round(1000 * c) for c in corners]}
+        item |= {"page_idx": box.page - 1, "bbox": [round(1000 * c) for c in corners]}
     return item
 
 
@@ -93,7 +96,8 @@ def read(data: bytes, filename: str, pages: list[int] | None) -> dict:
         log.warning("%s: %s", filename, warning)
     if not result.markdown.strip():  # for example a scan when no model key is set
         raise HTTPException(422, "No text could be read. " + " ".join(result.warnings[-2:]))
-    content = [layout(b, pages[0] - 1 if pages else 0) for b in result.blocks if b.content]
+    levels = {text.strip(): len(marks) for marks, text in re.findall(r"^(#{1,6}) +(.+)$", result.markdown, re.M)}
+    content = [layout(b, levels) for b in result.blocks if b.content]
     entry = {"md_content": result.markdown, "content_list": content, "images": {}}
     return {"status": "completed", "backend": "readanydoc", "version": readanydoc.__version__,
             "results": {Path(filename).stem: entry}}
@@ -317,12 +321,7 @@ async def v1_file(job_id: str) -> Response:
     if progress(job_id)["status"] != "completed":
         raise HTTPException(404, "Not ready")
     [entry] = tasks[job_id][0].result()["results"].values()
-    levels = {text.strip(): len(marks) for marks, text in re.findall(r"^(#{1,6}) +(.+)$", entry["md_content"], re.M)}
-    content = []
-    for item in entry["content_list"]:  # apps take headings and their pages from this
-        text = item.get("text", "").lstrip("# ").strip()
-        content.append(item | {"text": text, "text_level": levels[text]} if text in levels else item)
-    return Response(zipped("markdown", entry | {"content_list": content}, folder=""), media_type="application/zip")
+    return Response(zipped("markdown", entry, folder=""), media_type="application/zip")
 
 
 @app.get("/health")
