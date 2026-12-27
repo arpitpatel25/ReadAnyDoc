@@ -355,6 +355,7 @@ def task_status(task_id: str) -> dict:
 
 
 @app.get("/health")
+@app.get("/ready")
 async def health() -> dict:
     return {"status": "ok"}
 

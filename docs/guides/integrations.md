@@ -495,6 +495,36 @@ We checked this on 27 December 2026 by running LaunchStack's document converter 
 with a text PDF that has a blank page in the middle, a scan without a model key, a damaged file and a wrong key. No page was read by
 a model in that check, and we did not run the whole app.
 
+## rag.computer
+
+[rag.computer](https://github.com/bigint/rag.computer) (its server is called bigRAG) is a self-hosted platform that stores your
+documents and answers searches over them. It reads PDFs, Office files and images with a Docling server, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start the adapter with
+`HOST=0.0.0.0` on a network you trust. The address is fixed in rag.computer's `docker-compose.yml`, so change it with a
+`docker-compose.override.yml` next to that file:
+
+```yaml
+services:
+  bigrag:
+    environment:
+      BIGRAG_DOCLING_URL: http://host.docker.internal:5001    # on Linux, the address of your machine
+      BIGRAG_DOCLING_API_KEY: choose-a-secret                 # same as ADAPTER_KEY
+```
+
+If you run the separate worker, give `bigrag-worker` the same two lines. The `docling` container still starts, but it is not used.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. rag.computer gives up on a
+  document after 5 minutes. Raise "Conversion timeout" in its settings before you upload long files.
+- You get the text, and with multimodal on also each block with its page and box.
+- When a file cannot be read, rag.computer marks it as failed. The reason is in the adapter's log. A wrong key gives "Docling
+  rejected the API key".
+
+We checked this on 27 December 2026 by running rag.computer's own converter (main branch, commit 518b8cf) against the adapter, with
+a text PDF that has a blank page in the middle, a scan without a model key, a damaged file and a wrong key. No page was read by a
+model in that check, and we did not run the whole platform.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
