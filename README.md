@@ -265,7 +265,8 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 ([setup](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server)), docling-graph
 ([setup](https://readanydoc.com/docs/guides/integrations/#docling-graph)), docling-mcp
 ([setup](https://readanydoc.com/docs/guides/integrations/#docling-mcp)), Docling Studio
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-studio)), CubePlex
+([setup](https://readanydoc.com/docs/guides/integrations/#docling-studio)), Lemma
+([setup](https://readanydoc.com/docs/guides/integrations/#lemma)), CubePlex
 ([setup](https://readanydoc.com/docs/guides/integrations/#cubeplex)) and Haystack's `DoclingServeConverter`
 ([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
 [examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing
