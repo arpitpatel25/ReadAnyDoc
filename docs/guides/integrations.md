@@ -666,7 +666,7 @@ Good to know:
 - Eclaire waits 5 minutes for a file, and this cannot be changed in its settings. After that, or when a file cannot be read, it
   falls back to its own text extraction, so use it for short documents.
 - Ragvia's health check passes even with a wrong key. The first file then fails with a 401 error.
-- Neither app keeps page numbers from this route: they take the text of the whole file.
+- Ragvia takes the text of the whole file, without page numbers.
 
 We checked this on 27 December 2026 by running Ragvia's own Docling client (commit 7b35230) and Eclaire's own Docling function
 (commit b6da8f8) against the adapter, with a PDF that has its own text, a damaged file, a scan that gave no text and a wrong key.
