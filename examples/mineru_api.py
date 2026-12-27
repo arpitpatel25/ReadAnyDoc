@@ -6,7 +6,8 @@
     python examples/mineru_api.py           # http://127.0.0.1:8004
 
 Then give the app http://127.0.0.1:8004 as its self-hosted MinerU address and ADAPTER_KEY as the API key.
-If the app has no field for a key, put it in the address: http://key:choose-a-secret@127.0.0.1:8004
+If the app has no field for a key, put it in the address: http://key:choose-a-secret@127.0.0.1:8004, or
+http://127.0.0.1:8004/key/choose-a-secret when the app does not accept that form.
 
 This answers POST /file_parse from MinerU 1.x-3.x, with Markdown and a list of blocks with page boxes, as JSON or, when
 asked, as a zip file. A file sent under the name "pdf" (PPTAgent) always gets a zip file. It also answers MinerU 3's
@@ -46,6 +47,16 @@ tasks: dict[str, tuple[asyncio.Task, bool]] = {}  # id -> (the reading, whether 
 batches: dict[str, dict[str, str]] = {}  # hosted-style batch id -> {task id: file name}
 waiting: dict[str, str] = {}  # task id -> name of a file that is not uploaded yet
 uploads: dict[str, tuple[str, bytes | None]] = {}  # /v1 file id -> name and contents, until a job reads it
+
+
+@app.middleware("http")
+async def key_in_path(request: Request, call_next):
+    """/key/SECRET/file_parse is /file_parse with that key. The path is rewritten, so the key stays out of the log."""
+    if m := re.fullmatch(r"/key/([^/]+)(/.*)", request.scope["path"]):
+        request.scope["path"], request.scope["raw_path"] = m[2], m[2].encode()
+        others = [(k, v) for k, v in request.scope["headers"] if k != b"authorization"]
+        request.scope["headers"] = [*others, (b"authorization", f"Bearer {m[1]}".encode())]
+    return await call_next(request)
 
 
 def check_key(authorization: str = Header("")) -> None:

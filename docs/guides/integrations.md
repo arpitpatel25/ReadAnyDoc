@@ -774,6 +774,32 @@ We checked this on 27 December 2026 by running Trenova's own Docling client (com
 rate confirmations, load list and tender email in its repository, plus a PDF with a blank page, a damaged file, a scan that gave no
 text and a wrong key. No page was read by a model in that check, and we did not run the whole app.
 
+## Taiwan Health MCP
+
+[Taiwan Health MCP](https://github.com/healthymind-tech/Taiwan-Health-MCP) (an MCP server for Taiwan's public health data that you
+host yourself) reads the PDF leaflets of licensed drugs with MinerU. The MinerU adapter from
+[WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take that server's place. Start it the same way. Then, in the admin
+console under **外部服務** (external services), choose MinerU for OCR and set:
+
+- **MinerU base URL:** `http://host.docker.internal:8004/key/choose-a-secret`. The last part is your `ADAPTER_KEY`. The app has no
+  field for a key, so it goes in the address.
+- **MinerU timeout (seconds):** `3600`. The default of 600 only suits shorter leaflets.
+
+Good to know:
+
+- If the app runs in Docker, start the adapter with `HOST=0.0.0.0`. Its `compose.yaml` already lets the app reach your machine.
+- Use the `mineru_api.py` from 27 December 2026 or later. Older copies do not accept a key in the path.
+- The key is part of the address, so it shows in the app's error messages.
+- The connection test only checks that the adapter is running. Read one sample PDF on the same page to check the key.
+- Pages go to Claude on your own key by default, and every leaflet costs money. Try a few before you start a job for all licences.
+- Reading is slow: typically 20 to 50 seconds a page.
+- Backend, effort, parse method and language have no effect, and images are not returned.
+- Any parser can misread a number. Check doses against the leaflet itself before anyone relies on them.
+
+We checked this on 27 December 2026 by running the app's own MinerU request code (commit 8625e9f) against the adapter, with a text
+PDF, a damaged file, a scan that gave no text, a wrong key and no key. No page was read by a model in that check, and we did not run
+the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
