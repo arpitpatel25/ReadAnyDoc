@@ -81,6 +81,7 @@ readanydoc.parse(
 - LaunchStack（设置 `DOCLING_SERVE_URL`，密钥放在地址末尾的 `/key/` 之后）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#launchstack)
 - rag.computer（设置 `BIGRAG_DOCLING_URL` 和 `BIGRAG_DOCLING_API_KEY`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#ragcomputer)
 - CatWiki（在管理后台的「设置 → 文档解析」中添加类型为 `Docling` 的解析器）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#catwiki)
+- docling-agent（环境变量 `DOCLING_AGENT_SERVICE_URL` 和 `DOCLING_AGENT_SERVICE_API_KEY`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#docling-agent)
 - CubePlex（设置 `parsers.docling_serve`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#cubeplex)
 - DocETL（在流水线文件里用自定义解析函数，直接调用 Python 库）：[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#docetl)
 - Nextcloud MCP 服务器（设置 `DOCLING_API_URL`）：[`examples/docling_serve.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server)
