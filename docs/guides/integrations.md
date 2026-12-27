@@ -609,6 +609,31 @@ We checked this on 27 December 2026 by running CatWiki's own Docling code (main 
 text PDF, a scan without a model key, a damaged file and a wrong key. No page was read by a model in that check, and we did not run
 the whole app.
 
+## docbank
+
+[docbank](https://github.com/kenn-io/docbank) is a document vault that runs on your own machine and makes files searchable for people
+and agents. It can send documents to a Docling server, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start the adapter the same way,
+then follow [docbank's Docling section](https://docbank.ai/docs/configuration/#document-conversion-with-docling) with these values:
+
+- `endpoint` in the profile's `runtime` table: `http://127.0.0.1:5001`
+- `trust_boundary`: `operator_network`, with `allowed_cidrs = ["127.0.0.1/32"]`
+- `descriptor_fingerprint`: the "Standard" one for `operator_network` in docbank's table
+- The environment variable named in your credential binding: the same value as `ADAPTER_KEY`
+
+Good to know:
+
+- Pages go to Claude on your own key by default. The plan docbank shows before you agree names Docling and the adapter's address, not
+  Anthropic, so keep that in mind for private files.
+- Reading is slow: typically 20 to 50 seconds a page. docbank keeps checking until the file is done, which can take hours, so there
+  is no timeout to raise.
+- Page numbers are kept, blank pages included. Tables stay on their page.
+- A file that cannot be read fails with an error in docbank. The reason is in the adapter's log.
+
+We checked this on 27 December 2026 by running docbank's own Docling client and its two tests for a live Docling server (main
+branch, commit 5c33070) against the adapter, and both passed. We also sent a PDF with a blank page, a damaged file and a wrong key.
+No page was read by a model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
