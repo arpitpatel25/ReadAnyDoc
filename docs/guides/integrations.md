@@ -634,6 +634,44 @@ We checked this on 27 December 2026 by running docbank's own Docling client and 
 branch, commit 5c33070) against the adapter, and both passed. We also sent a PDF with a blank page, a damaged file and a wrong key.
 No page was read by a model in that check, and we did not run the whole app.
 
+## Ragvia and Eclaire
+
+[Ragvia](https://github.com/skygazer42/ragvia) (a knowledge base you host yourself, Chinese first) and
+[Eclaire](https://github.com/eclaire-labs/eclaire) (a personal AI assistant for your files, notes and bookmarks) can both read
+documents with a Docling server. The adapter from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that
+server's place. Start it the same way.
+
+In Ragvia's `.env`:
+
+```bash
+DOCLING_ENABLED=true
+DOCLING_API_URL=http://host.docker.internal:5001
+DOCLING_API_KEY=choose-a-secret            # same as ADAPTER_KEY
+DOCLING_REQUEST_TIMEOUT_SEC=3600           # the default of 10 minutes only suits shorter files
+DEFAULT_PARSER_BACKEND=docling
+```
+
+In Eclaire's `.env`:
+
+```bash
+DOCLING_SERVER_URL=http://host.docker.internal:5001/key/choose-a-secret   # the last part is your ADAPTER_KEY
+```
+
+Good to know:
+
+- If the app runs in Docker, start the adapter with `HOST=0.0.0.0` so the container can reach it. If the app runs directly on your
+  machine, use `127.0.0.1` in the address instead. On Linux, Ragvia's services also need
+  `extra_hosts: ["host.docker.internal:host-gateway"]`; Eclaire's already have it.
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page.
+- Eclaire waits 5 minutes for a file, and this cannot be changed in its settings. After that, or when a file cannot be read, it
+  falls back to its own text extraction, so use it for short documents.
+- Ragvia's health check passes even with a wrong key. The first file then fails with a 401 error.
+- Ragvia takes the text of the whole file, without page numbers.
+
+We checked this on 27 December 2026 by running Ragvia's own Docling client (commit 7b35230) and Eclaire's own Docling function
+(commit b6da8f8) against the adapter, with a PDF that has its own text, a damaged file, a scan that gave no text and a wrong key.
+No page was read by a model in that check, and we did not run either app as a whole.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
