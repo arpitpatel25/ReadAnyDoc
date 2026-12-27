@@ -918,6 +918,34 @@ which one is right. ComplyDoc can mask personal data, but the model provider may
 
 We checked this on 27 December 2026 with ComplyDoc 0.8.11 and a small text PDF. No page was read by a model in that check.
 
+## KnowFlow
+
+[KnowFlow](https://github.com/knowflow-ai/KnowFlow) (a self-hosted knowledge base built on RAGFlow) sends its PDFs to a MinerU server.
+The MinerU adapter from [WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take that server's place. Start it the same
+way, with `HOST=0.0.0.0` so that the containers can reach it. Then set the address in `docker/knowflow-server/settings.yaml`:
+
+```yaml
+mineru:
+  fastapi:
+    url: "http://host.docker.internal:8004/key/choose-a-secret"   # the last part is your ADAPTER_KEY
+```
+
+Restart `knowflow-backend` and choose MinerU as the PDF parser of your knowledge base. If you run the backend without Docker, you can
+set `MINERU_FASTAPI_URL` instead.
+
+Good to know:
+
+- KnowFlow gets the Markdown and splits it into chunks as usual. The chunks carry no place on the page, so KnowFlow cannot point to
+  where a chunk sits in the PDF. For that it needs MinerU's own page file (`middle_json`), which the adapter does not make.
+- Images are not returned.
+- The backend, language, formula and table settings have no effect.
+- Pages go to Claude on your own key by default. Reading typically takes 20 to 50 seconds a page.
+- Use the `mineru_api.py` from 27 December 2026 or later. Older copies do not accept a key in the path.
+
+We checked this on 27 December 2026 by running KnowFlow's own MinerU client, its step that saves the result and its chunk splitter
+(commit 7cc9cb6) against the adapter, with a text PDF, a damaged file, a scan that gave no text and a wrong key. No page was read by a
+model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
