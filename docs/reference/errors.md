@@ -23,3 +23,18 @@ Failed jobs carry `error: {code, name, message, job_id}`.
 | 442 | `DOCUMENT_PASSWORD_PROTECTED` | send `settings.document_password` |
 | 502 | `LLM_PROVIDER_ERROR` | the model provider failed: check the key, rate limits and model name |
 | 504 | `timeout` | the document took longer than `READANYDOC_DOCUMENT_TIMEOUT_SECONDS` |
+
+## In the Python library
+
+The codes above come from the HTTP server. `readanydoc.parse()` does not raise when the model cannot be reached: you get a result,
+and `result.warnings` says what went wrong.
+
+| Warning contains | Meaning | Fix |
+|---|---|---|
+| `ANTHROPIC_API_KEY is not set` | no key in the environment that runs Python | set `ANTHROPIC_API_KEY`. The `claude_cli` and `cached` readers it mentions are for development only |
+| `authentication_error` | the key is wrong, or belongs to another provider | use an Anthropic key, or [choose another model](../deploy/configuration.md) |
+| `text layer used instead` | the model did not read this page; you got the PDF's own text, without tables | fix the cause named in the warning before it, then run again |
+| `empty read` | the page came back empty | the same; for a scan this usually means a missing or wrong key |
+
+To stop on these in a script, copy the check from
+[the quickstart](../get-started/quickstart.md#check-that-the-model-actually-read-the-page).

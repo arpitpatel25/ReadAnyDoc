@@ -141,8 +141,11 @@ Parse one file, stop if the model did not read it, and save the Markdown next to
 
 ```python
 # parse_to_md.py: python parse_to_md.py invoice.pdf  ->  invoice.md
+import os
 import sys
 from pathlib import Path
+
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")  # optional: no usage events from onnxruntime; set before the import
 
 import readanydoc
 
