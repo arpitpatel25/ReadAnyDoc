@@ -739,6 +739,41 @@ We checked this on 27 December 2026 by running AI4J's own Docling loader (versio
 with a PDF that has a blank page, a damaged file, a scan that gave no text, a web address and a wrong key. No page was read by a
 model in that check. We read the Spring Boot settings in AI4J's code but did not run them.
 
+## Trenova
+
+[Trenova](https://github.com/emoss08/Trenova) (a transport management system for trucking companies that you host yourself) reads rate
+confirmations, load tenders and other paperwork with a Docling server. The adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way, then in
+Trenova's `config.yaml`:
+
+```yaml
+documentConversion:
+  doclingUrl: http://host.docker.internal:5001   # where Trenova's worker can reach the adapter
+  conversionTimeout: 60m                         # the default of 10 minutes only suits shorter files
+```
+
+and in its `.env`:
+
+```bash
+TRENOVA_DOCUMENTCONVERSION_APIKEY=choose-a-secret    # same as ADAPTER_KEY
+```
+
+Good to know:
+
+- If Trenova runs in Docker, start the adapter with `HOST=0.0.0.0`. On Linux, also add
+  `extra_hosts: ["host.docker.internal:host-gateway"]` to the `tms-worker` service.
+- Pages go to Claude on your own key by default. The Docling server that comes with Trenova keeps files on your network, so check
+  that this is fine for your customers' papers first.
+- Reading is slow: typically 20 to 50 seconds a page.
+- PDFs, images, Word, Excel and email files work, and pages keep their numbers. Trenova's OCR and vision model settings have no
+  effect: ReadAnyDoc reads scans its own way.
+- Trenova shows a damaged file, an empty scan and a wrong key as three different errors. Its record of the converter's version stays
+  empty.
+
+We checked this on 27 December 2026 by running Trenova's own Docling client (commit dbacda9b) against the adapter with the sample
+rate confirmations, load list and tender email in its repository, plus a PDF with a blank page, a damaged file, a scan that gave no
+text and a wrong key. No page was read by a model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
