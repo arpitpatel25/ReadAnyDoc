@@ -700,6 +700,45 @@ has a blank page, a damaged file, a scan that gave no text and a wrong key. In W
 text and email files pass and the calendar file fails, as above. No page was read by a model in that check, and we did not run the
 whole program.
 
+## AI4J
+
+[AI4J](https://github.com/LnYo-Cly/ai4j) (a Java toolkit for AI apps and agents) can load documents into its knowledge base with a
+Docling server. The adapter from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place.
+Start it the same way, then in Java:
+
+```java
+DocumentLoader loader = new DoclingDocumentLoader(DoclingConfig.builder()
+        .baseUrl("http://127.0.0.1:5001")
+        .apiKey("choose-a-secret")       // same as ADAPTER_KEY
+        .readTimeoutSeconds(3600)        // the default of 5 minutes only suits short files
+        .build());
+LoadedDocument doc = loader.load(IngestionSource.builder().file(new File("invoice.pdf")).build());
+```
+
+With its Spring Boot starter, use settings instead:
+
+```yaml
+ai:
+  rag:
+    docling:
+      enabled: true
+      base-url: http://127.0.0.1:5001
+      api-key: choose-a-secret
+  okhttp:
+    read-timeout: 3600                   # seconds; applies to all of AI4J's requests
+```
+
+Good to know:
+
+- AI4J gets the text with page numbers, and a box on the page for each block. Pictures are not passed on as image files.
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page.
+- Load files, not web addresses: the adapter refuses addresses.
+- A file that cannot be read fails with `Docling response contains no document.md_content`. The reason is in the adapter's log.
+
+We checked this on 27 December 2026 by running AI4J's own Docling loader (version 2.13.84 from Maven Central) against the adapter,
+with a PDF that has a blank page, a damaged file, a scan that gave no text, a web address and a wrong key. No page was read by a
+model in that check. We read the Spring Boot settings in AI4J's code but did not run them.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
