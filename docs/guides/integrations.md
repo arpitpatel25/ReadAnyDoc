@@ -1536,6 +1536,13 @@ We checked this on 27 December 2026 by running PPTAgent's own MinerU client (ver
 text PDF, a damaged file, a wrong key and no key. No page was read by a model in that check, and we did not run the whole
 app.
 
+### DeepSlide
+
+[DeepSlide](https://github.com/PUITAR/DeepSlide) (plans, writes and rehearses talks) ships PPTAgent's document converter in its
+`deeppresenter` folder, so the same address works there. Set `MINERU_API_URL` in its `mcp.json` and leave `MINERU_API_KEY` unset.
+We ran its copy of the client (commit d08de08) against the adapter on 28 December 2026: a text PDF was read, and a damaged file, a
+scan that gave no text and a wrong key each gave a clear error. We did not run the whole app.
+
 ## MemoryBear and Bisheng
 
 Both can send PDFs to your own MinerU server, so they work with the adapter from the
