@@ -437,6 +437,33 @@ We checked this on 27 December 2026 by running Docling Studio's own code (main b
 server client with a text PDF, page ranges, a scan without a model key, a damaged file and a wrong key, and its command line with
 page batches. No page was read by a model in that check, and we did not run the whole app.
 
+## Lemma
+
+[Lemma](https://github.com/lemma-work/lemma-platform) is a self-hosted workspace for AI agents and people. It can send uploaded
+documents to a Docling server, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. If you downloaded the adapter
+before 27 December 2026, download it again: without the new version, all of a document's text is filed under page 1. Start it with
+`HOST=0.0.0.0` on a network you trust, then set these lines in `deploy/compose/.env` (`DOCUMENT_PROCESSOR` is already there) and run `docker compose up -d`:
+
+```bash
+DOCUMENT_PROCESSOR=docling
+DOCLING_SERVE_URL=http://key:choose-a-secret@host.docker.internal:5001    # on Linux, the address of your machine
+DOCLING_REQUEST_TIMEOUT_SECONDS=1800
+```
+
+Lemma has no setting for a key, so your `ADAPTER_KEY` goes in the address, as above.
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. Lemma stops waiting after
+  5 minutes unless you raise the limit as above.
+- Lemma keeps the text and the page it came from. It does not use the boxes that show where on the page a value is.
+- When a file cannot be read, Lemma gets an empty text and no error. The reason is in the adapter's log.
+
+We checked this on 27 December 2026 by running Lemma's own Docling code (main branch, commit 89f5b5a) against the adapter, with a
+text PDF that has a blank page in the middle, a scan without a model key, a damaged file and a wrong key. No page was read by a
+model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The

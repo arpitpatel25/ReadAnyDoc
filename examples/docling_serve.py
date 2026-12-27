@@ -11,10 +11,11 @@ http://127.0.0.1:5001/key/choose-a-secret when the app ignores that form.
 
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
 /v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the
-file inside (RAGFlow, CubePlex), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi, docling-mcp).
-For PDFs the JSON document has the page box of every block. The two /file requests can also return the text already
-split into chunks, as a zip file (OGX). page_range (or page_ranges="3-5") reads only those pages of a PDF.
-Jobs are kept in memory. Files given as a web address are refused.
+file inside (RAGFlow, CubePlex), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi, docling-mcp,
+Lemma). For PDFs the JSON document has the page box of every block. The two /file requests can also return the text
+already split into chunks, as a zip file (OGX). page_range (or page_ranges="3-5") reads only those pages of a PDF.
+md_page_break_placeholder puts that text between pages. Jobs are kept in memory. Files given as a web address are
+refused.
 """
 
 import base64
@@ -228,7 +229,19 @@ def page_span(data: bytes, span: object) -> list[int] | None:
     return None if first == 1 and last >= count else list(range(first, min(last, count) + 1))
 
 
-def convert(data: bytes, filename: str, positions: bool = False, pages: list[int] | None = None) -> dict:
+def paged_markdown(result: readanydoc.ParseResult, marker: str) -> str:
+    """The Markdown with ``marker`` between pages. A blank page still gets one, so counting markers gives the page."""
+    texts: list[list[str]] = [[] for _ in range(max([result.pages, *(b.bbox.page for b in result.blocks if b.bbox)]))]
+    page = 1
+    for block in result.blocks:
+        page = block.bbox.page if block.bbox else page
+        if block.content:
+            texts[page - 1].append(block.content)
+    return f"\n\n{marker}\n\n".join("\n\n".join(text) for text in texts)
+
+
+def convert(data: bytes, filename: str, positions: bool = False, pages: list[int] | None = None,
+            page_break: str = "") -> dict:
     if not Path(filename).suffix and is_xlsx(data):  # trpc-agent-go calls every file "document"
         filename += ".xlsx"
     try:
@@ -239,7 +252,8 @@ def convert(data: bytes, filename: str, positions: bool = False, pages: list[int
         log.warning("%s: %s", filename, warning)
     if not result.markdown.strip():  # for example a scan when no model key is set
         return failure(filename, "No text could be read. " + " ".join(result.warnings[-2:]))
-    document = {"filename": filename, "md_content": result.markdown}
+    markdown = paged_markdown(result, page_break) if page_break else result.markdown
+    document = {"filename": filename, "md_content": markdown}
     if positions:
         sizes = page_sizes(data) if data.lstrip().startswith(b"%PDF") else []  # boxes need a page size in points
         document["json_content"] = docling_document(result.blocks, sizes, filename, pages)
@@ -258,7 +272,8 @@ def failure(filename: str, reason: str) -> dict:
 @app.post("/v1/convert/file", response_model=None, dependencies=[Depends(check_key)])
 async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["md", "json"]),
                        target_type: str = Form("inbody"), chunking_options: str = Form(""),
-                       page_ranges: str = Form(""), page_range: list[str] = Form([])) -> dict | Response:
+                       page_ranges: str = Form(""), page_range: list[str] = Form([]),
+                       md_page_break_placeholder: str = Form("")) -> dict | Response:
     if len(files) != 1 or not {"md", "json", "chunks"} & set(to_formats):
         raise HTTPException(422, "Send one file and ask for md, json or chunks; this adapter returns no other format")
     name = Path(files[0].filename or "").name
@@ -270,7 +285,7 @@ async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["m
         return Response(content, media_type="application/zip")
     data = await files[0].read()
     pages = page_list(page_ranges) or page_span(data, "-".join(page_range))
-    return await run_in_threadpool(convert, data, name, "json" in to_formats, pages)
+    return await run_in_threadpool(convert, data, name, "json" in to_formats, pages, md_page_break_placeholder)
 
 
 @app.post("/v1/convert/source", dependencies=[Depends(check_key)])
@@ -285,20 +300,21 @@ async def convert_source(request: SourceRequest) -> dict:
         raise HTTPException(422, "base64_string is not valid base64")
     positions = "json" in request.options.get("to_formats", [])
     pages = page_span(data, request.options.get("page_range"))
-    return await run_in_threadpool(convert, data, Path(source.filename).name, positions, pages)
+    marker = str(request.options.get("md_page_break_placeholder") or "")
+    return await run_in_threadpool(convert, data, Path(source.filename).name, positions, pages, marker)
 
 
 @app.post("/v1/convert/file/async", dependencies=[Depends(check_key)])
 async def convert_file_async(files: list[UploadFile], to_formats: list[str] = Form(["md"]),
                              target_type: str = Form("inbody"), chunking_options: str = Form(""),
-                             page_range: list[str] = Form([])) -> dict:
+                             page_range: list[str] = Form([]), md_page_break_placeholder: str = Form("")) -> dict:
     if len(files) != 1:
         raise HTTPException(422, "Send one file")
     limit = chunk_limit(to_formats, target_type, chunking_options)
     task_id = str(uuid.uuid4())
     data, name = await files[0].read(), Path(files[0].filename or "").name
     jobs[task_id] = workers.submit(convert_to_chunks, data, name, limit) if limit else workers.submit(
-        convert, data, name, True, page_span(data, "-".join(page_range)))
+        convert, data, name, True, page_span(data, "-".join(page_range)), md_page_break_placeholder)
     while len(jobs) > KEPT_JOBS:
         jobs.popitem(last=False)[1].cancel()
     return task_status(task_id)
