@@ -672,6 +672,34 @@ We checked this on 27 December 2026 by running Ragvia's own Docling client (comm
 (commit b6da8f8) against the adapter, with a PDF that has its own text, a damaged file, a scan that gave no text and a wrong key.
 No page was read by a model in that check, and we did not run either app as a whole.
 
+## Wingman
+
+[Wingman](https://github.com/adrianliechti/wingman) puts many model providers behind one API, and can read documents with a Docling
+server. The adapter from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it
+the same way, then in Wingman's config file:
+
+```yaml
+extractors:
+  docling:
+    type: docling
+    url: http://127.0.0.1:5001
+    token: ${ADAPTER_KEY}          # the same value the adapter was started with
+```
+
+Good to know:
+
+- If Wingman runs in Docker, start the adapter with `HOST=0.0.0.0` and use `http://host.docker.internal:5001`.
+- Wingman gets the text with page numbers, and a box on the page for each block of text.
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. Wingman keeps checking
+  until the file is done, so give the program that calls Wingman a long timeout.
+- PDFs, images, Office files, text and email work. Wingman also offers formats that ReadAnyDoc does not read, such as calendar, audio
+  and video files; those fail with an error that says so.
+
+We checked this on 27 December 2026 by running Wingman's own Docling client (commit 00d403c) against the adapter, with a PDF that
+has a blank page, a damaged file, a scan that gave no text and a wrong key. In Wingman's own test for a live Docling server, the
+text and email files pass and the calendar file fails, as above. No page was read by a model in that check, and we did not run the
+whole program.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
