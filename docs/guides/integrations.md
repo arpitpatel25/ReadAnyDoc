@@ -402,6 +402,32 @@ Good to know:
 We checked this on 27 December 2026 by running the docling-mcp 3.5.1 server against the adapter through an MCP client, with a
 text PDF, a scan without a model key, a damaged file, a wrong key and a web address. No page was read by a model in that check.
 
+## docling-agent
+
+[docling-agent](https://github.com/docling-project/docling-agent) is a Python library from the Docling project whose agents write,
+edit and extract from documents. Its base install sends source files to a Docling server for reading, and the adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start the adapter the same way,
+then set these variables, or put them in the `.env` file where you run docling-agent:
+
+```bash
+export DOCLING_AGENT_SERVICE_URL="http://127.0.0.1:5001"
+export DOCLING_AGENT_SERVICE_API_KEY="choose-a-secret"   # same as ADAPTER_KEY
+export DOCLING_AGENT_SERVICE_TIMEOUT="3600"              # seconds for one file
+```
+
+Good to know:
+
+- Pages go to Claude on your own key by default, and reading is slow: typically 20 to 50 seconds a page. docling-agent waits
+  5 minutes for a file unless you raise the timeout.
+- This changes only how files are read. The model that writes and answers is still the one you set in docling-agent.
+- A file that cannot be read is skipped, and the run goes on without it. Look for "Error converting" in docling-agent's log.
+- The `fast`, `standard` and `expensive` presets all read the same way through the adapter.
+- docling-agent keeps files it has already read. A file you added before the switch may come from that store, not from ReadAnyDoc.
+
+We checked this on 27 December 2026 by running docling-agent's own conversion code (main branch, commit dc19d79) against the
+adapter, with a text PDF, a scan without a model key, a damaged file and a wrong key. No page was read by a model in that check, and
+we did not run its agents.
+
 ## Docling Studio
 
 [Docling Studio](https://github.com/scub-france/docling-Studio) shows a document page by page with every block outlined, and splits
