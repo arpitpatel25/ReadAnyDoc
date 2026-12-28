@@ -971,6 +971,32 @@ We checked this on 27 December 2026 by running Loupe's own MinerU client (commit
 parts of it, a damaged file, a scan that gave no text and a wrong key. Headings were checked with a made-up reading. No page was read by
 a model in that check, and we did not run the whole app.
 
+## Easy Dataset
+
+[Easy Dataset](https://github.com/ConardLi/easy-dataset) (a tool that turns documents into training data for language models) can
+convert PDFs through your own MinerU server. The MinerU adapter from
+[WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take that server's place. Start it the same way, then:
+
+1. In your project, open Project Settings, then Task Configuration.
+2. Set "PDF Conversion (MinerU Local) URL Configuration" to `http://localhost:8004/key/choose-a-secret`. The last part is your
+   `ADAPTER_KEY`. Easy Dataset adds `/file_parse` itself, so leave that off.
+3. When you upload a PDF, choose "MinerU Local".
+
+If Easy Dataset runs in Docker, `localhost` means its own container. Start the adapter with `HOST=0.0.0.0` on a network you trust, and
+use an address the container can reach, such as `http://host.docker.internal:8004/key/choose-a-secret` on Docker Desktop.
+
+Good to know:
+
+- Put the key in the address, as above. Easy Dataset sends no key of its own, and it ignores a `user:password@` address.
+- Easy Dataset keeps the Markdown only: headings, text and tables, without page numbers or pictures.
+- Only PDFs go through this setting. Easy Dataset reads Word and EPUB files itself.
+- Pages go to Claude on your own key by default. A local model also works, but we have not measured how accurate that is.
+- Reading typically takes 20 to 50 seconds a page.
+
+We checked this on 28 December 2026 by running Easy Dataset's own MinerU Local code (commit 4002b09) against the adapter, with a text
+PDF, a damaged file, a scan that gave no text and a wrong key. No page was read by a model in that check, and we did not run the whole
+app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
