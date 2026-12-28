@@ -997,6 +997,33 @@ We checked this on 28 December 2026 by running Easy Dataset's own MinerU Local c
 PDF, a damaged file, a scan that gave no text and a wrong key. No page was read by a model in that check, and we did not run the whole
 app.
 
+## ScholarAIO
+
+[ScholarAIO](https://github.com/ZimoLiao/scholaraio) (a paper library that AI agents can search and write from) reads PDFs through a local
+MinerU server when it finds one. The MinerU adapter from [WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take that
+server's place. Start it the same way, then set two values under `ingest` in `config.local.yaml`:
+
+```yaml
+ingest:
+  mineru_endpoint: http://localhost:8004/key/choose-a-secret   # the last part is your ADAPTER_KEY; no slash at the end
+  chunk_page_limit: 10
+```
+
+Good to know:
+
+- Leave off the last slash. With one, ScholarAIO finds the server but every paper fails with "Not Found".
+- Keep `chunk_page_limit` low. ScholarAIO waits at most 10 minutes for each part of a paper, and reading typically takes 20 to 50 seconds
+  a page. The default is 100 pages a part. Splitting needs `pip install "scholaraio[pdf]"`.
+- ScholarAIO's status check passes even when the key is wrong. The mistake shows up at the first paper, as "Wrong or missing API key".
+- If the adapter is not running, ScholarAIO uses MinerU's cloud service when you have set a MinerU token, and other local parsers when you
+  have not.
+- ScholarAIO gets the text, headings and tables, but no pictures.
+- Pages go to Claude on your own key by default. A local model also works, but we have not measured how accurate that is.
+
+We checked this on 28 December 2026 by running ScholarAIO's own MinerU code (commit 0068154) against the adapter, with a text PDF, the
+same PDF split into parts, a scan that gave no text and a wrong key. ScholarAIO turns away a damaged PDF itself. No page was read by a
+model in that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
