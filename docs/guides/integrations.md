@@ -402,6 +402,32 @@ Good to know:
 We checked this on 27 December 2026 by running the docling-mcp 3.5.1 server against the adapter through an MCP client, with a
 text PDF, a scan without a model key, a damaged file, a wrong key and a web address. No page was read by a model in that check.
 
+## Label Studio
+
+[Label Studio](https://labelstud.io) can pre-label documents with its
+[Docling backend](https://github.com/HumanSignal/label-studio-ml-backend/tree/master/label_studio_ml/examples/docling), which sends each
+file to a Docling server. The adapter from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's
+place. Start the adapter the same way, with `HOST=0.0.0.0` on a network you trust if the backend runs in Docker. Then change these
+values in the backend's `docker-compose.yml`:
+
+```yaml
+- DOCLING_SERVICE_URL=http://host.docker.internal:5001   # where the backend can reach the adapter
+- DOCLING_SERVE_API_KEY=choose-a-secret                  # same as ADAPTER_KEY
+- DOCLING_SERVE_TIMEOUT=3600                             # seconds; the default is 10 minutes
+```
+
+Good to know:
+
+- Each block arrives as a labelled box with its text. A table arrives as one box, without boxes for its cells.
+- Leave `DOCLING_CONVERT_REMOTE_URL_ONLY` off. The adapter reads files, not web addresses.
+- Pages go to Claude on your own key by default, and reading typically takes 20 to 50 seconds a page. A local model also works, but we
+  have not measured how accurate that is.
+- When a file cannot be read or the key is wrong, Label Studio shows no prediction. The reason is in the backend's log.
+
+We checked this on 29 December 2026 by running the backend's own code (commit 6f30f1b, with Docling's client 2.159.2) against the
+adapter, with a text PDF, a damaged file, a scan that gave no text and a wrong key. We gave it the files directly instead of through a
+Label Studio server. No page was read by a model in that check.
+
 ## docling-agent
 
 [docling-agent](https://github.com/docling-project/docling-agent) is a Python library from the Docling project whose agents write,

@@ -264,7 +264,8 @@ Docling server for Markdown can use [examples/docling_serve.py](https://github.c
 ([setup](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)), the Nextcloud MCP server
 ([setup](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server)), docling-graph
 ([setup](https://readanydoc.com/docs/guides/integrations/#docling-graph)), docling-mcp
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-mcp)), docling-agent
+([setup](https://readanydoc.com/docs/guides/integrations/#docling-mcp)), Label Studio
+([setup](https://readanydoc.com/docs/guides/integrations/#label-studio)), docling-agent
 ([setup](https://readanydoc.com/docs/guides/integrations/#docling-agent)), docling-pipelines
 ([setup](https://readanydoc.com/docs/guides/integrations/#docling-pipelines)), Docling Studio
 ([setup](https://readanydoc.com/docs/guides/integrations/#docling-studio)), Lemma
