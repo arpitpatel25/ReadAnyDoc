@@ -23,6 +23,7 @@ does not receive your documents, results, API keys or usage.
   project, and ReadAnyDoc does not pass it your documents. We have not inspected what the events contain. To switch
   it off, set `ORT_DISABLE_TELEMETRY=1` in the environment before Python starts; we tested that with this setting
   neither file is created. The plain install (`pip install readanydoc`, model-only mode) does not include onnxruntime.
-- **This website** may count page views with GoatCounter, which sets no cookies and collects no personal data.
+- **This website** counts page views with GoatCounter and Cloudflare Web Analytics. Both say they work without cookies. The pages also
+  load their fonts from Google Fonts, so your browser contacts Google when you open them.
 
 Questions: [GitHub Discussions](https://github.com/arpitpatel25/ReadAnyDoc/discussions).
