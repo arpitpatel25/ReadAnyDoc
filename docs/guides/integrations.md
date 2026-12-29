@@ -1050,6 +1050,36 @@ We checked this on 28 December 2026 by running ScholarAIO's own MinerU code (com
 same PDF split into parts, a scan that gave no text and a wrong key. ScholarAIO turns away a damaged PDF itself. No page was read by a
 model in that check, and we did not run the whole app.
 
+## PaperRead
+
+[PaperRead](https://github.com/YuriyLin/PaperRead) (a desktop app for reading, translating and annotating papers) can work out a PDF's
+structure with a MinerU server you run. The MinerU adapter from [WeKnora and Dify](#weknora-and-dify-apps-that-call-mineru) can take
+that server's place. Start it the same way, then open PaperRead's settings, find "PDF Structure Extraction (MinerU, Optional)" and set:
+
+- **Mode:** Local / Self-hosted API
+- **Local Service URL (base URL):** `http://localhost:8004`
+- **Access Token (optional):** your `ADAPTER_KEY`
+
+Before the first paper, raise the time limit. Save the settings, close PaperRead, and add `"timeout": 3600` to the `mineru` part of
+`config.json` (in the `PaperRead` folder in your home folder):
+
+```json
+"mineru": { "enabled": true, "mode": "local", "timeout": 3600 }
+```
+
+Keep the other values that are already there. This matters because reading typically takes 20 to 50 seconds a page and the default limit
+is 5 minutes. When it runs out, PaperRead sends the same pages again, up to three times in all, and each one can cost you.
+
+Good to know:
+
+- "Test MinerU Connection" sends a tiny one-page PDF through the adapter, so it also checks your key.
+- Pages go to Claude on your own key by default. An unpublished paper leaves your machine that way. A local model also works, but we
+  have not measured how accurate that is.
+
+We checked this on 29 December 2026 by running PaperRead's own MinerU code (commit fbd91de, version 1.5.6) against the adapter, with its
+connection test, a text PDF, one page of it, a damaged file, a scan that gave no text and a wrong key. No page was read by a model in
+that check, and we did not run the whole app.
+
 ## CubePlex
 
 [CubePlex](https://github.com/cubeplexai/cubeplex) (an agent workspace for teams) can read documents with a Docling server. The
