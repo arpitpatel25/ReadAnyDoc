@@ -466,6 +466,28 @@ We checked this on 1 January 2027 by running LangChain4j's Docling parser (1.26.
 adapter: a text PDF as Markdown and as JSON, a Word file, a scan that gave no text and a wrong key. No page was read by a model in that
 check.
 
+### LangChat
+
+[LangChat](https://github.com/LangChat/langchat) (a Java platform for AI agents and knowledge bases) uses LangChain4j's Docling parser. Start
+the adapter the same way, then set this in LangChat's `application-*.yml`:
+
+```yaml
+langchat:
+  core:
+    docling:
+      enabled: true
+      base-url: http://127.0.0.1:5001/key/choose-a-secret   # the last part is your ADAPTER_KEY
+```
+
+- The key goes in the address, because LangChat has no field for one.
+- Set the document's parse mode to `DOCLING` or `AUTO`. The default is LangChat's built-in parser.
+- Use it for short files. LangChat waits at most 5 minutes for a whole file, and `timeout-seconds` does not change that.
+- When the adapter fails or takes too long, LangChat quietly uses its built-in parser instead. Its log says so. The adapter may still finish
+  reading, and you pay for those pages.
+
+We checked this on 1 January 2027 by running LangChat's own Docling service class (commit 2a6285a) against the adapter, with a text PDF, a
+Word file, a scan that gave no text, a wrong key and no key. No page was read by a model, and we did not run the whole app.
+
 ## Label Studio
 
 [Label Studio](https://labelstud.io) can pre-label documents with its
