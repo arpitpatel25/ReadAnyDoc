@@ -12,8 +12,9 @@ http://127.0.0.1:5001/key/choose-a-secret when the app ignores that form.
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
 /v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the
 file inside (RAGFlow, CubePlex, Apache Camel), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi,
-docling-mcp, Lemma; /v1/convert/source/async does the same for a file inside the request). For PDFs the JSON document has the page box of every block. The two /file requests can also return the text
-already split into chunks, as a zip file (OGX). page_range (or page_ranges="3-5") reads only those pages of a PDF.
+docling-mcp, Lemma). /v1/convert/source/async does the same for a file inside the request (LangChain4j). For PDFs the
+JSON document has the page box of every block. The two /file requests can also return the text already split into
+chunks, as a zip file (OGX). page_range (or page_ranges="3-5") reads only those pages of a PDF.
 md_page_break_placeholder puts that text between pages. Jobs are kept in memory. Files given as a web address are
 refused.
 """
@@ -335,7 +336,8 @@ async def convert_file_async(files: list[UploadFile], to_formats: list[str] = Fo
 
 @app.post("/v1/convert/source/async", dependencies=[Depends(check_key)])
 async def convert_source_async(request: SourceRequest) -> dict:
-    # docling-java (Apache Camel) sends files here; Docling's Python client sends only web addresses, which are refused.
+    # docling-java (Apache Camel, LangChain4j) sends files here. Docling's Python client sends only web addresses,
+    # which are refused.
     return start_job(convert, *source_arguments(request))
 
 

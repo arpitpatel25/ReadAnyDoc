@@ -434,6 +434,38 @@ We checked this on 1 January 2027 by running Camel 4.24.0's Docling component ag
 of sending the key, a damaged file, a scan that gave no text and a wrong key. The route above turned a PDF in `inbox` into a Markdown file.
 No page was read by a model in that check.
 
+## LangChain4j
+
+[LangChain4j](https://github.com/langchain4j/langchain4j) (AI apps in Java) has a
+[Docling document parser](https://docs.langchain4j.dev/integrations/document-parsers/docling) that sends files to a Docling server. The
+adapter from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way, add
+the two Maven dependencies from LangChain4j's page, then:
+
+```java
+DoclingServeApi api = DoclingServeApi.builder()
+        .baseUrl("http://localhost:5001")
+        .apiKey(System.getenv("ADAPTER_KEY"))
+        .asyncTimeout(Duration.ofHours(1))     // the default is 5 minutes for a whole file
+        .build();
+
+DoclingDocumentParser parser = DoclingDocumentParser.builder().doclingClient(api).build();
+Document document = parser.parse(Files.newInputStream(Path.of("report.pdf")));
+```
+
+Good to know:
+
+- Use the `docling_serve.py` from 1 January 2027 or later. Older copies refuse the request LangChain4j sends.
+- You get Markdown by default. For the page and position of each block, ask for `OutputFormat.JSON` and use a `documentExtractor`, as
+  LangChain4j's page shows. HTML, plain text and Docling's chunking requests do not work; use LangChain4j's own splitters.
+- When a scan gives no text, LangChain4j throws `BlankDocumentException` and logs the reason. A wrong key throws an error too.
+- LangChain4j does not pass on the file name. A file that only claims to be a PDF is then read as plain text, without an error.
+- Pages go to Claude on your own key by default, and reading typically takes 20 to 50 seconds a page. A local model also works, but we
+  have not measured how accurate that is.
+
+We checked this on 1 January 2027 by running LangChain4j's Docling parser (1.26.0-beta36, with `docling-serve-client` 0.7.1) against the
+adapter: a text PDF as Markdown and as JSON, a Word file, a scan that gave no text and a wrong key. No page was read by a model in that
+check.
+
 ## Label Studio
 
 [Label Studio](https://labelstud.io) can pre-label documents with its
