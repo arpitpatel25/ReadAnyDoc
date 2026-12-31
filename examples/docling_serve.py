@@ -11,8 +11,8 @@ http://127.0.0.1:5001/key/choose-a-secret when the app ignores that form.
 
 This answers three docling-serve requests with Markdown and, when asked, Docling's JSON document: POST
 /v1/convert/file (Papra, DeepTutor, Haystack, trpc-agent-go, opendataloader-pdf), POST /v1/convert/source with the
-file inside (RAGFlow, CubePlex), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi, docling-mcp,
-Lemma). For PDFs the JSON document has the page box of every block. The two /file requests can also return the text
+file inside (RAGFlow, CubePlex, Apache Camel), and POST /v1/convert/file/async as a background job (OpenRAG, RuoYi,
+docling-mcp, Lemma; /v1/convert/source/async does the same for a file inside the request). For PDFs the JSON document has the page box of every block. The two /file requests can also return the text
 already split into chunks, as a zip file (OGX). page_range (or page_ranges="3-5") reads only those pages of a PDF.
 md_page_break_placeholder puts that text between pages. Jobs are kept in memory. Files given as a web address are
 refused.
@@ -52,8 +52,8 @@ app = FastAPI()
 
 
 class Source(BaseModel):
-    filename: str
-    base64_string: str
+    filename: str = ""
+    base64_string: str | None = None  # missing when the source is a web address
 
 
 class SourceRequest(BaseModel):
@@ -288,20 +288,37 @@ async def convert_file(files: list[UploadFile], to_formats: list[str] = Form(["m
     return await run_in_threadpool(convert, data, name, "json" in to_formats, pages, md_page_break_placeholder)
 
 
-@app.post("/v1/convert/source", dependencies=[Depends(check_key)])
-async def convert_source(request: SourceRequest) -> dict:
+def source_arguments(request: SourceRequest) -> tuple:
+    """What ``convert`` needs from a JSON request. Refuses before reading what it could only answer with nothing."""
     # RAGFlow retries a file it got no text for with do_chunking. Refuse that before reading: it would pay twice.
     if len(request.sources) != 1 or request.options.get("do_chunking"):
         raise HTTPException(422, "Send one file without do_chunking; this adapter does not split text into chunks")
+    formats = request.options.get("to_formats") or ["md"]
+    if not {"md", "json"} & set(formats):
+        raise HTTPException(422, "Ask for md or json; this adapter returns no other format")
     source = request.sources[0]
+    if source.base64_string is None:
+        raise HTTPException(422, "This adapter does not open web addresses. Download the file and send that")
     try:
         data = base64.b64decode(source.base64_string, validate=True)
     except ValueError:
         raise HTTPException(422, "base64_string is not valid base64")
-    positions = "json" in request.options.get("to_formats", [])
-    pages = page_span(data, request.options.get("page_range"))
     marker = str(request.options.get("md_page_break_placeholder") or "")
-    return await run_in_threadpool(convert, data, Path(source.filename).name, positions, pages, marker)
+    pages = page_span(data, request.options.get("page_range"))
+    return data, Path(source.filename).name, "json" in formats, pages, marker
+
+
+@app.post("/v1/convert/source", dependencies=[Depends(check_key)])
+async def convert_source(request: SourceRequest) -> dict:
+    return await run_in_threadpool(convert, *source_arguments(request))
+
+
+def start_job(work, *arguments) -> dict:
+    task_id = str(uuid.uuid4())
+    jobs[task_id] = workers.submit(work, *arguments)
+    while len(jobs) > KEPT_JOBS:
+        jobs.popitem(last=False)[1].cancel()
+    return task_status(task_id)
 
 
 @app.post("/v1/convert/file/async", dependencies=[Depends(check_key)])
@@ -311,19 +328,15 @@ async def convert_file_async(files: list[UploadFile], to_formats: list[str] = Fo
     if len(files) != 1:
         raise HTTPException(422, "Send one file")
     limit = chunk_limit(to_formats, target_type, chunking_options)
-    task_id = str(uuid.uuid4())
     data, name = await files[0].read(), Path(files[0].filename or "").name
-    jobs[task_id] = workers.submit(convert_to_chunks, data, name, limit) if limit else workers.submit(
+    return start_job(convert_to_chunks, data, name, limit) if limit else start_job(
         convert, data, name, True, page_span(data, "-".join(page_range)), md_page_break_placeholder)
-    while len(jobs) > KEPT_JOBS:
-        jobs.popitem(last=False)[1].cancel()
-    return task_status(task_id)
 
 
 @app.post("/v1/convert/source/async", dependencies=[Depends(check_key)])
-async def convert_source_async() -> None:
-    # Docling's own client sends web addresses here and files to /v1/convert/file/async.
-    raise HTTPException(422, "This adapter does not open web addresses. Download the file and send that")
+async def convert_source_async(request: SourceRequest) -> dict:
+    # docling-java (Apache Camel) sends files here; Docling's Python client sends only web addresses, which are refused.
+    return start_job(convert, *source_arguments(request))
 
 
 @app.get("/v1/status/poll/{task_id}", dependencies=[Depends(check_key)])

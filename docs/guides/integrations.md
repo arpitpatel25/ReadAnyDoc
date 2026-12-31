@@ -402,6 +402,38 @@ Good to know:
 We checked this on 27 December 2026 by running the docling-mcp 3.5.1 server against the adapter through an MCP client, with a
 text PDF, a scan without a model key, a damaged file, a wrong key and a web address. No page was read by a model in that check.
 
+## Apache Camel
+
+[Apache Camel](https://camel.apache.org/components/latest/docling-component.html) (a Java framework for connecting systems) has a Docling
+component that can send documents to a Docling server. The adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way, then point the
+component at it:
+
+```java
+from("file:inbox?include=.*\\.pdf")
+    .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true"
+        + "&doclingServeUrl=http://localhost:5001"
+        + "&authenticationScheme=API_KEY"
+        + "&authenticationToken=RAW({{env:ADAPTER_KEY}})"
+        + "&processTimeout=3600000"      // milliseconds; the default is 30 seconds
+        + "&contentInBody=true")
+    .to("file:outbox?fileName=${file:name.noext}.md");
+```
+
+Good to know:
+
+- Raise `processTimeout`. Reading typically takes 20 to 50 seconds a page, so the default can run out on a single page. With
+  `useAsyncMode=true`, raise `asyncTimeout` too (default 5 minutes).
+- `CONVERT_TO_MARKDOWN` and `CONVERT_TO_JSON` work. HTML, plain text and Camel's chunking operations are refused.
+- When a file is damaged or gives no text, Camel returns an empty body and no error. Check for an empty body in your route. The reason is
+  in the adapter's log. A wrong key does raise an error.
+- Pages go to Claude on your own key by default. A local model also works, but we have not measured how accurate that is.
+- Use the `docling_serve.py` from 1 January 2027 or later if you want `useAsyncMode`. Older copies refuse it.
+
+We checked this on 1 January 2027 by running Camel 4.24.0's Docling component against the adapter: Markdown, JSON, async mode, both ways
+of sending the key, a damaged file, a scan that gave no text and a wrong key. The route above turned a PDF in `inbox` into a Markdown file.
+No page was read by a model in that check.
+
 ## Label Studio
 
 [Label Studio](https://labelstud.io) can pre-label documents with its
