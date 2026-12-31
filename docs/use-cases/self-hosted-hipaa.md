@@ -76,7 +76,8 @@ READANYDOC_READER="$LOCAL" READANYDOC_HANDWRITING_READER="$LOCAL" READANYDOC_TAS
 
 Two things to set up once:
 
-- **The layout and OCR weights** (100-200 MB, Apache-2.0) are downloaded from Hugging Face on the first engine run.
+- **The layout model** (about 180 MB, Apache-2.0) is downloaded from Hugging Face on the first engine run. The OCR models come with
+  the `pip` install.
   On a machine with no internet access, copy `~/.cache/readanydoc` from a machine that has it and set
   `READANYDOC_LAYOUT_NO_DOWNLOAD=1`. No document content is involved in that download.
 - **Accuracy is yours to measure.** Our published numbers use Claude Haiku 5.5; a self-hosted model has not been

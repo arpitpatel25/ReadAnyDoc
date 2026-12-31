@@ -28,7 +28,7 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
 
     Adds the small layout and OCR models that run on your CPU.
     About 370 MB on disk for 65 packages, virtual environment included (measured: 0.4.12, Python 3.13, macOS on Apple silicon); the largest
-    are `onnxruntime` and `opencv`. The first parse then downloads another 100-200 MB of model weights, once.
+    are `onnxruntime` and `opencv`. The first parse then downloads the layout model, about 180 MB, once.
 
     `onnxruntime` (the layout model's runtime, not ReadAnyDoc) sends usage events to Microsoft and keeps a device ID
     unless you set `export ORT_DISABLE_TELEMETRY=1` before Python or `readanydoc` starts. See
@@ -96,8 +96,8 @@ ReadAnyDoc does not read a `.env` file by itself. If you keep the key in one, lo
 set -a; source .env; set +a
 ```
 
-!!! note "The first run downloads models"
-    The first engine parse downloads the layout and OCR weights (100 to 200 MB, Apache-2.0) into
+!!! note "The first run downloads a model"
+    The first engine parse downloads the layout model (about 180 MB, Apache-2.0) into
     `~/.cache/readanydoc`, so it takes a few minutes longer. This
     happens even when no key is set. ReadAnyDoc prints a line when it starts. Later runs
     start straight away. The download is a plain public file from Hugging Face: it needs no account and no API key.
