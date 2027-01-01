@@ -18,7 +18,7 @@ import { HttpClientRequest } from "effect/http";
 import { decodeBody, sendJson } from "./http.ts";
 import { joinNonEmpty, number, record } from "./json.ts";
 import type { Plugin } from "./plugin.ts";
-import { type Credentials, credential, jobFailure, type ProviderAdapter, pending } from "./provider.ts";
+import { type Credentials, credential, failure, jobFailure, type ProviderAdapter, pending } from "./provider.ts";
 
 const ID = "readanydoc";
 const RUNNING = new Set(["Idle", "Pending", "InProgress", "Completing"]);
@@ -33,6 +33,7 @@ const Created = Schema.Struct({ job_id: Schema.String });
 const Job = Schema.Struct({ status: Schema.String, reason: Schema.optional(Schema.NullOr(Schema.String)) });
 const Parsed = Schema.Struct({
   result: Schema.Struct({
+    warnings: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     result: Schema.Struct({ chunks: Schema.Array(Schema.Struct({ content: Schema.String })) }),
   }),
 });
@@ -77,9 +78,14 @@ export const readanydoc: ProviderAdapter = {
     if (RUNNING.has(status)) return Option.none();
     if (status !== "Completed") return yield* jobFailure(ID, status, reason);
     const { result } = yield* decodeBody(ID, Parsed, body);
+    const markdown = joinNonEmpty(result.result.chunks.map((chunk) => chunk.content));
+    // A page the model could not be asked about (no key, no credit) comes back as completed but empty.
+    // Report that as an error, so the judge does not score it as a bad read.
+    const unread = result.warnings?.some((warning) => warning.includes("gave no usable output"));
+    if (markdown.trim() === "" && unread) return yield* failure(ID, result.warnings?.join("; ").slice(0, 500) ?? "page not read");
     const usd = costUsd(record(record(body).result).usage);
     return Option.some({
-      markdown: joinNonEmpty(result.result.chunks.map((chunk) => chunk.content)),
+      markdown,
       raw: record(body).result,
       ...(usd === undefined ? {} : { reportedCost: { usd, source: "provider" as const } }),
     });
