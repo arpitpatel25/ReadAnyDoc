@@ -1,6 +1,6 @@
 ---
 title: LangChain PDF loader with page numbers, tables and source boxes (ReadAnyDocLoader), and a LlamaIndex reader
-description: ReadAnyDocLoader is a LangChain document loader for PDFs, scans and Office files. One Document per page with its page number, tables kept as HTML, scanned pages read, and with split="block" a box on the page for every block. LlamaIndex reader included. Also how to use ReadAnyDoc in place of a Docling or MinerU server.
+description: ReadAnyDocLoader is a LangChain document loader for PDFs, scans and Office files. One Document per page with its page number, tables kept as HTML, scanned pages read, and with split="block" a box on the page for every block. LlamaIndex reader included. Also how to use ReadAnyDoc in place of a Docling, MinerU or Unstructured server.
 ---
 
 # LangChain PDF loader with page numbers, tables and source boxes
@@ -17,8 +17,10 @@ and in its [document loaders list](https://docs.langchain.com/oss/python/integra
 Using an app that calls a Docling or MinerU server, such as Langflow, RAGFlow, PrivateGPT or Dify? ReadAnyDoc can take that server's place:
 see [apps that call Docling](#papra-and-deeptutor-apps-that-call-docling) and
 [apps that call MinerU](#weknora-and-dify-apps-that-call-mineru).
+For Flowise and other apps with an Unstructured address, see
+[apps that call Unstructured](#apps-that-call-unstructured-flowise-langchain).
 
-Both stand-ins also run in Docker, from a copy of the repository:
+The Docling and MinerU stand-ins also run in Docker, from a copy of the repository:
 
 ```bash
 git clone --depth 1 https://github.com/arpitpatel25/ReadAnyDoc && cd ReadAnyDoc
@@ -1975,6 +1977,51 @@ Good to know:
 We checked this on 25 December 2026 by running the MinerU client code of Zotero AI Butler v5.2.0 and DocuTranslate 1.7.11
 against the adapter, with a ready-made reading of a PDF, a 30 MB file and a wrong key. We did not run it inside Zotero, or
 run a full translation.
+
+## Apps that call Unstructured (Flowise, LangChain)
+
+Some apps send files to an Unstructured API address. The one-file adapter
+[examples/unstructured_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/unstructured_api.py)
+answers the same request (`POST /general/v0/general`), with ReadAnyDoc reading the pages:
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/unstructured_api.py
+export ANTHROPIC_API_KEY=sk-ant-...          # pages go to Claude on your own key by default
+export ADAPTER_KEY=choose-a-secret
+python unstructured_api.py                   # http://127.0.0.1:8005
+```
+
+**Flowise:** in the **Unstructured File Loader** node, set **Unstructured API URL** to
+`http://127.0.0.1:8005/general/v0/general` and connect an Unstructured credential whose API key is your `ADAPTER_KEY`.
+If Flowise runs in Docker, start the adapter with `HOST=0.0.0.0` and use `http://host.docker.internal:8005/general/v0/general`.
+`HOST=0.0.0.0` lets other machines on your network reach it, so use a long key.
+
+**LangChain's `UnstructuredLoader`:** give it the address without the path.
+
+```python
+from langchain_unstructured import UnstructuredLoader
+
+docs = UnstructuredLoader("report.pdf", partition_via_api=True,
+                          url="http://127.0.0.1:8005", api_key="choose-a-secret").load()
+```
+
+If you are starting fresh in LangChain, use [ReadAnyDocLoader](#langchain) instead: it needs no server.
+
+**Unstructured's Python client:** `UnstructuredClient(server_url="http://127.0.0.1:8005", api_key_auth="choose-a-secret")`.
+It can split a long PDF into parts and send them side by side; page numbers stay right.
+
+What you get is Unstructured's list of elements (`Title`, `NarrativeText`, `ListItem`, `Table` and so on) with page
+numbers, `text_as_html` for tables, and coordinates when asked for. What differs:
+
+- `strategy`, OCR language and model settings are ignored. Every page is read the same way.
+- Chunking works for `basic`, `by_title` and `by_page`, done in a simpler way, so chunk edges differ. `by_similarity` is refused.
+- Images are not returned, and only JSON output is.
+- A file nothing could be read from gives an error, not an empty list. If only some pages fail, the rest come back and the
+  adapter's log names the failed ones.
+
+Checked on 1 January 2027 with Flowise's loader code, `langchain-unstructured` 1.1.0 and `unstructured-client` 0.47.0, using
+prepared page results. The whole Flowise app was not run.
 
 ## PuffinParse
 

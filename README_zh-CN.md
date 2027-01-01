@@ -123,5 +123,6 @@ readanydoc.parse(
 - llm-for-zotero（勾选本地 MinerU 服务）与 DEEIX-Chat（自部署 MinerU）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#llm-for-zotero-and-deeix-chat)
 - LaTeXSnipper（外部模型选 MinerU）：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#latexsnipper)
 - Zotero AI 管家（自定义 MinerU 服务器，格式选 MinerU 2.x / 3.x）与 DocuTranslate：[`examples/mineru_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#zotero-ai-butler-and-docutranslate)
+- 调用 Unstructured 接口的应用，如 Flowise（在 Unstructured File Loader 中填写 `Unstructured API URL`）和 LangChain 的 `UnstructuredLoader`（设置 `url` 和 `api_key`）：[`examples/unstructured_api.py`](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/unstructured_api.py)，[配置说明（英文）](https://readanydoc.com/docs/guides/integrations/#apps-that-call-unstructured-flowise-langchain)
 
 觉得有用的话，欢迎点个 ⭐。问题和建议请提 [Issue](https://github.com/arpitpatel25/ReadAnyDoc/issues)，中文英文都可以。
