@@ -34,8 +34,8 @@ Works with Claude: ReadAnyDoc is an open-source document parser that runs on you
 by default) and plugs into Claude Code and Claude Desktop as an
 [MCP server](#inside-claude-cursor-and-other-assistants-mcp).
 
-Stands in for other parsers' servers: it answers Reducto's API, and two small adapters answer the requests of a self-hosted Docling
-(docling-serve) or MinerU server, so Langflow, RAGFlow, Dify's MinerU plugin, LangChain4j and others can use it by changing one address
+Stands in for other parsers' servers: it answers Reducto's API, and small adapters answer the requests of a self-hosted Docling
+(docling-serve), MinerU, Unstructured or Tika server and of Mistral OCR, so Langflow, RAGFlow, Dify's MinerU plugin, LangChain4j and others can use it by changing one address
 ([how](#in-place-of-a-docling-mineru-unstructured-or-tika-server)).
 
 ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
@@ -251,7 +251,7 @@ RocketRide, ZGI, Corsair and Centaur (settings for each in the [integrations gui
 
 ### In place of a Docling, MinerU, Unstructured or Tika server
 
-ReadAnyDoc can stand in for a self-hosted Docling server (docling-serve), a MinerU API server, an Unstructured API server or an Apache Tika server, with Claude or your own vision model
+ReadAnyDoc can stand in for a self-hosted Docling server (docling-serve), a MinerU API server, an Unstructured API server, an Apache Tika server or Mistral OCR, with Claude or your own vision model
 reading the pages. Each adapter is one file. Apps made for those servers only need the new address:
 
 ```bash
@@ -262,9 +262,10 @@ python examples/docling_serve.py    # answers docling-serve's requests on port 5
 python examples/mineru_api.py       # answers MinerU's requests on port 8004
 python examples/unstructured_api.py # answers Unstructured's requests on port 8005
 python examples/tika_server.py      # answers Apache Tika's requests on port 9998
+python examples/mistral_ocr.py      # answers Mistral OCR's requests on port 8006
 ```
 
-Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build docling-serve` (or `mineru-api`, `unstructured-api`, `tika`).
+Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build docling-serve` (or `mineru-api`, `unstructured-api`, `tika`, `mistral-ocr`).
 
 **Apps that call a Docling server** use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py). Setup for each:
 [Langflow](https://readanydoc.com/docs/guides/integrations/#langflow),
@@ -330,7 +331,9 @@ Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build
 
 **Apps that call an Apache Tika server** use [examples/tika_server.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/tika_server.py): [Open WebUI, OpenArchiver, DeepTutor and tika-python](https://readanydoc.com/docs/guides/integrations/#apps-that-call-apache-tika-open-webui-openarchiver-tika-python).
 
-The adapters answer the requests these apps make, not every route of docling-serve, MinerU, Unstructured or Tika, and they return no images. Each was checked
+**Apps that call Mistral OCR** use [examples/mistral_ocr.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mistral_ocr.py): [LiteLLM, Open WebUI and Mistral's own Python client](https://readanydoc.com/docs/guides/integrations/#apps-that-call-mistral-ocr-litellm-open-webui).
+
+The adapters answer the requests these apps make, not every route of docling-serve, MinerU, Unstructured, Tika or Mistral OCR, and they return no images. Each was checked
 with the app's own client code; most of the whole apps were not run.
 
 **Other apps, each with its own file or plugin:** [Open WebUI](https://readanydoc.com/docs/guides/integrations/#open-webui), [LibreChat](https://readanydoc.com/docs/guides/integrations/#librechat), [FastGPT](https://readanydoc.com/docs/guides/integrations/#fastgpt),

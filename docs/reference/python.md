@@ -75,7 +75,7 @@ All are pydantic models.
 | `ExtractResult` | `data` (your class instance, or a dict if it did not validate), `citations: dict[str, list[Citation]]`, `usage`, `warnings`, `raw` |
 | `Block` | `type`, `content`, `bbox: BoundingBox \| None`, `confidence: "high" \| "low" \| None` |
 | `Citation` | `content`, `bbox`, `confidence` |
-| `BoundingBox` | `left`, `top`, `width`, `height` (fractions of the page), `page` (from 1) |
+| `BoundingBox` | `left`, `top`, `width`, `height` (fractions of the page), `page` (from 1; with `pages=`, counted within the pages you asked for) |
 | `Usage` | `calls`, `input_tokens`, `output_tokens`, `cost_usd` (None when a model has no known price), `seconds`, `by_model` |
 
 ## Errors
@@ -94,7 +94,7 @@ includes a missing or wrong key: each page's model read fails (the warning conta
 `authentication_error`), a page with a text layer usually comes back as plain text (not always: in one test a page
 with a ruled table came back empty, with `empty read` in the warnings), and a scanned page comes back empty.
 Check `result.warnings` after your first run. Warnings name pages from 0 (`page 0: empty read` is the first page),
-while the `pages=` option and citation boxes count from 1.
+while the `pages=` option and boxes count from 1. With `pages=[3, 7]`, a box on page 7 has `page=2`.
 
 ```python
 import readanydoc

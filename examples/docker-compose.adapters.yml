@@ -1,4 +1,4 @@
-# ReadAnyDoc in place of a Docling, MinerU, Unstructured or Apache Tika server, in Docker.
+# ReadAnyDoc in place of a Docling, MinerU, Unstructured, Apache Tika or Mistral OCR server, in Docker.
 #
 #   git clone --depth 1 https://github.com/arpitpatel25/ReadAnyDoc && cd ReadAnyDoc
 #   export ANTHROPIC_API_KEY=sk-ant-... ADAPTER_KEY=choose-a-secret
@@ -6,10 +6,12 @@
 #   docker compose -f examples/docker-compose.adapters.yml up --build mineru-api       # http://127.0.0.1:8004
 #   docker compose -f examples/docker-compose.adapters.yml up --build unstructured-api # http://127.0.0.1:8005
 #   docker compose -f examples/docker-compose.adapters.yml up --build tika             # http://127.0.0.1:9998
+#   docker compose -f examples/docker-compose.adapters.yml up --build mistral-ocr      # http://127.0.0.1:8006
 #
 # Pages go to Claude on your own key by default. The layout model (about 180 MB) is downloaded on first use and kept
 # in a volume. Ports are open to this machine only; other containers can reach the adapters at
-# http://docling-serve:5001, http://mineru-api:8004, http://unstructured-api:8005 and http://tika:9998 when they share the network.
+# http://docling-serve:5001, http://mineru-api:8004, http://unstructured-api:8005, http://tika:9998 and
+# http://mistral-ocr:8006 when they share the network.
 name: readanydoc-adapters
 
 x-adapter: &adapter
@@ -80,6 +82,20 @@ services:
     ports: ["127.0.0.1:9998:9998"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9998/tika', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+
+  mistral-ocr:
+    <<: *adapter
+    command: ["python", "/examples/mistral_ocr.py"]
+    environment:
+      <<: *env
+      PORT: "8006"
+    ports: ["127.0.0.1:8006:8006"]
+    healthcheck:
+      # mistral_ocr.py has no health address, so this only checks that the port answers
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8006), 3).close()"]
       interval: 10s
       timeout: 5s
       start_period: 20s

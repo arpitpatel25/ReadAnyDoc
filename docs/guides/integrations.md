@@ -21,8 +21,10 @@ For Flowise and other apps with an Unstructured address, see
 [apps that call Unstructured](#apps-that-call-unstructured-flowise-langchain).
 For OpenArchiver, tika-python and other apps with a Tika address, see
 [apps that call Apache Tika](#apps-that-call-apache-tika-open-webui-openarchiver-tika-python).
+For LiteLLM and other apps with a Mistral OCR address, see
+[apps that call Mistral OCR](#apps-that-call-mistral-ocr-litellm-open-webui).
 
-All four stand-ins also run in Docker, from a copy of the repository:
+All five stand-ins also run in Docker, from a copy of the repository:
 
 ```bash
 git clone --depth 1 https://github.com/arpitpatel25/ReadAnyDoc && cd ReadAnyDoc
@@ -31,10 +33,11 @@ docker compose -f examples/docker-compose.adapters.yml up --build docling-serve 
 docker compose -f examples/docker-compose.adapters.yml up --build mineru-api      # http://127.0.0.1:8004
 docker compose -f examples/docker-compose.adapters.yml up --build unstructured-api # http://127.0.0.1:8005
 docker compose -f examples/docker-compose.adapters.yml up --build tika            # http://127.0.0.1:9998
+docker compose -f examples/docker-compose.adapters.yml up --build mistral-ocr     # http://127.0.0.1:8006
 ```
 
 The ports are open to your own machine only. An app in another container can use `http://docling-serve:5001`,
-`http://mineru-api:8004`, `http://unstructured-api:8005` or `http://tika:9998` once it joins the `readanydoc-adapters_default` network.
+`http://mineru-api:8004`, `http://unstructured-api:8005`, `http://tika:9998` or `http://mistral-ocr:8006` once it joins the `readanydoc-adapters_default` network.
 
 ## LangChain
 
@@ -2091,6 +2094,65 @@ What differs from Tika:
 
 Checked on 1 January 2027 with tika-python, the text and HTML calls of `tika-client`, Open WebUI's and DeepTutor's own loader
 code and OpenArchiver's two request shapes, using prepared page results. The whole apps were not run.
+
+## Apps that call Mistral OCR (LiteLLM, Open WebUI)
+
+Some apps that send files to Mistral OCR let you change Mistral's address. The one-file adapter
+[examples/mistral_ocr.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mistral_ocr.py) answers the same
+requests with ReadAnyDoc, one Markdown text per page. Nothing goes to Mistral:
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/mistral_ocr.py
+export ANTHROPIC_API_KEY=sk-ant-...          # pages go to Claude on your own key by default
+export ADAPTER_KEY=choose-a-secret
+python mistral_ocr.py                        # http://127.0.0.1:8006
+```
+
+Use `http://127.0.0.1:8006/v1` as the Mistral address and your `ADAPTER_KEY` as the Mistral API key. From an app in Docker,
+start the adapter with `HOST=0.0.0.0` and use `host.docker.internal` instead of `127.0.0.1`; that lets other machines on
+your network reach it, so use a long key.
+
+**LiteLLM:**
+
+```python
+import base64
+import litellm
+
+pdf = base64.b64encode(open("scan.pdf", "rb").read()).decode()
+result = litellm.ocr(
+    model="mistral/mistral-ocr-latest",      # LiteLLM's name for the format; ReadAnyDoc reads the pages
+    api_base="http://127.0.0.1:8006/v1",
+    api_key="choose-a-secret",
+    document={"type": "document_url", "document_url": f"data:application/pdf;base64,{pdf}"},
+    timeout=3600,
+)
+print(result.pages[0].markdown)
+```
+
+LiteLLM does not know the price, so it counts these reads as free. They are not: about $0.003-0.005 a page.
+
+**Mistral's Python client:** `Mistral(api_key="choose-a-secret", server_url="http://127.0.0.1:8006")`, without `/v1`. Then
+`files.upload`, `files.get_signed_url` and `ocr.process` work as usual, with `pages` too.
+
+**Open WebUI:** choose Mistral OCR as the content extraction engine and give it the address and key above. When a file
+cannot be read, this route of Open WebUI saves the error message as the file's text, so we suggest the
+[External engine](#open-webui) there instead: it fails the upload and says why.
+
+**LibreChat** has [its own section](#librechat).
+
+What differs from Mistral OCR:
+
+- It takes 20 to 50 seconds a page. An app that gives up and asks again within the hour gets the first reading, and you do
+  not pay twice.
+- No images, position blocks (`include_blocks`) or confidence scores come back, so apps that need them, such as Sparrow, do
+  not work with it. Tables stay in the page's text. Requests with an annotation format are refused.
+- Web addresses are refused: upload the file or send it inside the request. Uploads stay in memory for an hour at most.
+- A file nothing could be read from gives an error, not empty pages. If only some pages fail, they come back empty and the
+  adapter's log names them.
+
+Checked on 1 January 2027 with Mistral's Python client 3.14.0, LiteLLM 1.116.0 and Open WebUI's own loader code: text PDFs, a
+Word file, chosen pages, a damaged file, a scan without a model key and a wrong key. The whole Open WebUI app was not run.
 
 ## PuffinParse
 
