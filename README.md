@@ -131,6 +131,9 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 Where Reducto is ahead: page layout (about 1 point on OmniDocBench; more on ParseBench 2 grounding), WholeDoc Bench overall (barcodes, charts and font styles, which ReadAnyDoc does not read), formulas, precision on 10-Q
 filings (ReadAnyDoc writes more values than the answer key holds), and speed (seconds a page against 20-50 s here).
 
+To compare them on your own documents, add ReadAnyDoc to [Parse Judge](https://github.com/reductoai/parsejudge), Reducto's
+open-source benchmark with a blind AI judge: [examples/parse_judge.ts](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/parse_judge.ts). We have not published scores from it.
+
 ## Install
 
 ```bash
