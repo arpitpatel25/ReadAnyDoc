@@ -263,7 +263,7 @@ python examples/mineru_api.py       # answers MinerU's requests on port 8004
 python examples/unstructured_api.py # answers Unstructured's requests on port 8005
 ```
 
-Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build docling-serve` (or `mineru-api`).
+Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build docling-serve` (or `mineru-api`, `unstructured-api`).
 
 **Apps that call a Docling server** use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py). Setup for each:
 [Langflow](https://readanydoc.com/docs/guides/integrations/#langflow),
@@ -325,7 +325,7 @@ Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build
 [LaTeXSnipper](https://readanydoc.com/docs/guides/integrations/#latexsnipper),
 [Zotero AI Butler and DocuTranslate](https://readanydoc.com/docs/guides/integrations/#zotero-ai-butler-and-docutranslate).
 
-**Apps that call an Unstructured server** use [examples/unstructured_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/unstructured_api.py): [Flowise, LangChain and Unstructured's own Python client](https://readanydoc.com/docs/guides/integrations/#apps-that-call-unstructured-flowise-langchain).
+**Apps that call an Unstructured server** use [examples/unstructured_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/unstructured_api.py): [Flowise, LangChain, Haystack, DeepSearcher and Unstructured's own Python client](https://readanydoc.com/docs/guides/integrations/#apps-that-call-unstructured-flowise-langchain).
 
 The adapters answer the requests these apps make, not every route of docling-serve, MinerU or Unstructured, and they return no images. Each was checked
 with the app's own client code; most of the whole apps were not run.

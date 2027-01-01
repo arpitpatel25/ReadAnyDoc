@@ -1,4 +1,4 @@
-# Builds the Docker image and checks that both adapters answer like the servers they stand in for.
+# Builds the Docker image and checks that the adapters answer like the servers they stand in for.
 # No model key: the test PDF has a text layer, and a damaged file and a wrong key must be refused.
 name: adapters-docker
 
@@ -10,6 +10,7 @@ on:
       - examples/docker-compose.adapters.yml
       - examples/docling_serve.py
       - examples/mineru_api.py
+      - examples/unstructured_api.py
       - .github/workflows/adapters-docker.yml
   push:
     branches: [main]
@@ -26,7 +27,7 @@ jobs:
       ADAPTER_KEY: test-key
     steps:
       - uses: actions/checkout@v4
-      - name: Start both adapters
+      - name: Start the adapters
         run: docker compose -f examples/docker-compose.adapters.yml up --build --detach --wait --wait-timeout 120
       - name: Check their answers
         run: |
@@ -49,16 +50,20 @@ jobs:
           set -x
           docling=http://127.0.0.1:5001/v1/convert/file
           mineru=http://127.0.0.1:8004/file_parse
+          unstructured=http://127.0.0.1:8005/general/v0/general
           curl -sS --fail-with-body -m 300 -H "X-Api-Key: $ADAPTER_KEY" -F files=@text.pdf $docling | tee out.json
           grep -q "Invoice 1904" out.json
           curl -sS --fail-with-body -m 300 -H "Authorization: Bearer $ADAPTER_KEY" -F files=@text.pdf $mineru | tee out.json
           grep -q "Invoice 1904" out.json
-          for url in $docling $mineru; do
+          curl -sS --fail-with-body -m 300 -H "unstructured-api-key: $ADAPTER_KEY" -F files=@text.pdf $unstructured | tee out.json
+          grep -q "Invoice 1904" out.json
+          for url in $docling $mineru $unstructured; do
             test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Api-Key: wrong' -F files=@text.pdf $url)" = 401
           done
           # a damaged file: docling-serve reports it inside a 200 answer, MinerU with an error status
           curl -sS --fail-with-body -H "X-Api-Key: $ADAPTER_KEY" -F files=@junk.pdf $docling | grep '"status":"failure"'
           test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ADAPTER_KEY" -F files=@junk.pdf $mineru)" = 415
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "unstructured-api-key: $ADAPTER_KEY" -F files=@junk.pdf $unstructured)" = 422
       - name: Logs
         if: always()
         run: docker compose -f examples/docker-compose.adapters.yml logs

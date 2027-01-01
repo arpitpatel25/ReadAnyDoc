@@ -20,17 +20,18 @@ see [apps that call Docling](#papra-and-deeptutor-apps-that-call-docling) and
 For Flowise and other apps with an Unstructured address, see
 [apps that call Unstructured](#apps-that-call-unstructured-flowise-langchain).
 
-The Docling and MinerU stand-ins also run in Docker, from a copy of the repository:
+All three stand-ins also run in Docker, from a copy of the repository:
 
 ```bash
 git clone --depth 1 https://github.com/arpitpatel25/ReadAnyDoc && cd ReadAnyDoc
 export ANTHROPIC_API_KEY=sk-ant-... ADAPTER_KEY=choose-a-secret
 docker compose -f examples/docker-compose.adapters.yml up --build docling-serve   # http://127.0.0.1:5001
 docker compose -f examples/docker-compose.adapters.yml up --build mineru-api      # http://127.0.0.1:8004
+docker compose -f examples/docker-compose.adapters.yml up --build unstructured-api # http://127.0.0.1:8005
 ```
 
-The ports are open to your own machine only. An app in another container can use `http://docling-serve:5001` or
-`http://mineru-api:8004` once it joins the `readanydoc-adapters_default` network.
+The ports are open to your own machine only. An app in another container can use `http://docling-serve:5001`,
+`http://mineru-api:8004` or `http://unstructured-api:8005` once it joins the `readanydoc-adapters_default` network.
 
 ## LangChain
 
@@ -2008,6 +2009,20 @@ docs = UnstructuredLoader("report.pdf", partition_via_api=True,
 
 If you are starting fresh in LangChain, use [ReadAnyDocLoader](#langchain) instead: it needs no server.
 
+**Haystack's `UnstructuredFileConverter`:** both the short address and the full one work.
+
+```python
+from haystack.utils import Secret
+from haystack_integrations.components.converters.unstructured import UnstructuredFileConverter
+
+converter = UnstructuredFileConverter(api_url="http://127.0.0.1:8005/general/v0/general",
+                                      api_key=Secret.from_token("choose-a-secret"))
+documents = converter.run(paths=["report.pdf"])["documents"]
+```
+
+**DeepSearcher** (its Unstructured loader): set `UNSTRUCTURED_API_URL=http://127.0.0.1:8005` and
+`UNSTRUCTURED_API_KEY` to your `ADAPTER_KEY`. Leave the path off: with it, every request fails.
+
 **Unstructured's Python client:** `UnstructuredClient(server_url="http://127.0.0.1:8005", api_key_auth="choose-a-secret")`.
 It can split a long PDF into parts and send them side by side; page numbers stay right.
 
@@ -2020,8 +2035,9 @@ numbers, `text_as_html` for tables, and coordinates when asked for. What differs
 - A file nothing could be read from gives an error, not an empty list. If only some pages fail, the rest come back and the
   adapter's log names the failed ones.
 
-Checked on 1 January 2027 with Flowise's loader code, `langchain-unstructured` 1.1.0 and `unstructured-client` 0.47.0, using
-prepared page results. The whole Flowise app was not run.
+Checked on 1 January 2027 with Flowise's loader code, `langchain-unstructured` 1.1.0, Haystack's converter,
+`unstructured-client` 0.47.0 and the `unstructured-ingest` pipeline DeepSearcher uses, with prepared page results. Flowise and
+DeepSearcher were not run as whole apps.
 
 ## PuffinParse
 
