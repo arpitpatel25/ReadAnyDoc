@@ -65,6 +65,7 @@ jobs:
           test "$(curl -sS -o /dev/null -w '%{http_code}' -T junk.pdf -H 'Content-Type: application/pdf' $tika/$ADAPTER_KEY/tika/text)" = 415
           mistral=http://127.0.0.1:8006/v1
           auth="Authorization: Bearer $ADAPTER_KEY"
+          curl -sS --fail-with-body -H "$auth" $mistral/models | grep mistral-ocr-latest
           id=$(curl -sS --fail-with-body -H "$auth" -F purpose=ocr -F file=@text.pdf $mistral/files | python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])')
           url=$(curl -sS --fail-with-body -H "$auth" $mistral/files/$id/url | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"])')
           ask="{\"model\": \"mistral-ocr-latest\", \"document\": {\"type\": \"document_url\", \"document_url\": \"$url\"}}"

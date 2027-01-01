@@ -1312,6 +1312,15 @@ We checked this on 24 December 2026 by running RAGFlow v1.1.0's own Docling code
 damaged file and a wrong key. On 27 December 2026 the same checks gave the same results with RAGFlow's development version
 (commit 03efdff). We did not run the whole RAGFlow app.
 
+**To read only some pages:** RAGFlow's Mistral OCR parser takes page ranges. Run the
+[Mistral OCR adapter](#apps-that-call-mistral-ocr-litellm-open-webui) instead, give it a public HTTPS address in the same way,
+then in RAGFlow under **Model providers** add Mistral with that address as the base URL and your `ADAPTER_KEY` as the key,
+and choose `mistral-ocr-latest` as the PDF parser. RAGFlow takes only text and tables from this route, without boxes, and
+leaves out page headers and footers, so use Docling when you want to see where an answer came from. We checked it on 2 January 2027 by
+running the Mistral OCR code of RAGFlow v1.1.0 against the adapter: the key test, a whole PDF, one chosen page, the upload
+route for large files, a scan without a model key and a wrong key. If you downloaded the adapter before that day, download it
+again: RAGFlow's key test needs the new version.
+
 ## OGX
 
 [OGX](https://github.com/ogx-ai/ogx) (open-source AI server with OpenAI-compatible files and vector stores) can send files to
@@ -2143,6 +2152,8 @@ cannot be read, this route of Open WebUI saves the error message as the file's t
 `MISTRAL_SERVER_URL=http://127.0.0.1:8006` and your `ADAPTER_KEY` as `MISTRAL_API_KEY`. Each page comes back as titles, text and
 tables. Sparrow's second mode, where a Mistral chat model fills in fields after the OCR, does not work: this adapter has
 no chat model.
+
+**RAGFlow** can use it too, for page ranges: see [its section](#ragflow).
 
 **LibreChat** has [its own section](#librechat).
 
