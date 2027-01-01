@@ -12,6 +12,7 @@ on:
       - examples/mineru_api.py
       - examples/unstructured_api.py
       - examples/tika_server.py
+      - examples/mistral_ocr.py
       - .github/workflows/adapters-docker.yml
   push:
     branches: [main]
@@ -62,6 +63,15 @@ jobs:
           curl -sS --fail-with-body -m 300 -T text.pdf $tika/$ADAPTER_KEY/tika/text | grep "Invoice 1904"
           test "$(curl -sS -o /dev/null -w '%{http_code}' -T text.pdf $tika/wrong/tika/text)" = 401
           test "$(curl -sS -o /dev/null -w '%{http_code}' -T junk.pdf -H 'Content-Type: application/pdf' $tika/$ADAPTER_KEY/tika/text)" = 415
+          mistral=http://127.0.0.1:8006/v1
+          auth="Authorization: Bearer $ADAPTER_KEY"
+          id=$(curl -sS --fail-with-body -H "$auth" -F purpose=ocr -F file=@text.pdf $mistral/files | python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])')
+          url=$(curl -sS --fail-with-body -H "$auth" $mistral/files/$id/url | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"])')
+          ask="{\"model\": \"mistral-ocr-latest\", \"document\": {\"type\": \"document_url\", \"document_url\": \"$url\"}}"
+          curl -sS --fail-with-body -m 300 -H "$auth" --json "$ask" $mistral/ocr | grep "Invoice 1904"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' --json "$ask" $mistral/ocr)" = 401
+          junk="{\"document\": {\"document_url\": \"data:application/pdf;base64,$(base64 -w0 junk.pdf)\"}}"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "$auth" --json "$junk" $mistral/ocr)" = 415
           for url in $docling $mineru $unstructured; do
             test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Api-Key: wrong' -F files=@text.pdf $url)" = 401
           done
