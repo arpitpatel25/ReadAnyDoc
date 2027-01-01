@@ -1,6 +1,6 @@
 ---
 title: LangChain PDF loader with page numbers, tables and source boxes (ReadAnyDocLoader), and a LlamaIndex reader
-description: ReadAnyDocLoader is a LangChain document loader for PDFs, scans and Office files. One Document per page with its page number, tables kept as HTML, scanned pages read, and with split="block" a box on the page for every block. LlamaIndex reader included.
+description: ReadAnyDocLoader is a LangChain document loader for PDFs, scans and Office files. One Document per page with its page number, tables kept as HTML, scanned pages read, and with split="block" a box on the page for every block. LlamaIndex reader included. Also how to use ReadAnyDoc in place of a Docling or MinerU server.
 ---
 
 # LangChain PDF loader with page numbers, tables and source boxes
@@ -13,6 +13,10 @@ Anthropic key, about $0.003-0.005 a page. The same package works as a LlamaIndex
 
 It is listed on LangChain's [integrations page](https://docs.langchain.com/oss/python/integrations/providers/all_providers)
 and in its [document loaders list](https://docs.langchain.com/oss/python/integrations/document_loaders).
+
+Using an app that calls a Docling or MinerU server, such as Langflow, RAGFlow, PrivateGPT or Dify? ReadAnyDoc can take that server's place:
+see [apps that call Docling](#papra-and-deeptutor-apps-that-call-docling) and
+[apps that call MinerU](#weknora-and-dify-apps-that-call-mineru).
 
 ## LangChain
 

@@ -34,6 +34,10 @@ Works with Claude: ReadAnyDoc is an open-source document parser that runs on you
 by default) and plugs into Claude Code and Claude Desktop as an
 [MCP server](#inside-claude-cursor-and-other-assistants-mcp).
 
+Stands in for other parsers' servers: it answers Reducto's API, and two small adapters answer the requests of a self-hosted Docling
+(docling-serve) or MinerU server, so Langflow, RAGFlow, Dify's MinerU plugin, LangChain4j and others can use it by changing one address
+([how](#in-place-of-a-docling-or-mineru-server)).
+
 ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
 OpenAI models, or a local vision model through Ollama, vLLM or any OpenAI-compatible server, also work: see
 [models](https://readanydoc.com/docs/concepts/models/); the benchmark numbers are for the default) and returns typed blocks, tables, Markdown, or the fields of your schema, each with the place on the page it came
@@ -242,72 +246,85 @@ security settings and a route-by-route compatibility table: [the documentation](
 Tools that already have a Reducto connector can point it at this server by changing its address: PuffinParse,
 RocketRide, ZGI, Corsair and Centaur (settings for each in the [integrations guide](https://readanydoc.com/docs/guides/integrations/)).
 
-LightRAG can use ReadAnyDoc as a parser engine:
-[lightrag-readanydoc](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/integrations/lightrag-readanydoc).
-RAG-Anything can use it through [examples/rag_anything.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/rag_anything.py)
-([setup](https://readanydoc.com/docs/guides/integrations/#rag-anything)).
-DocETL can call it from a custom parsing tool in the pipeline file ([setup](https://readanydoc.com/docs/guides/integrations/#docetl)).
-Open WebUI can use ReadAnyDoc as its document parser through a one-file adapter:
-[examples/open_webui.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/open_webui.py)
-([setup](https://readanydoc.com/docs/guides/integrations/#open-webui)). LibreChat can use it for OCR the same way:
-[examples/librechat.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/librechat.py)
-([setup](https://readanydoc.com/docs/guides/integrations/#librechat)). Papra, DeepTutor and other apps that ask a
-Docling server for Markdown can use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py)
-([setup](https://readanydoc.com/docs/guides/integrations/#papra-and-deeptutor-apps-that-call-docling)). RAGFlow
-([setup](https://readanydoc.com/docs/guides/integrations/#ragflow)), OpenRAG
-([setup](https://readanydoc.com/docs/guides/integrations/#openrag)), RuoYi-Vue-Pro and yudao-cloud
-([setup](https://readanydoc.com/docs/guides/integrations/#ruoyi-vue-pro)), Tencent's trpc-agent-go
-([setup](https://readanydoc.com/docs/guides/integrations/#trpc-agent-go)), OGX
-([setup](https://readanydoc.com/docs/guides/integrations/#ogx)), opendataloader-pdf
-([setup](https://readanydoc.com/docs/guides/integrations/#opendataloader-pdf)), paperless-gpt, gowall and Synaplan
-([setup](https://readanydoc.com/docs/guides/integrations/#paperless-gpt-gowall-and-synaplan)), haiku.rag and JamAIBase
-([setup](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase)), the Nextcloud MCP server
-([setup](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server)), docling-graph
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-graph)), docling-mcp
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-mcp)), PrivateGPT
-([setup](https://readanydoc.com/docs/guides/integrations/#privategpt)), Langflow
-([setup](https://readanydoc.com/docs/guides/integrations/#langflow)), Apache Camel
-([setup](https://readanydoc.com/docs/guides/integrations/#apache-camel)), LangChain4j
-([setup](https://readanydoc.com/docs/guides/integrations/#langchain4j)), LangChat
-([setup](https://readanydoc.com/docs/guides/integrations/#langchat)), Label Studio
-([setup](https://readanydoc.com/docs/guides/integrations/#label-studio)), docling-agent
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-agent)), docling-pipelines
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-pipelines)), Docling Studio
-([setup](https://readanydoc.com/docs/guides/integrations/#docling-studio)), Lemma
-([setup](https://readanydoc.com/docs/guides/integrations/#lemma)), LaunchStack
-([setup](https://readanydoc.com/docs/guides/integrations/#launchstack)), rag.computer
-([setup](https://readanydoc.com/docs/guides/integrations/#ragcomputer)), CatWiki
-([setup](https://readanydoc.com/docs/guides/integrations/#catwiki)), docbank
-([setup](https://readanydoc.com/docs/guides/integrations/#docbank)), Ragvia and Eclaire
-([setup](https://readanydoc.com/docs/guides/integrations/#ragvia-and-eclaire)), Wingman
-([setup](https://readanydoc.com/docs/guides/integrations/#wingman)), AI4J
-([setup](https://readanydoc.com/docs/guides/integrations/#ai4j)), Trenova
-([setup](https://readanydoc.com/docs/guides/integrations/#trenova)), Taiwan Health MCP
-([setup](https://readanydoc.com/docs/guides/integrations/#taiwan-health-mcp)), dsh Paper Reader
-([setup](https://readanydoc.com/docs/guides/integrations/#dsh-paper-reader)), MemSlides
-([setup](https://readanydoc.com/docs/guides/integrations/#memslides)), MinerU Web
-([setup](https://readanydoc.com/docs/guides/integrations/#mineru-web)), KnowFlow ([setup](https://readanydoc.com/docs/guides/integrations/#knowflow)), Loupe ([setup](https://readanydoc.com/docs/guides/integrations/#loupe)), Easy Dataset ([setup](https://readanydoc.com/docs/guides/integrations/#easy-dataset)), ScholarAIO ([setup](https://readanydoc.com/docs/guides/integrations/#scholaraio)), PaperRead ([setup](https://readanydoc.com/docs/guides/integrations/#paperread)), CubePlex
-([setup](https://readanydoc.com/docs/guides/integrations/#cubeplex)) and Haystack's `DoclingServeConverter`
-([setup](https://readanydoc.com/docs/guides/integrations/#haystack)) can use the same file. FastGPT can use
-[examples/fastgpt.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/fastgpt.py) for its enhanced PDF parsing
-([setup](https://readanydoc.com/docs/guides/integrations/#fastgpt)), and AgenticOS can use
-[examples/agenticos.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/agenticos.py)
-([setup](https://readanydoc.com/docs/guides/integrations/#agenticos)). WeKnora and Dify's MinerU plugin
-can use [examples/mineru_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py)
-([setup](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru)), and so can
-OpenViking ([setup](https://readanydoc.com/docs/guides/integrations/#openviking)),
-LLM Wiki ([setup](https://readanydoc.com/docs/guides/integrations/#llm-wiki)),
-SAG ([setup](https://readanydoc.com/docs/guides/integrations/#sag)),
-Knowhere ([setup](https://readanydoc.com/docs/guides/integrations/#knowhere)),
-Banana Slides ([setup](https://readanydoc.com/docs/guides/integrations/#banana-slides)),
-LandPPT ([setup](https://readanydoc.com/docs/guides/integrations/#landppt)),
-PPTAgent ([setup](https://readanydoc.com/docs/guides/integrations/#pptagent)), DeepSlide ([setup](https://readanydoc.com/docs/guides/integrations/#deepslide)),
-MemoryBear and Bisheng ([setup](https://readanydoc.com/docs/guides/integrations/#memorybear-and-bisheng)),
-KnowWork ([setup](https://readanydoc.com/docs/guides/integrations/#knowwork)),
-Cherry Studio and OpenMAIC ([setup](https://readanydoc.com/docs/guides/integrations/#cherry-studio-and-openmaic)),
-llm-for-zotero and DEEIX-Chat ([setup](https://readanydoc.com/docs/guides/integrations/#llm-for-zotero-and-deeix-chat)),
-LaTeXSnipper ([setup](https://readanydoc.com/docs/guides/integrations/#latexsnipper)), and
-Zotero AI Butler and DocuTranslate ([setup](https://readanydoc.com/docs/guides/integrations/#zotero-ai-butler-and-docutranslate)).
+### In place of a Docling or MinerU server
+
+ReadAnyDoc can stand in for a self-hosted Docling server (docling-serve) or a MinerU API server, with Claude or your own vision model
+reading the pages. Each adapter is one file. Apps made for those servers only need the new address:
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn python-multipart
+export ANTHROPIC_API_KEY=sk-ant-... ADAPTER_KEY=choose-a-secret
+# from a copy of this repository, or download just the file you need
+python examples/docling_serve.py    # answers docling-serve's requests on port 5001
+python examples/mineru_api.py       # answers MinerU's requests on port 8004
+```
+
+**Apps that call a Docling server** use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py). Setup for each:
+[Langflow](https://readanydoc.com/docs/guides/integrations/#langflow),
+[RAGFlow](https://readanydoc.com/docs/guides/integrations/#ragflow),
+[PrivateGPT](https://readanydoc.com/docs/guides/integrations/#privategpt),
+[LangChain4j](https://readanydoc.com/docs/guides/integrations/#langchain4j),
+[Apache Camel](https://readanydoc.com/docs/guides/integrations/#apache-camel),
+[Label Studio](https://readanydoc.com/docs/guides/integrations/#label-studio),
+[OpenRAG](https://readanydoc.com/docs/guides/integrations/#openrag),
+[Haystack](https://readanydoc.com/docs/guides/integrations/#haystack),
+[Papra and DeepTutor](https://readanydoc.com/docs/guides/integrations/#papra-and-deeptutor-apps-that-call-docling),
+[RuoYi-Vue-Pro and yudao-cloud](https://readanydoc.com/docs/guides/integrations/#ruoyi-vue-pro),
+[trpc-agent-go](https://readanydoc.com/docs/guides/integrations/#trpc-agent-go),
+[OGX](https://readanydoc.com/docs/guides/integrations/#ogx),
+[opendataloader-pdf](https://readanydoc.com/docs/guides/integrations/#opendataloader-pdf),
+[paperless-gpt, gowall and Synaplan](https://readanydoc.com/docs/guides/integrations/#paperless-gpt-gowall-and-synaplan),
+[haiku.rag and JamAIBase](https://readanydoc.com/docs/guides/integrations/#haikurag-and-jamaibase),
+[Nextcloud MCP server](https://readanydoc.com/docs/guides/integrations/#nextcloud-mcp-server),
+[docling-graph](https://readanydoc.com/docs/guides/integrations/#docling-graph),
+[docling-mcp](https://readanydoc.com/docs/guides/integrations/#docling-mcp),
+[LangChat](https://readanydoc.com/docs/guides/integrations/#langchat),
+[docling-agent](https://readanydoc.com/docs/guides/integrations/#docling-agent),
+[docling-pipelines](https://readanydoc.com/docs/guides/integrations/#docling-pipelines),
+[Docling Studio](https://readanydoc.com/docs/guides/integrations/#docling-studio),
+[Lemma](https://readanydoc.com/docs/guides/integrations/#lemma),
+[LaunchStack](https://readanydoc.com/docs/guides/integrations/#launchstack),
+[rag.computer](https://readanydoc.com/docs/guides/integrations/#ragcomputer),
+[CatWiki](https://readanydoc.com/docs/guides/integrations/#catwiki),
+[docbank](https://readanydoc.com/docs/guides/integrations/#docbank),
+[Ragvia and Eclaire](https://readanydoc.com/docs/guides/integrations/#ragvia-and-eclaire),
+[Wingman](https://readanydoc.com/docs/guides/integrations/#wingman),
+[AI4J](https://readanydoc.com/docs/guides/integrations/#ai4j),
+[Trenova](https://readanydoc.com/docs/guides/integrations/#trenova),
+[CubePlex](https://readanydoc.com/docs/guides/integrations/#cubeplex).
+
+**Apps that call a MinerU server** use [examples/mineru_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mineru_api.py). Setup for each:
+[WeKnora and Dify](https://readanydoc.com/docs/guides/integrations/#weknora-and-dify-apps-that-call-mineru),
+[Cherry Studio and OpenMAIC](https://readanydoc.com/docs/guides/integrations/#cherry-studio-and-openmaic),
+[OpenViking](https://readanydoc.com/docs/guides/integrations/#openviking),
+[Easy Dataset](https://readanydoc.com/docs/guides/integrations/#easy-dataset),
+[LLM Wiki](https://readanydoc.com/docs/guides/integrations/#llm-wiki),
+[Taiwan Health MCP](https://readanydoc.com/docs/guides/integrations/#taiwan-health-mcp),
+[dsh Paper Reader](https://readanydoc.com/docs/guides/integrations/#dsh-paper-reader),
+[MemSlides](https://readanydoc.com/docs/guides/integrations/#memslides),
+[MinerU Web](https://readanydoc.com/docs/guides/integrations/#mineru-web),
+[KnowFlow](https://readanydoc.com/docs/guides/integrations/#knowflow),
+[Loupe](https://readanydoc.com/docs/guides/integrations/#loupe),
+[ScholarAIO](https://readanydoc.com/docs/guides/integrations/#scholaraio),
+[PaperRead](https://readanydoc.com/docs/guides/integrations/#paperread),
+[SAG](https://readanydoc.com/docs/guides/integrations/#sag),
+[Knowhere](https://readanydoc.com/docs/guides/integrations/#knowhere),
+[Banana Slides](https://readanydoc.com/docs/guides/integrations/#banana-slides),
+[LandPPT](https://readanydoc.com/docs/guides/integrations/#landppt),
+[PPTAgent](https://readanydoc.com/docs/guides/integrations/#pptagent),
+[DeepSlide](https://readanydoc.com/docs/guides/integrations/#deepslide),
+[MemoryBear and Bisheng](https://readanydoc.com/docs/guides/integrations/#memorybear-and-bisheng),
+[KnowWork](https://readanydoc.com/docs/guides/integrations/#knowwork),
+[llm-for-zotero and DEEIX-Chat](https://readanydoc.com/docs/guides/integrations/#llm-for-zotero-and-deeix-chat),
+[LaTeXSnipper](https://readanydoc.com/docs/guides/integrations/#latexsnipper),
+[Zotero AI Butler and DocuTranslate](https://readanydoc.com/docs/guides/integrations/#zotero-ai-butler-and-docutranslate).
+
+The adapters answer the requests these apps make, not every route of docling-serve or MinerU, and they return no images. Each was checked
+with the app's own client code; most of the whole apps were not run.
+
+**Other apps, each with its own file or plugin:** [Open WebUI](https://readanydoc.com/docs/guides/integrations/#open-webui), [LibreChat](https://readanydoc.com/docs/guides/integrations/#librechat), [FastGPT](https://readanydoc.com/docs/guides/integrations/#fastgpt),
+[AgenticOS](https://readanydoc.com/docs/guides/integrations/#agenticos), [RAG-Anything](https://readanydoc.com/docs/guides/integrations/#rag-anything), [DocETL](https://readanydoc.com/docs/guides/integrations/#docetl) and
+[LightRAG](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/integrations/lightrag-readanydoc).
 
 ### Inside Claude, Cursor and other assistants (MCP)
 

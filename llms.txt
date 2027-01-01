@@ -39,6 +39,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 - [Extract tables from PDFs](https://readanydoc.com/docs/use-cases/tables-from-pdf/): HTML, Markdown or structured rows, including merged cells and tables that span pages
 - [OCR for scanned documents and handwriting](https://readanydoc.com/docs/use-cases/scanned-documents/): scans, faxes, old typewritten pages and handwriting; what works, what nobody reads well, and what it costs
 - [Convert PDF to Markdown for RAG and LLMs](https://readanydoc.com/docs/use-cases/pdf-to-markdown/): headings, lists and tables kept, ready for chunking
+- [Use it in place of a Docling or MinerU server](https://readanydoc.com/docs/guides/integrations/#papra-and-deeptutor-apps-that-call-docling): one-file adapters answer docling-serve and MinerU requests, so Langflow, RAGFlow, PrivateGPT, LangChain4j, Dify's MinerU plugin, WeKnora and others can use ReadAnyDoc (Claude or your own vision model) by changing one address
 - [LangChain and LlamaIndex loader](https://readanydoc.com/docs/guides/integrations/): `pip install langchain-readanydoc`; one Document per page with its page number, tables kept as tables, a box per block with `split="block"`
 - [FAQ](https://readanydoc.com/docs/resources/faq/): how it compares with Reducto, why models miss table rows, garbled LangChain tables, and fixes for common errors
 - [Documentation](https://readanydoc.com/docs/): guides, API reference, configuration, migrating from Reducto
