@@ -167,9 +167,9 @@ Scanned pages with tables and handwritten pages cost more (up to about $0.03 a p
   judge text fields). Code is stricter: a right answer worded differently from the answer key counts as wrong.
 - CUAD answers are the lawyers' normalised values (`master_clauses.csv`); fields whose answer is not a plain value are
   not scored. The grader is strict ("China" is not "People's Republic of China").
-- A page Claude declines to read (content filtering) gets the page's OCR text, marked low confidence. 39 OmniDocBench
-  pages fail outright because the image is too large for the API (over 10 MB, 8,000 pixels a side or 50
-  megapixels); they are scored as empty.
+- A page Claude declines to read (content filtering) gets the page's OCR text, marked low confidence. Images too large for
+  the API (over 10 MB, 8,000 pixels a side or 50 megapixels) are shrunk before reading since 0.4.8; before that, 39
+  OmniDocBench pages failed for this reason.
 - Only Claude Haiku 5.5 (with Sonnet 5.5 for handwriting) was measured. Other models work with ReadAnyDoc; their
   accuracy is unknown until measured. Other parsers (Mistral OCR, LlamaParse and so on) were not run.
 - Benchmark data is not redistributed; each benchmark's own licence applies. The scripts are in `research/` (see
