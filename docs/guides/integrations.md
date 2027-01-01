@@ -2205,6 +2205,12 @@ file as a base64 data URL. Two things to know first:
 - If the adapter is on another machine or in another container, also set `"allow_private_network": true` in `network_config`.
   Bifrost refuses private addresses otherwise.
 
+**OmniRoute** ([diegosouzapw/OmniRoute](https://github.com/diegosouzapw/OmniRoute), AI gateway): add a Mistral connection with your
+`ADAPTER_KEY` as its API key, then edit the connection, choose **Advanced: override base URL** and enter the full path:
+`http://127.0.0.1:8006/v1/ocr`. Send OmniRoute's `/v1/ocr` the model `mistral/mistral-ocr-latest` and the file as a base64 data
+URL. Make this the only Mistral connection: chat cannot use this address, and with a second connection some of your files could go
+to Mistral. OmniRoute waits 10 minutes for a provider by default; set `FETCH_TIMEOUT_MS` higher for long files.
+
 **RAGFlow** can use it too, for page ranges: see [its section](#ragflow).
 
 **LibreChat** has [its own section](#librechat).
@@ -2224,8 +2230,8 @@ Checked on 1 January 2027 with Mistral's Python client 3.14.0, LiteLLM 1.116.0 a
 Word file, chosen pages, a damaged file, a scan without a model key and a wrong key. AutoRAG 2.21.1's own OCR code was checked
 on 2 January 2027 with a prepared page result, an image without a model key and a wrong key. Sparrow's own Mistral code was checked
 with prepared page results. Bifrost's core 1.22.0 was run against the adapter on 2 January 2027: a text PDF, one chosen page, a
-Word file, a damaged file, a scan without a model key, a web address and a wrong key. The whole Open WebUI, AutoRAG, Sparrow and
-Bifrost apps were not run.
+Word file, a damaged file, a scan without a model key, a web address and a wrong key. OmniRoute 3.8.57's own OCR code passed the
+same checks that day. The whole Open WebUI, AutoRAG, Sparrow, Bifrost and OmniRoute apps were not run.
 
 ## PuffinParse
 
