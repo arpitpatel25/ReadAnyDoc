@@ -182,6 +182,14 @@ notes; fillable and flat forms, scans and DOCX), scored by code against the expe
 
 Scanned pages with tables and handwritten pages cost more (up to about $0.03 a page on handwriting).
 
+## Test it on your own documents
+
+[Parse Judge](https://github.com/reductoai/parsejudge) is Reducto's open-source benchmark: it sends every parser the same
+picture of each page and a blind AI judge scores the results. In a copy you run yourself, ReadAnyDoc can take part as a
+plugin. The setup is four steps, at the top of
+[examples/parse_judge.ts](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/parse_judge.ts). Every page is
+sent as an image, so ReadAnyDoc cannot use the text inside a PDF there. We have not published scores from it.
+
 ## Method and caveats
 
 - Same input files and same request to every system. Reducto's responses were collected through its public API on
