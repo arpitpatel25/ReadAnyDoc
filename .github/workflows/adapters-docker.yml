@@ -1,0 +1,62 @@
+# Builds the Docker image and checks that both adapters answer like the servers they stand in for.
+# No model key: the test PDF has a text layer, and a damaged file and a wrong key must be refused.
+name: adapters-docker
+
+on:
+  pull_request:
+    paths: &paths
+      - Dockerfile
+      - uv.lock
+      - examples/docker-compose.adapters.yml
+      - examples/docling_serve.py
+      - examples/mineru_api.py
+      - .github/workflows/adapters-docker.yml
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ADAPTER_KEY: test-key
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start both adapters
+        run: docker compose -f examples/docker-compose.adapters.yml up --build --detach --wait --wait-timeout 120
+      - name: Check their answers
+        run: |
+          python3 - <<'PY'
+          text = b"BT /F1 24 Tf 72 700 Td (Invoice 1904 total 250.00) Tj ET"
+          objects = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
+                     b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+                     b"<</Length %d>>stream\n%s\nendstream" % (len(text), text),
+                     b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"]
+          pdf, offsets = b"%PDF-1.4\n", []
+          for n, body in enumerate(objects, 1):
+              offsets.append(len(pdf))
+              pdf += b"%d 0 obj%s endobj\n" % (n, body)
+          start = len(pdf)
+          pdf += b"xref\n0 6\n0000000000 65535 f \n" + b"".join(b"%010d 00000 n \n" % o for o in offsets)
+          pdf += b"trailer<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % start
+          open("text.pdf", "wb").write(pdf)
+          open("junk.pdf", "wb").write(b"not a pdf")
+          PY
+          set -x
+          docling=http://127.0.0.1:5001/v1/convert/file
+          mineru=http://127.0.0.1:8004/file_parse
+          curl -sS --fail-with-body -m 300 -H "X-Api-Key: $ADAPTER_KEY" -F files=@text.pdf $docling | tee out.json
+          grep -q "Invoice 1904" out.json
+          curl -sS --fail-with-body -m 300 -H "Authorization: Bearer $ADAPTER_KEY" -F files=@text.pdf $mineru | tee out.json
+          grep -q "Invoice 1904" out.json
+          for url in $docling $mineru; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Api-Key: wrong' -F files=@text.pdf $url)" = 401
+            test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ADAPTER_KEY" -F files=@junk.pdf $url)" = 415
+          done
+      - name: Logs
+        if: always()
+        run: docker compose -f examples/docker-compose.adapters.yml logs

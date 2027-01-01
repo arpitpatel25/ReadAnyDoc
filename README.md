@@ -259,6 +259,8 @@ python examples/docling_serve.py    # answers docling-serve's requests on port 5
 python examples/mineru_api.py       # answers MinerU's requests on port 8004
 ```
 
+Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build docling-serve` (or `mineru-api`).
+
 **Apps that call a Docling server** use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py). Setup for each:
 [Langflow](https://readanydoc.com/docs/guides/integrations/#langflow),
 [RAGFlow](https://readanydoc.com/docs/guides/integrations/#ragflow),
