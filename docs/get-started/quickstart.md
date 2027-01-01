@@ -157,7 +157,7 @@ result = readanydoc.parse(src)
 signs = ("is not set", "authentication_error", "gave no usable output", "text layer used instead", "empty read")
 problems = [w for w in result.warnings if any(s in w for s in signs)]
 if problems:
-    sys.exit(f"not saved, the model did not read {src.name}: {problems[0]}")
+    sys.exit(f"not saved: the model did not read {src.name}. Is ANTHROPIC_API_KEY set and correct? Last warning: {problems[-1]}")
 
 out = src.with_suffix(".md")
 out.write_text(result.markdown, encoding="utf-8")
@@ -234,7 +234,7 @@ result = readanydoc.parse("invoice.pdf")
 signs = ("is not set", "authentication_error", "gave no usable output", "text layer used instead", "empty read")
 problems = [w for w in result.warnings if any(s in w for s in signs)]
 if problems:
-    raise RuntimeError("the model did not read this file: " + problems[0])
+    raise RuntimeError("the model did not read this file; is ANTHROPIC_API_KEY set and correct? " + problems[-1])
 ```
 
 On a scanned form with no key set, the warnings look like this (ReadAnyDoc 0.4.13):
