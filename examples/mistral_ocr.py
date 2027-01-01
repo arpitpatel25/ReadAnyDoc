@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that call Mistral OCR and let you change its address (LiteLLM, Open WebUI, others).
+"""Use ReadAnyDoc in apps that call Mistral OCR and let you change its address (LiteLLM, Sparrow, Open WebUI).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default, nothing goes to Mistral
@@ -10,8 +10,8 @@ ADAPTER_KEY as the Mistral API key. It answers POST /v1/ocr with one Markdown te
 apps make first (POST /v1/files, GET /v1/files/ID/url, DELETE /v1/files/ID).
 
 Uploads are kept in memory for an hour at most. Web addresses are refused: fetching an address a caller names would be
-unsafe. Annotations (bbox_annotation_format, document_annotation_format) are refused; images, blocks and confidence
-scores are not returned, and tables stay in the page's text.
+unsafe. Annotations (bbox_annotation_format, document_annotation_format) are refused; images and confidence scores
+are not returned, and tables stay in the page's text. With include_blocks, PDFs and images also get a box per block.
 """
 
 import asyncio
@@ -19,6 +19,7 @@ import base64
 import binascii
 import hashlib
 import hmac
+import io
 import logging
 import mimetypes
 import os
@@ -27,8 +28,10 @@ import time
 import uuid
 from pathlib import Path
 
+import pypdfium2
 import uvicorn
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from PIL import Image, ImageOps
 
 import readanydoc
 from readanydoc.intake.errors import IntakeError
@@ -37,6 +40,10 @@ log = logging.getLogger("uvicorn.error")
 KEY = os.environ.get("ADAPTER_KEY", "")
 KEEP = 3600  # seconds an upload or a finished reading stays in memory
 MAX_UPLOADS = 500_000_000  # bytes held at once
+DPI = 200  # page sizes and boxes are given as if the page were an image at this resolution
+# ReadAnyDoc's block types as Mistral's; the rest are text
+TYPES = {"Title": "title", "Section Header": "title", "Header": "header", "Footer": "footer", "Page Number": "footer",
+         "List Item": "list", "Table": "table", "Signature": "signature"}
 files: dict[str, dict] = {}
 readings: dict[tuple, tuple[float, asyncio.Task]] = {}
 app = FastAPI()
@@ -136,6 +143,25 @@ def page_numbers(pages: str | list | None) -> list[int] | None:
     return sorted(wanted)
 
 
+def page_sizes(data: bytes) -> list[tuple[int, int]]:
+    """Width and height of every page in pixels; nothing for a file that is not a PDF or an image."""
+    try:
+        if data.lstrip().startswith(b"%PDF"):
+            with pypdfium2.PdfDocument(data) as pdf:
+                return [(round(w * DPI / 72), round(h * DPI / 72)) for w, h in map(pdf.get_page_size, range(len(pdf)))]
+        with Image.open(io.BytesIO(data)) as image:
+            return [ImageOps.exif_transpose(image).size]
+    except (OSError, pypdfium2.PdfiumError):
+        return []
+
+
+def boxed(block: readanydoc.Block, size: tuple[int, int]) -> dict:
+    (w, h), box = size, block.bbox
+    return {"type": TYPES.get(block.type, "text"), "content": block.content,
+            "top_left_x": round(box.left * w), "top_left_y": round(box.top * h),
+            "bottom_right_x": round((box.left + box.width) * w), "bottom_right_y": round((box.top + box.height) * h)}
+
+
 def read(data: bytes, name: str, wanted: list[int] | None) -> dict:
     """Failures are 400 or 415: apps repeat a request after a 5xx, and each repeat would be paid for."""
     try:
@@ -150,10 +176,17 @@ def read(data: bytes, name: str, wanted: list[int] | None) -> dict:
             texts.setdefault(block.bbox.page if block.bbox else 1, []).append(block.content)
     if not texts:  # for example a scan when no model key is set
         raise HTTPException(400, "No text could be read. " + " ".join(result.warnings[-2:]))
-    # With pages= set, ReadAnyDoc numbers the pages it read 1, 2, 3...; "index" is the page's place in the document.
+    sizes = page_sizes(data)
+    pages = []
     # A page with no text keeps its place, since some apps number pages by position.
-    pages = [{"index": (wanted[n - 1] if wanted else n) - 1, "markdown": "\n\n".join(texts.get(n, [])), "images": [],
-              "dimensions": None} for n in range(1, max(texts) + 1)]
+    for n in range(1, max(texts) + 1):
+        # With pages= set, ReadAnyDoc numbers the pages it read 1, 2, 3...; "index" is the page's place in the document.
+        index = (wanted[n - 1] if wanted else n) - 1
+        size = sizes[index] if index < len(sizes) else None
+        blocks = [boxed(b, size) for b in result.blocks if size and b.bbox and b.bbox.page == n and b.content.strip()]
+        pages.append({"index": index, "markdown": "\n\n".join(texts.get(n, [])), "images": [],
+                      "dimensions": {"dpi": DPI, "width": size[0], "height": size[1]} if size else None,
+                      "blocks": blocks if size else None})
     return {"pages": pages, "model": "readanydoc",
             "usage_info": {"pages_processed": len(pages), "doc_size_bytes": len(data)}}
 
@@ -173,11 +206,14 @@ async def ocr(body: dict) -> dict:
         readings[key] = (time.time(), asyncio.create_task(asyncio.to_thread(read, data, name, wanted)))
     task = readings[key][1]
     try:
-        return await asyncio.shield(task)
+        answer = await asyncio.shield(task)
     except Exception:
         if task.done():
             readings.pop(key, None)  # a failed reading can be tried again
         raise
+    if body.get("include_blocks"):
+        return answer
+    return {**answer, "pages": [{k: v for k, v in page.items() if k != "blocks"} for page in answer["pages"]]}
 
 
 if __name__ == "__main__":

@@ -331,7 +331,7 @@ Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build
 
 **Apps that call an Apache Tika server** use [examples/tika_server.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/tika_server.py): [Open WebUI, OpenArchiver, DeepTutor and tika-python](https://readanydoc.com/docs/guides/integrations/#apps-that-call-apache-tika-open-webui-openarchiver-tika-python).
 
-**Apps that call Mistral OCR** use [examples/mistral_ocr.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mistral_ocr.py): [LiteLLM, Open WebUI and Mistral's own Python client](https://readanydoc.com/docs/guides/integrations/#apps-that-call-mistral-ocr-litellm-open-webui).
+**Apps that call Mistral OCR** use [examples/mistral_ocr.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/mistral_ocr.py): [LiteLLM, Sparrow, Open WebUI and Mistral's own Python client](https://readanydoc.com/docs/guides/integrations/#apps-that-call-mistral-ocr-litellm-open-webui).
 
 The adapters answer the requests these apps make, not every route of docling-serve, MinerU, Unstructured, Tika or Mistral OCR, and they return no images. Each was checked
 with the app's own client code; most of the whole apps were not run.

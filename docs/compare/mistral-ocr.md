@@ -73,7 +73,7 @@ No. It is a hosted, closed model.
 
 **Can I switch from Mistral OCR without rewriting my code?**
 Mostly, if your app lets you set Mistral's address. A one-file adapter answers the same upload and OCR requests, checked
-with Mistral's Python client and LiteLLM. Images, position blocks and annotations are not returned.
+with Mistral's Python client and LiteLLM. It returns text and boxes, not images or annotations.
 [Setup](../guides/integrations.md#apps-that-call-mistral-ocr-litellm-open-webui)
 
 **Can ReadAnyDoc use a Mistral model?**

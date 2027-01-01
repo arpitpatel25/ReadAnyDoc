@@ -84,7 +84,7 @@ Yes: ReadAnyDoc (Apache-2.0), PaddleOCR-VL (Apache-2.0), Docling (MIT), MinerU a
 
 **Can I switch from Mistral OCR without rewriting my code?**
 Mostly, if your app lets you set Mistral's address. A one-file adapter answers the same upload and OCR requests, checked
-with Mistral's Python client and LiteLLM. Images, position blocks and annotations are not returned.
+with Mistral's Python client and LiteLLM. It returns text and boxes, not images or annotations.
 [Setup](../guides/integrations.md#apps-that-call-mistral-ocr-litellm-open-webui)
 
 **Is Mistral OCR accurate on tables?**

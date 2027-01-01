@@ -2139,20 +2139,27 @@ LiteLLM does not know the price, so it counts these reads as free. They are not:
 cannot be read, this route of Open WebUI saves the error message as the file's text, so we suggest the
 [External engine](#open-webui) there instead: it fails the upload and says why.
 
+**Sparrow:** choose its Mistral backend with an OCR model on its own, such as `mistral-ocr-latest`, and start it with
+`MISTRAL_SERVER_URL=http://127.0.0.1:8006` and your `ADAPTER_KEY` as `MISTRAL_API_KEY`. Each page comes back as titles, text and
+tables. Sparrow's second mode, where a Mistral chat model fills in fields after the OCR, does not work: this adapter has
+no chat model.
+
 **LibreChat** has [its own section](#librechat).
 
 What differs from Mistral OCR:
 
 - It takes 20 to 50 seconds a page. An app that gives up and asks again within the hour gets the first reading, and you do
   not pay twice.
-- No images, position blocks (`include_blocks`) or confidence scores come back, so apps that need them, such as Sparrow, do
-  not work with it. Tables stay in the page's text. Requests with an annotation format are refused.
+- With `include_blocks`, every block of a PDF or image comes with its box, in pixels at 200 dots per inch. Office files have no
+  boxes. Images and confidence scores do not come back.
+- Tables stay in the page's text. Requests with an annotation format are refused.
 - Web addresses are refused: upload the file or send it inside the request. Uploads stay in memory for an hour at most.
 - A file nothing could be read from gives an error, not empty pages. If only some pages fail, they come back empty and the
   adapter's log names them.
 
 Checked on 1 January 2027 with Mistral's Python client 3.14.0, LiteLLM 1.116.0 and Open WebUI's own loader code: text PDFs, a
-Word file, chosen pages, a damaged file, a scan without a model key and a wrong key. The whole Open WebUI app was not run.
+Word file, chosen pages, a damaged file, a scan without a model key and a wrong key. Sparrow's own Mistral code was checked
+with prepared page results. The whole Open WebUI and Sparrow apps were not run.
 
 ## PuffinParse
 
