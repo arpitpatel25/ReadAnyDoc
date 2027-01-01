@@ -18,6 +18,18 @@ Using an app that calls a Docling or MinerU server, such as Langflow, RAGFlow, P
 see [apps that call Docling](#papra-and-deeptutor-apps-that-call-docling) and
 [apps that call MinerU](#weknora-and-dify-apps-that-call-mineru).
 
+Both stand-ins also run in Docker, from a copy of the repository:
+
+```bash
+git clone --depth 1 https://github.com/arpitpatel25/ReadAnyDoc && cd ReadAnyDoc
+export ANTHROPIC_API_KEY=sk-ant-... ADAPTER_KEY=choose-a-secret
+docker compose -f examples/docker-compose.adapters.yml up --build docling-serve   # http://127.0.0.1:5001
+docker compose -f examples/docker-compose.adapters.yml up --build mineru-api      # http://127.0.0.1:8004
+```
+
+The ports are open to your own machine only. An app in another container can use `http://docling-serve:5001` or
+`http://mineru-api:8004` once it joins the `readanydoc-adapters_default` network.
+
 ## LangChain
 
 ```bash
