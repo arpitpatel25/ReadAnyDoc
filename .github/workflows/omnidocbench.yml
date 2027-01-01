@@ -1,8 +1,10 @@
 # Scores the pages in predictions.zip with OmniDocBench's official image. No model is called and no key is used.
 name: omnidocbench
 on:
+  workflow_dispatch:
   push:
     branches: [omnidocbench-eval]
+    paths: [predictions.zip, config.yaml]
 permissions:
   contents: read
 jobs:
