@@ -22,7 +22,8 @@ result = readanydoc.parse("handbook.pdf")
 signs = ("is not set", "authentication_error", "gave no usable output", "text layer used instead", "empty read")
 problems = [w for w in result.warnings if any(s in w for s in signs)]
 if problems:
-    raise RuntimeError("the model did not read this file; is ANTHROPIC_API_KEY set and correct? " + problems[-1])
+    why = "ANTHROPIC_API_KEY is missing or wrong" if any(s in p for p in problems for s in signs[:2]) else problems[-1]
+    raise RuntimeError("the model did not read this file: " + why)
 
 markdown = result.markdown              # the whole document
 for block in result.blocks:             # or block by block, with type and position
