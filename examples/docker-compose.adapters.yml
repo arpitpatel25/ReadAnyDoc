@@ -1,14 +1,15 @@
-# ReadAnyDoc in place of a Docling, MinerU or Unstructured server, in Docker.
+# ReadAnyDoc in place of a Docling, MinerU, Unstructured or Apache Tika server, in Docker.
 #
 #   git clone --depth 1 https://github.com/arpitpatel25/ReadAnyDoc && cd ReadAnyDoc
 #   export ANTHROPIC_API_KEY=sk-ant-... ADAPTER_KEY=choose-a-secret
 #   docker compose -f examples/docker-compose.adapters.yml up --build docling-serve    # http://127.0.0.1:5001
 #   docker compose -f examples/docker-compose.adapters.yml up --build mineru-api       # http://127.0.0.1:8004
 #   docker compose -f examples/docker-compose.adapters.yml up --build unstructured-api # http://127.0.0.1:8005
+#   docker compose -f examples/docker-compose.adapters.yml up --build tika             # http://127.0.0.1:9998
 #
 # Pages go to Claude on your own key by default. The layout model (about 180 MB) is downloaded on first use and kept
 # in a volume. Ports are open to this machine only; other containers can reach the adapters at
-# http://docling-serve:5001, http://mineru-api:8004 and http://unstructured-api:8005 when they share the network.
+# http://docling-serve:5001, http://mineru-api:8004, http://unstructured-api:8005 and http://tika:9998 when they share the network.
 name: readanydoc-adapters
 
 x-adapter: &adapter
@@ -16,6 +17,7 @@ x-adapter: &adapter
   image: readanydoc:local
   environment: &env
     HOST: 0.0.0.0
+    TIKA_API: ${TIKA_API:-4}                        # 3 for apps written for Tika 2 or 3
     ADAPTER_KEY: ${ADAPTER_KEY:?set ADAPTER_KEY to a secret of your choice}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -65,6 +67,19 @@ services:
     ports: ["127.0.0.1:8005:8005"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8005/healthcheck', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+
+  tika:
+    <<: *adapter
+    command: ["python", "/examples/tika_server.py"]
+    environment:
+      <<: *env
+      PORT: "9998"
+    ports: ["127.0.0.1:9998:9998"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9998/tika', timeout=3)"]
       interval: 10s
       timeout: 5s
       start_period: 20s
