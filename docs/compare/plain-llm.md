@@ -39,6 +39,10 @@ All three columns measured by us on the same pages. You can get the first column
 | Gemini 3 Flash | 0.066 | **89.3** | 0.172 |
 | GPT-5.2 | 0.114 | 83.0 | 0.193 |
 
+On the benchmark's overall score (v1.6), its leaderboard gives Gemini 3 Pro 92.91 and Gemini 3 Flash 92.62; ReadAnyDoc
+0.4.9 scored 92.85 when we ran the official evaluation image
+([how it was measured](../resources/benchmarks.md#omnidocbench-overall-score)).
+
 The other rows are the benchmark authors' runs, possibly on a different benchmark revision; close scores are not a
 ranking. ReadAnyDoc with Gemini or GPT is not measured yet.
 

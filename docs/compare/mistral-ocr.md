@@ -40,6 +40,10 @@ older Mistral OCR version than the current one.
 | OmniDocBench, table TEDS | **88.1** | 76.8 |
 | OmniDocBench, reading-order edit distance (lower) | **0.142** | 0.171 |
 
+On OmniDocBench's overall score (v1.6), its leaderboard gives Mistral OCR 85.66. ReadAnyDoc 0.4.9 scored 92.85 when we
+ran the benchmark's official evaluation image; it is not on their leaderboard yet
+([how it was measured](../resources/benchmarks.md#omnidocbench-overall-score)).
+
 ## How to read the numbers
 
 - **Measured by us** means we ran it: same files, the benchmark's own grader, per-page results in
