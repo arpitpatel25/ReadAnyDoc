@@ -61,7 +61,7 @@ jobs:
           grep -q "Invoice 1904" out.json
           curl -sS --fail-with-body -m 300 -T text.pdf $tika/$ADAPTER_KEY/tika/text | grep "Invoice 1904"
           test "$(curl -sS -o /dev/null -w '%{http_code}' -T text.pdf $tika/wrong/tika/text)" = 401
-          test "$(curl -sS -o /dev/null -w '%{http_code}' -T junk.pdf $tika/$ADAPTER_KEY/tika/text)" = 415
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -T junk.pdf -H 'Content-Type: application/pdf' $tika/$ADAPTER_KEY/tika/text)" = 415
           for url in $docling $mineru $unstructured; do
             test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Api-Key: wrong' -F files=@text.pdf $url)" = 401
           done
