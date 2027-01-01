@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that call Mistral OCR and let you change its address (LiteLLM, Sparrow, Open WebUI).
+"""Use ReadAnyDoc in apps that call Mistral OCR and let you change its address (LiteLLM, RAGFlow, Sparrow, Open WebUI).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default, nothing goes to Mistral
@@ -7,7 +7,7 @@
 
 Give the app http://127.0.0.1:8006/v1 (Mistral's own clients: http://127.0.0.1:8006) as the Mistral address and your
 ADAPTER_KEY as the Mistral API key. It answers POST /v1/ocr with one Markdown text per page, and the file upload calls
-apps make first (POST /v1/files, GET /v1/files/ID/url, DELETE /v1/files/ID).
+apps make first (POST /v1/files, GET /v1/files/ID/url, DELETE /v1/files/ID). GET /v1/models lets an app test the key.
 
 Uploads are kept in memory for an hour at most. Web addresses are refused: fetching an address a caller names would be
 unsafe. Annotations (bbox_annotation_format, document_annotation_format) are refused; images and confidence scores
@@ -72,6 +72,12 @@ def stored(file_id: str) -> dict:
 def described(file_id: str, found: dict) -> dict:
     return {"id": file_id, "object": "file", "bytes": len(found["data"]), "created_at": int(found["created"]),
             "filename": found["name"], "purpose": "ocr", "sample_type": "ocr_input", "source": "upload"}
+
+
+@app.get("/v1/models", dependencies=[Depends(check_key)])
+async def models() -> dict:
+    """Some apps list the models to test the address and the key. The name sent with a document changes nothing."""
+    return {"object": "list", "data": [{"id": "mistral-ocr-latest", "object": "model", "owned_by": "readanydoc"}]}
 
 
 @app.post("/v1/files", dependencies=[Depends(check_key)])
