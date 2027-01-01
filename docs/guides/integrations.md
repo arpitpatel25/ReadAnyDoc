@@ -402,6 +402,31 @@ Good to know:
 We checked this on 27 December 2026 by running the docling-mcp 3.5.1 server against the adapter through an MCP client, with a
 text PDF, a scan without a model key, a damaged file, a wrong key and a web address. No page was read by a model in that check.
 
+## PrivateGPT
+
+[PrivateGPT](https://github.com/zylon-ai/private-gpt) can read documents through a Docling server. The adapter from
+[Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start it the same way, then set these
+before you start PrivateGPT:
+
+```bash
+PGPT_DOCLING_API_BASE=http://localhost:5001
+PGPT_DOCLING_API_VERSION=v1            # needed: the default, v1alpha, does not work with the adapter
+PGPT_DOCLING_API_KEY=choose-a-secret   # same as ADAPTER_KEY
+```
+
+Good to know:
+
+- PrivateGPT is built for private, local use. With the adapter's default settings, the pages it reads go to Claude on your own key. Point the
+  adapter at a local vision model if nothing may leave your machine. We have not measured how accurate that is.
+- By default PrivateGPT tries its own readers first, and uses Docling for PDF pages that need OCR. So only some pages reach the adapter.
+- Use the `docling_serve.py` from 1 January 2027 or later. Older copies refuse the request PrivateGPT sends.
+- PrivateGPT submits the file and waits for it without a time limit, so slow reading (typically 20 to 50 seconds a page) is fine.
+- With a wrong key or the wrong API version, PrivateGPT tries again a few times before it gives up. Nothing is read, so nothing is paid.
+
+We checked this on 1 January 2027 by running PrivateGPT's own Docling client (commit a140cf5) with its default settings against the
+adapter: a text PDF, one page of it, a Word file, a damaged file, a scan that gave no text, a wrong key and the old API version. No page was
+read by a model in that check, and we did not run the whole app.
+
 ## Langflow
 
 [Langflow](https://github.com/langflow-ai/langflow) has a [Docling Serve component](https://docs.langflow.org/bundles-docling) that sends files
