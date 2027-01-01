@@ -1,4 +1,4 @@
-"""Use ReadAnyDoc in apps that call Mistral OCR and let you change its address (LiteLLM, Bifrost, RAGFlow, AutoRAG...).
+"""Use ReadAnyDoc in apps that call Mistral OCR and let you change its address (LiteLLM, Bifrost, OmniRoute, RAGFlow...).
 
     pip install "readanydoc[engine]" fastapi uvicorn python-multipart
     export ANTHROPIC_API_KEY=sk-ant-...     # pages go to Claude on your own key by default, nothing goes to Mistral
