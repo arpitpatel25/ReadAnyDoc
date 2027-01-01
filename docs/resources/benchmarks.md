@@ -44,6 +44,33 @@ OmniDocBench TEDS 88.1 against 87.9) and forms (differences inside the intervals
 -1.2), formulas and olmOCR-bench tables (89.8 against 92.7). Headers and
 footers are level since 0.4.7 (90.3 against 90.1; 81.1 in 0.4.5), where the page read labels them itself.
 
+### OmniDocBench overall score
+
+The table above compares parts of OmniDocBench that we also measured for Reducto. The benchmark's leaderboard ranks
+by one overall score, so we ran its official evaluation image, unchanged, on the pages ReadAnyDoc 0.4.9 read with
+default settings (v1.6_full, all 1,651 pages; Claude Haiku 5.5, plus Claude Sonnet 5.5 on 42 pages).
+
+| | Overall | Source |
+|---|---|---|
+| Best on the board: DT-OCR, a model made for documents | **97.74** | their leaderboard |
+| Gemini 3 Pro | 92.91 | their leaderboard |
+| **ReadAnyDoc 0.4.9** | **92.85** | measured by us |
+| Gemini 3 Flash | 92.62 | their leaderboard |
+| MinerU pipeline | 86.47 | their leaderboard |
+| Mistral OCR | 85.66 | their leaderboard |
+| Marker | 78.44 | their leaderboard |
+
+Parts of our score: text edit distance 0.050, formula CDM 92.7, table TEDS 90.8, reading-order edit distance 0.140.
+Table TEDS is 90.8 here and 88.1 above because the leaderboard averages it per page, and the two come from different
+releases. Two newspaper pages came back empty and count as empty. Descriptions of figures were left out, since the
+benchmark has no text for figures.
+
+The leaderboard was read on 1 January 2027. ReadAnyDoc is **not on it yet**: we
+[asked for a listing](https://github.com/opendatalab/OmniDocBench/issues/314). Reducto has no overall score there.
+The [predictions and settings](https://github.com/arpitpatel25/ReadAnyDoc/tree/omnidocbench-eval) and the
+[evaluation run](https://github.com/arpitpatel25/ReadAnyDoc/actions/runs/53139189171) are public, so the score can be
+checked without calling a model.
+
 ### ParseBench 2 (LlamaIndex)
 
 [ParseBench 2](https://github.com/run-llama/ParseBench) scores six things on 4,317 pages. ReadAnyDoc 0.4.13 with the
