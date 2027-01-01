@@ -1,6 +1,6 @@
 ---
 title: LangChain PDF loader with page numbers, tables and source boxes (ReadAnyDocLoader), and a LlamaIndex reader
-description: ReadAnyDocLoader is a LangChain document loader for PDFs, scans and Office files. One Document per page with its page number, tables kept as HTML, scanned pages read, and with split="block" a box on the page for every block. LlamaIndex reader included. Also how to use ReadAnyDoc in place of a Docling, MinerU or Unstructured server.
+description: ReadAnyDocLoader is a LangChain document loader for PDFs, scans and Office files. One Document per page with its page number, tables kept as HTML, scanned pages read, and with split="block" a box on the page for every block. LlamaIndex reader included. Also how to use ReadAnyDoc in place of a Docling, MinerU, Unstructured or Apache Tika server.
 ---
 
 # LangChain PDF loader with page numbers, tables and source boxes
@@ -19,8 +19,10 @@ see [apps that call Docling](#papra-and-deeptutor-apps-that-call-docling) and
 [apps that call MinerU](#weknora-and-dify-apps-that-call-mineru).
 For Flowise and other apps with an Unstructured address, see
 [apps that call Unstructured](#apps-that-call-unstructured-flowise-langchain).
+For OpenArchiver, tika-python and other apps with a Tika address, see
+[apps that call Apache Tika](#apps-that-call-apache-tika-open-webui-openarchiver-tika-python).
 
-All three stand-ins also run in Docker, from a copy of the repository:
+All four stand-ins also run in Docker, from a copy of the repository:
 
 ```bash
 git clone --depth 1 https://github.com/arpitpatel25/ReadAnyDoc && cd ReadAnyDoc
@@ -28,10 +30,11 @@ export ANTHROPIC_API_KEY=sk-ant-... ADAPTER_KEY=choose-a-secret
 docker compose -f examples/docker-compose.adapters.yml up --build docling-serve   # http://127.0.0.1:5001
 docker compose -f examples/docker-compose.adapters.yml up --build mineru-api      # http://127.0.0.1:8004
 docker compose -f examples/docker-compose.adapters.yml up --build unstructured-api # http://127.0.0.1:8005
+docker compose -f examples/docker-compose.adapters.yml up --build tika            # http://127.0.0.1:9998
 ```
 
 The ports are open to your own machine only. An app in another container can use `http://docling-serve:5001`,
-`http://mineru-api:8004` or `http://unstructured-api:8005` once it joins the `readanydoc-adapters_default` network.
+`http://mineru-api:8004`, `http://unstructured-api:8005` or `http://tika:9998` once it joins the `readanydoc-adapters_default` network.
 
 ## LangChain
 
@@ -2038,6 +2041,56 @@ numbers, `text_as_html` for tables, and coordinates when asked for. What differs
 Checked on 1 January 2027 with Flowise's loader code, `langchain-unstructured` 1.1.0, Haystack's converter,
 `unstructured-client` 0.47.0 and the `unstructured-ingest` pipeline DeepSearcher uses, with prepared page results. Flowise and
 DeepSearcher were not run as whole apps.
+
+## Apps that call Apache Tika (Open WebUI, OpenArchiver, tika-python)
+
+Many apps send files to an Apache Tika server to get their text. Tika reads the text stored in a file; for a scan it needs
+OCR set up. The one-file adapter
+[examples/tika_server.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/tika_server.py) answers the same
+requests, with ReadAnyDoc reading the pages, so scans are read and tables keep their rows:
+
+```bash
+pip install "readanydoc[engine]" fastapi uvicorn
+curl -O https://raw.githubusercontent.com/arpitpatel25/ReadAnyDoc/main/examples/tika_server.py
+export ANTHROPIC_API_KEY=sk-ant-...          # pages go to Claude on your own key by default
+export ADAPTER_KEY=choose-a-secret
+python tika_server.py                        # http://127.0.0.1:9998
+```
+
+Tika has no API key, so the key goes in the address. Use `http://127.0.0.1:9998/key/choose-a-secret` wherever the app asks
+for its Tika server. From an app in Docker, start the adapter with `HOST=0.0.0.0` and use `host.docker.internal` instead
+of `127.0.0.1`; that lets other machines on your network reach it, so use a long key.
+
+**Every file the app sends is a paid read**, about $0.003-0.005 a page, and takes 20 to 50 seconds a page. Keep Tika for
+apps that index everything they see, such as a whole file store.
+
+- **Open WebUI:** choose Tika as the document extraction engine, give it the address above and set the Tika version to 4, which
+  gives Markdown. On a version of Open WebUI with no such setting, start the adapter with `TIKA_API=3`.
+  The [Open WebUI guide](#open-webui) has a second way, with a loader made for it.
+- **OpenArchiver:** set `TIKA_URL` to the address. It sends every readable attachment and gives up on a file after three
+  minutes, so long scans will be missed.
+- **DeepTutor:** choose Tika under Settings, Document Parsing, and give the address. It waits five minutes for a file.
+- **tika-python:** it waits only 60 seconds unless told otherwise.
+
+```python
+import os
+os.environ["TIKA_CLIENT_ONLY"] = "1"          # before the import: do not download or start Tika
+os.environ["TIKA_SERVER_ENDPOINT"] = "http://127.0.0.1:9998/key/choose-a-secret"
+from tika import parser
+
+print(parser.from_file("scan.pdf", requestOptions={"timeout": 3600})["content"])
+```
+
+What differs from Tika:
+
+- It reads PDFs, images and Office files, not Tika's thousand file types. Other files are refused (415).
+- Metadata is only the file name and type; `/meta` reads nothing. Files attached inside a file are not opened.
+- A file nothing could be read from gives an error (502), not empty text. If only some pages fail, the rest come back and the
+  adapter's log names the failed ones.
+- The form-upload routes (`/rmeta/form` and `/meta/form`) and language detection are not there.
+
+Checked on 1 January 2027 with tika-python, the text and HTML calls of `tika-client`, Open WebUI's and DeepTutor's own loader
+code and OpenArchiver's two request shapes, using prepared page results. The whole apps were not run.
 
 ## PuffinParse
 

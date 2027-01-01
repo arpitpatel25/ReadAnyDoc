@@ -36,7 +36,7 @@ by default) and plugs into Claude Code and Claude Desktop as an
 
 Stands in for other parsers' servers: it answers Reducto's API, and two small adapters answer the requests of a self-hosted Docling
 (docling-serve) or MinerU server, so Langflow, RAGFlow, Dify's MinerU plugin, LangChain4j and others can use it by changing one address
-([how](#in-place-of-a-docling-mineru-or-unstructured-server)).
+([how](#in-place-of-a-docling-mineru-unstructured-or-tika-server)).
 
 ReadAnyDoc reads every page of a PDF, scan, photo or Office file with a vision model (Claude Haiku 5.5 by default;
 OpenAI models, or a local vision model through Ollama, vLLM or any OpenAI-compatible server, also work: see
@@ -249,9 +249,9 @@ security settings and a route-by-route compatibility table: [the documentation](
 Tools that already have a Reducto connector can point it at this server by changing its address: PuffinParse,
 RocketRide, ZGI, Corsair and Centaur (settings for each in the [integrations guide](https://readanydoc.com/docs/guides/integrations/)).
 
-### In place of a Docling, MinerU or Unstructured server
+### In place of a Docling, MinerU, Unstructured or Tika server
 
-ReadAnyDoc can stand in for a self-hosted Docling server (docling-serve), a MinerU API server or an Unstructured API server, with Claude or your own vision model
+ReadAnyDoc can stand in for a self-hosted Docling server (docling-serve), a MinerU API server, an Unstructured API server or an Apache Tika server, with Claude or your own vision model
 reading the pages. Each adapter is one file. Apps made for those servers only need the new address:
 
 ```bash
@@ -261,9 +261,10 @@ export ANTHROPIC_API_KEY=sk-ant-... ADAPTER_KEY=choose-a-secret
 python examples/docling_serve.py    # answers docling-serve's requests on port 5001
 python examples/mineru_api.py       # answers MinerU's requests on port 8004
 python examples/unstructured_api.py # answers Unstructured's requests on port 8005
+python examples/tika_server.py      # answers Apache Tika's requests on port 9998
 ```
 
-Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build docling-serve` (or `mineru-api`, `unstructured-api`).
+Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build docling-serve` (or `mineru-api`, `unstructured-api`, `tika`).
 
 **Apps that call a Docling server** use [examples/docling_serve.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/docling_serve.py). Setup for each:
 [Langflow](https://readanydoc.com/docs/guides/integrations/#langflow),
@@ -327,7 +328,9 @@ Or in Docker: `docker compose -f examples/docker-compose.adapters.yml up --build
 
 **Apps that call an Unstructured server** use [examples/unstructured_api.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/unstructured_api.py): [Flowise, LangChain, Haystack, DeepSearcher and Unstructured's own Python client](https://readanydoc.com/docs/guides/integrations/#apps-that-call-unstructured-flowise-langchain).
 
-The adapters answer the requests these apps make, not every route of docling-serve, MinerU or Unstructured, and they return no images. Each was checked
+**Apps that call an Apache Tika server** use [examples/tika_server.py](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/examples/tika_server.py): [Open WebUI, OpenArchiver, DeepTutor and tika-python](https://readanydoc.com/docs/guides/integrations/#apps-that-call-apache-tika-open-webui-openarchiver-tika-python).
+
+The adapters answer the requests these apps make, not every route of docling-serve, MinerU, Unstructured or Tika, and they return no images. Each was checked
 with the app's own client code; most of the whole apps were not run.
 
 **Other apps, each with its own file or plugin:** [Open WebUI](https://readanydoc.com/docs/guides/integrations/#open-webui), [LibreChat](https://readanydoc.com/docs/guides/integrations/#librechat), [FastGPT](https://readanydoc.com/docs/guides/integrations/#fastgpt),
