@@ -402,6 +402,34 @@ Good to know:
 We checked this on 27 December 2026 by running the docling-mcp 3.5.1 server against the adapter through an MCP client, with a
 text PDF, a scan without a model key, a damaged file, a wrong key and a web address. No page was read by a model in that check.
 
+## Langflow
+
+[Langflow](https://github.com/langflow-ai/langflow) has a [Docling Serve component](https://docs.langflow.org/bundles-docling) that sends files
+to a Docling server. The adapter from [Papra and DeepTutor](#papra-and-deeptutor-apps-that-call-docling) can take that server's place. Start
+it the same way, then in the component set:
+
+- **Server address:** `http://localhost:5001`
+- **HTTP headers** (an advanced setting): key `X-Api-Key`, value your `ADAPTER_KEY`
+
+Connect its output to an Export DoclingDocument component to get Markdown.
+
+If Langflow runs in Docker, start the adapter with `HOST=0.0.0.0` on a network you trust, use an address the container can reach, such as
+`http://host.docker.internal:5001`, and add that host name to Langflow's `LANGFLOW_SSRF_ALLOWED_HOSTS`. Langflow blocks private addresses
+otherwise.
+
+Good to know:
+
+- Use the `docling_serve.py` from 1 January 2027 or later. Older copies refuse the request Langflow sends.
+- For PDFs, each block keeps its page and position.
+- Leave `to_formats` out of the component's Docling options. Langflow needs the JSON it asks for by default.
+- A damaged file, a scan that gives no text or a wrong key stops the flow with the reason.
+- Pages go to Claude on your own key by default, and reading typically takes 20 to 50 seconds a page. Langflow waits up to an hour. A local
+  model also works, but we have not measured how accurate that is.
+
+We checked this on 1 January 2027 by running Langflow's own component (`lfx` 1.14.1 with `lfx-docling` 0.3.2) against the adapter: a text
+PDF, a Word file, a damaged file, a scan that gave no text, a wrong key and a blocked private address. No page was read by a model in that
+check, and we did not run the whole app or its Docker image.
+
 ## Apache Camel
 
 [Apache Camel](https://camel.apache.org/components/latest/docling-component.html) (a Java framework for connecting systems) has a Docling
