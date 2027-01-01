@@ -2153,6 +2153,31 @@ cannot be read, this route of Open WebUI saves the error message as the file's t
 tables. Sparrow's second mode, where a Mistral chat model fills in fields after the OCR, does not work: this adapter has
 no chat model.
 
+**AutoRAG** ([Marker-Inc-Korea/AutoRAG](https://github.com/Marker-Inc-Korea/AutoRAG), document search for AI agents): in its
+`config.json` (by default `~/.autorag/config.json`), add this to the file's settings and set `READANYDOC_ADAPTER_KEY` to your
+`ADAPTER_KEY` in AutoRAG's environment:
+
+```json
+{
+  "visualParse": {
+    "ocr": {
+      "engine": "api",
+      "model": {
+        "provider": "mistral",
+        "id": "mistral-ocr-latest",
+        "baseUrl": "http://127.0.0.1:8006",
+        "apiKeyEnv": "READANYDOC_ADAPTER_KEY"
+      },
+      "timeoutMs": 600000
+    }
+  }
+}
+```
+
+Then run `autorag refresh --method visual`. AutoRAG first asks its own decision model whether a page needs OCR, so that model
+sees the page images too, and only the pages it picks reach ReadAnyDoc. Keep `timeoutMs`: AutoRAG otherwise gives up after 60
+seconds.
+
 **RAGFlow** can use it too, for page ranges: see [its section](#ragflow).
 
 **LibreChat** has [its own section](#librechat).
@@ -2169,8 +2194,9 @@ What differs from Mistral OCR:
   adapter's log names them.
 
 Checked on 1 January 2027 with Mistral's Python client 3.14.0, LiteLLM 1.116.0 and Open WebUI's own loader code: text PDFs, a
-Word file, chosen pages, a damaged file, a scan without a model key and a wrong key. Sparrow's own Mistral code was checked
-with prepared page results. The whole Open WebUI and Sparrow apps were not run.
+Word file, chosen pages, a damaged file, a scan without a model key and a wrong key. AutoRAG 2.21.1's own OCR code was checked
+on 2 January 2027 with a prepared page result, an image without a model key and a wrong key. Sparrow's own Mistral code was checked
+with prepared page results. The whole Open WebUI, AutoRAG and Sparrow apps were not run.
 
 ## PuffinParse
 
