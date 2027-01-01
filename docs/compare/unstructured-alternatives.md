@@ -72,6 +72,11 @@ types: MarkItDown or Tika.
 **Is Unstructured open source?**
 The library is (Apache-2.0). The hosted platform, where the vision-model strategy lives, is not.
 
+**Can I switch from Unstructured's API without rewriting my code?**
+Mostly, if your app lets you set the API address. A one-file adapter answers the same partition requests, checked with
+Unstructured's own Python client and LangChain's `UnstructuredLoader`. Connectors are not part of it.
+[Setup](../guides/integrations.md#apps-that-call-unstructured-flowise-langchain)
+
 **Can I keep Unstructured's connectors and change only the parser?**
 Yes. Parsing is one step; send the files it collects to another reader and keep the rest.
 [ReadAnyDoc vs Unstructured](unstructured.md)

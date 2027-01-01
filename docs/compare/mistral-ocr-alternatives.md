@@ -82,6 +82,11 @@ MinerU. For speed with a hosted product: Reducto.
 **Is there an open-source alternative to Mistral OCR?**
 Yes: ReadAnyDoc (Apache-2.0), PaddleOCR-VL (Apache-2.0), Docling (MIT), MinerU and Marker.
 
+**Can I switch from Mistral OCR without rewriting my code?**
+Mostly, if your app lets you set Mistral's address. A one-file adapter answers the same upload and OCR requests, checked
+with Mistral's Python client and LiteLLM. Images, position blocks and annotations are not returned.
+[Setup](../guides/integrations.md#apps-that-call-mistral-ocr-litellm-open-webui)
+
 **Is Mistral OCR accurate on tables?**
 The olmOCR-bench authors publish 60.6 for it on tables and OmniDocBench's authors a table TEDS of 76.8. ReadAnyDoc
 measures 89.8 and 88.1 on the same two.

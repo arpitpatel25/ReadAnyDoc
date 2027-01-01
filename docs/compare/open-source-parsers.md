@@ -121,6 +121,9 @@ as a floor for the old version, not a verdict on the new one.
 - **Old scans, handwriting, multi-column pages**: the gap on olmOCR-bench old scans is about 19 points.
 - **Fields, not just Markdown**: extraction into your schema with a word-level citation for most values.
 - **You use Reducto today**: same API, one changed URL.
+- **Your app already calls a Docling or MinerU server**: one-file adapters answer the requests those apps make, so they
+  need only a new address. Setup for [Docling](../guides/integrations.md#papra-and-deeptutor-apps-that-call-docling)
+  and [MinerU](../guides/integrations.md#weknora-and-dify-apps-that-call-mineru).
 
 ReadAnyDoc uses Docling's small open layout model ("heron") on the CPU to find blocks, so this is not either/or.
 

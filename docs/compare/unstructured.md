@@ -51,6 +51,11 @@ The library is free and open source. The hosted API is billed per page ($150 of 
 **Is ReadAnyDoc a replacement for Unstructured?**
 For reading documents into Markdown, tables and typed fields, yes. For connectors and ingestion pipelines, no.
 
+**Can I switch from Unstructured's API without rewriting my code?**
+Mostly, if your app lets you set the API address. A one-file adapter answers the same partition requests, checked with
+Unstructured's own Python client and LangChain's `UnstructuredLoader`. Connectors are not part of it.
+[Setup](../guides/integrations.md#apps-that-call-unstructured-flowise-langchain)
+
 ## More comparisons
 
 - [ReadAnyDoc vs Reducto](reducto.md) (measured head to head)
