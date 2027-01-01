@@ -152,7 +152,8 @@ import readanydoc
 src = Path(sys.argv[1])
 result = readanydoc.parse(src)
 
-# A missing or wrong key does not raise (see "Check that the model actually read the page" below).
+# A missing or wrong key does not raise, so check the warnings:
+# https://readanydoc.com/docs/get-started/quickstart/#check-that-the-model-actually-read-the-page
 signs = ("is not set", "authentication_error", "gave no usable output", "text layer used instead", "empty read")
 problems = [w for w in result.warnings if any(s in w for s in signs)]
 if problems:

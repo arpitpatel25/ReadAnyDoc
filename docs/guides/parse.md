@@ -36,6 +36,11 @@ Bytes work too: `readanydoc.parse(data, filename="scan.png")`.
 A file that cannot be opened (damaged, wrong password, unsupported type) raises `readanydoc.intake.IntakeError`
 before any model is called; a problem on one page is reported in `result.warnings` instead. [All errors](../reference/python.md#errors)
 
+Set `ANTHROPIC_API_KEY` first, or [choose another model](../concepts/models.md). A missing or wrong key does not raise an
+error: a PDF with its own text comes back as plain text from that layer, and the reason is in `result.warnings`. Check
+the warnings before you save a result
+([how to check](../get-started/quickstart.md#check-that-the-model-actually-read-the-page)).
+
 ## HTTP
 
 ```bash
