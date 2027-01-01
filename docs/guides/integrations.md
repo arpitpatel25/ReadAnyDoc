@@ -2178,6 +2178,33 @@ Then run `autorag refresh --method visual`. AutoRAG first asks its own decision 
 sees the page images too, and only the pages it picks reach ReadAnyDoc. Keep `timeoutMs`: AutoRAG otherwise gives up after 60
 seconds.
 
+**Bifrost** ([maximhq/bifrost](https://github.com/maximhq/bifrost), AI gateway): give its Mistral provider the adapter's address,
+without `/v1`, in `config.json`:
+
+```json
+{
+  "providers": {
+    "mistral": {
+      "keys": [
+        {"name": "readanydoc", "value": "env.READANYDOC_ADAPTER_KEY", "models": ["mistral-ocr-latest"], "weight": 1.0}
+      ],
+      "network_config": {
+        "base_url": "http://127.0.0.1:8006",
+        "default_request_timeout_in_seconds": 3600
+      }
+    }
+  }
+}
+```
+
+Set `READANYDOC_ADAPTER_KEY` to your `ADAPTER_KEY`, then send Bifrost's `/v1/ocr` the model `mistral/mistral-ocr-latest` and the
+file as a base64 data URL. Two things to know first:
+
+- The address is for the whole Mistral provider, so Mistral chat and embeddings stop working in that Bifrost. Bifrost
+  does not allow a second, custom provider of the Mistral kind, so use this only where you do not need Mistral's own models.
+- If the adapter is on another machine or in another container, also set `"allow_private_network": true` in `network_config`.
+  Bifrost refuses private addresses otherwise.
+
 **RAGFlow** can use it too, for page ranges: see [its section](#ragflow).
 
 **LibreChat** has [its own section](#librechat).
@@ -2196,7 +2223,9 @@ What differs from Mistral OCR:
 Checked on 1 January 2027 with Mistral's Python client 3.14.0, LiteLLM 1.116.0 and Open WebUI's own loader code: text PDFs, a
 Word file, chosen pages, a damaged file, a scan without a model key and a wrong key. AutoRAG 2.21.1's own OCR code was checked
 on 2 January 2027 with a prepared page result, an image without a model key and a wrong key. Sparrow's own Mistral code was checked
-with prepared page results. The whole Open WebUI, AutoRAG and Sparrow apps were not run.
+with prepared page results. Bifrost's core 1.22.0 was run against the adapter on 2 January 2027: a text PDF, one chosen page, a
+Word file, a damaged file, a scan without a model key, a web address and a wrong key. The whole Open WebUI, AutoRAG, Sparrow and
+Bifrost apps were not run.
 
 ## PuffinParse
 
