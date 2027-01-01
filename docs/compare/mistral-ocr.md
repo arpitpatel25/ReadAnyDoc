@@ -71,6 +71,11 @@ ran the benchmark's official evaluation image; it is not on their leaderboard ye
 **Is Mistral OCR open source?**
 No. It is a hosted, closed model.
 
+**Can I switch from Mistral OCR without rewriting my code?**
+Mostly, if your app lets you set Mistral's address. A one-file adapter answers the same upload and OCR requests, checked
+with Mistral's Python client and LiteLLM. Images, position blocks and annotations are not returned.
+[Setup](../guides/integrations.md#apps-that-call-mistral-ocr-litellm-open-webui)
+
 **Can ReadAnyDoc use a Mistral model?**
 Any OpenAI-compatible vision endpoint can be configured. Only Claude Haiku 5.5 has been measured.
 
