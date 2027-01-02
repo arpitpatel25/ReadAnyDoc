@@ -35,8 +35,8 @@ def highlight(pdf_path, value, out_path):
 print(highlight("invoice.pdf", "£1,575.00", "invoice-highlighted.pdf"))
 ```
 
-This is enough for a demo. In production three things go wrong: the same amount is printed in four places and you
-highlight all of them, the model returned `1575.0` and the page says `£1,575.00`, and scanned pages have no text
+This is enough for a demo. In production four things go wrong: the same amount is printed in four places and you
+highlight all of them, `575.00` is also found inside `1,575.00`, the model returned `1575.0` and the page says `£1,575.00`, and scanned pages have no text
 layer at all.
 
 ## 2. Match against OCR word boxes (scans)

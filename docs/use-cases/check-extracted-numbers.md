@@ -36,7 +36,7 @@ def numbers_on_page(page):
     for tok in re.findall(r"\(?-?[\d][\d.,]*\d\)?|\d", page.get_text()):
         neg = tok.startswith("(") or tok.startswith("-")
         t = tok.strip("()-")
-        if re.search(r",\d{2}$", t):                 # 1.575,00 (decimal comma)
+        if re.search(r",\d{1,2}$", t):               # 1.575,00 or 0,5 (decimal comma)
             t = t.replace(".", "").replace(",", ".")
         else:
             t = t.replace(",", "")
@@ -55,6 +55,8 @@ def printed(pdf_path, value, tolerance=0.005):
 printed("statement.pdf", 162000.0)   # [1]   -> printed on page 1
 printed("statement.pdf", 162500.0)   # []    -> not in the document: do not save it
 ```
+
+A number printed with spaces (`1 575,00`) is read as two numbers here, so it gets flagged although it is right.
 
 A value printed nowhere is either invented, computed by the model, or scaled ("in thousands"). All three deserve a
 flag. If you want computed values, ask for them in a separate field so you know which ones to expect here.

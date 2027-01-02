@@ -36,10 +36,12 @@ import pymupdf  # pip install pymupdf
 def box_for(pdf_path, page_number, cited_text):
     """Boxes (x0, y0, x1, y1, in PDF points) where cited_text is printed on a page (pages from 1)."""
     page = pymupdf.open(pdf_path)[page_number - 1]
-    hits = page.search_for(cited_text)
-    if not hits:                       # the quote may wrap lines or differ in spacing: try its longest words
-        words = sorted(cited_text.split(), key=len, reverse=True)[:3]
-        hits = [r for w in words for r in page.search_for(w)]
+    hits = page.search_for(cited_text) or []  # also finds quotes that wrap over lines or differ in spacing
+    if not hits:                        # then the same words, in the same order, as the page lists them
+        words, quote = page.get_text("words"), cited_text.lower().split()
+        for i in range(len(words) - len(quote) + 1):
+            if quote and [w[4].lower() for w in words[i:i + len(quote)]] == quote:
+                hits += [pymupdf.Rect(w[:4]) for w in words[i:i + len(quote)]]
     return [(round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)) for r in hits]
 ```
 
@@ -52,9 +54,12 @@ box_for("report.pdf", 2, "not on the page")
 # []   -> no box: do not show a highlight you cannot back
 ```
 
-Pass `citation.start_page_number` and `citation.cited_text` straight in. Three things to handle:
+Pass `citation.start_page_number` and `citation.cited_text` straight in. Do not fall back to searching for single words of a
+quote: common words are on every page, so an invented quote would get a box too. Four things to handle:
 
 - **Several hits.** A total printed three times gives three boxes. Keep the one nearest the label, or show all.
+- **Part of a longer number.** `search_for` matches inside words, so `119.00` is also found in `1,119.00`. Compare the
+  whole printed word before you draw the box.
 - **The quote is a sentence, your field is a value.** Search for the value inside the cited page instead of the
   whole sentence.
 - **An empty list.** Treat it as "no source found" and send the field to review.
