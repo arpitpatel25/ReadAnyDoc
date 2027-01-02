@@ -117,6 +117,12 @@ copy of this page, such as an earlier version's page on PyPI, the current number
 | [WholeDoc Bench](https://github.com/PSPDFKit-labs/wholedoc-bench), overall ([leaderboard](https://www.nutrient.io/benchmarks/parse/), 480 documents, run by its maintainers) | **59.9** (r-1) | 55.6 |
 | Cost per page | $0.010 | $0.003-0.005 |
 
+OmniDocBench's own leaderboard ranks by one overall score, and Reducto is not on it. ReadAnyDoc 0.4.9 scored **92.85**
+on v1.6, all 1,651 pages (Claude Haiku 5.5, with Claude Sonnet 5.5 on 42 of them). The board has DT-OCR at 97.74,
+Gemini 3 Pro 92.91, Gemini 3 Flash 92.62, MinerU's pipeline 86.47, Mistral OCR 85.66 and Marker 78.44 (read 1 January
+2027). We ran the benchmark's official evaluation image ourselves and are not on the board yet:
+[method, predictions and run](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md#omnidocbench-overall-score).
+
 **Extraction** (share of the answer key found, cost per document)
 
 | Test set | Reducto | ReadAnyDoc |
