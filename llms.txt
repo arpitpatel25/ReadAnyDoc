@@ -6,7 +6,7 @@ ReadAnyDoc is a developer library for reading documents into structured data. It
 
 ## Use
 - [Agent setup](AGENT_SETUP.md): step-by-step instructions for a coding agent to install and wire it into a project
-- [MCP server](https://readanydoc.com/docs/get-started/mcp/): `readanydoc mcp`, parse and extract as tools
+- [MCP server](https://readanydoc.com/docs/get-started/mcp/): `readanydoc mcp`, parse and extract as tools in Claude Code (plugin), Codex (plugin), Gemini CLI (extension), Cursor and others
 - [README](README.md): install, parse, extract into a pydantic class, modes, model choice, CLI, server
 - [Parse guide](https://readanydoc.com/docs/guides/parse/): `readanydoc.parse()`, modes, figures, the result's Markdown and blocks
 - [Extract guide](https://readanydoc.com/docs/guides/extract/): `readanydoc.extract()` into a pydantic class or JSON Schema, with a page and box per value
