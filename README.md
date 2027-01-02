@@ -356,6 +356,9 @@ In Codex CLI: `codex mcp add readanydoc --env ANTHROPIC_API_KEY=your-key -- read
 
 In Gemini CLI: `gemini extensions install https://github.com/arpitpatel25/ReadAnyDoc`.
 
+In GitHub Copilot CLI: `copilot plugin marketplace add arpitpatel25/ReadAnyDoc`, then
+`copilot plugin install readanydoc-skills@readanydoc` (a skill, no server).
+
 One click, with [uv](https://docs.astral.sh/uv/) installed (put your Anthropic key where it says `your-key`; VS Code asks for it):
 
 [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=readanydoc&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJyZWFkYW55ZG9jW2VuZ2luZV0iLCJyZWFkYW55ZG9jIiwibWNwIl0sImVudiI6eyJBTlRIUk9QSUNfQVBJX0tFWSI6InlvdXIta2V5In19)

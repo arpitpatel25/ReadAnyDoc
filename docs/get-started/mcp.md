@@ -92,6 +92,28 @@ start downloads about 370 MB. A document may take up to 30 minutes.
 `gemini mcp list` should show `readanydoc` as connected. Checked with Gemini CLI 0.74.1 on 2 January 2027: install, connection and
 the key reaching the server. No model read a page in that check.
 
+## GitHub Copilot CLI
+
+Install the skills plugin. It has no MCP server: Copilot runs the `readanydoc` command line itself, and asks before it installs the
+Python package.
+
+```bash
+copilot plugin marketplace add arpitpatel25/ReadAnyDoc
+copilot plugin install readanydoc-skills@readanydoc
+```
+
+Start Copilot from a terminal where `ANTHROPIC_API_KEY` is set. Copilot drives the conversation, and the pages go to Claude on your
+Anthropic account. For the MCP server instead, run `pip install "readanydoc[engine]"` and then:
+
+```bash
+copilot mcp add readanydoc --env ANTHROPIC_API_KEY=your-key --timeout 1800000 -- readanydoc mcp
+```
+
+The timeout gives a document up to 30 minutes.
+
+Checked with Copilot CLI 1.0.129 on 2 January 2027: the plugin installs and Copilot lists its skill, and the server entry is saved.
+No document was read through Copilot in that check.
+
 ## Claude Desktop, Cursor, Windsurf and other clients
 
 One click for Cursor, VS Code and LM Studio. It needs [uv](https://docs.astral.sh/uv/). Each app shows the settings before it adds

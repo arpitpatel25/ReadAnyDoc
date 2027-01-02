@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "readanydoc-skills",
+  "version": "0.4.13",
+  "displayName": "ReadAnyDoc (skills)",
+  "description": "A skill for reading PDFs, scans, photos and Office files with the open-source readanydoc command line: Markdown with tables, or typed fields for a JSON Schema with the page and box most values came from. Runs on your computer; pages go to Anthropic's API with your own key.",
+  "author": {
+    "name": "Unmute",
+    "url": "https://readanydoc.com/"
+  },
+  "homepage": "https://readanydoc.com/docs/get-started/agents/",
+  "repository": "https://github.com/arpitpatel25/ReadAnyDoc",
+  "license": "Apache-2.0",
+  "keywords": [
+    "pdf",
+    "ocr",
+    "document-parsing",
+    "extraction",
+    "citations",
+    "skills"
+  ],
+  "privacyPolicyUrl": "https://readanydoc.com/docs/resources/privacy/",
+  "termsOfServiceUrl": "https://github.com/arpitpatel25/ReadAnyDoc/blob/main/LICENSE"
+}

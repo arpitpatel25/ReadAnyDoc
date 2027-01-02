@@ -50,5 +50,5 @@ The output is JSON: each value with its citations. `--review` also lists values 
 ## If it fails
 
 - "no such file": check the path with the user.
-- An authentication error: `ANTHROPIC_API_KEY` is missing from the environment Claude Code was started from.
+- An authentication error: `ANTHROPIC_API_KEY` is missing or wrong in the environment the coding agent was started from.
 - More: https://readanydoc.com/docs/get-started/quickstart/
