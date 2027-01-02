@@ -356,6 +356,12 @@ In Codex CLI: `codex mcp add readanydoc --env ANTHROPIC_API_KEY=your-key -- read
 
 In Gemini CLI: `gemini extensions install https://github.com/arpitpatel25/ReadAnyDoc`.
 
+One click, with [uv](https://docs.astral.sh/uv/) installed (put your Anthropic key where it says `your-key`; VS Code asks for it):
+
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=readanydoc&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJyZWFkYW55ZG9jW2VuZ2luZV0iLCJyZWFkYW55ZG9jIiwibWNwIl0sImVudiI6eyJBTlRIUk9QSUNfQVBJX0tFWSI6InlvdXIta2V5In19)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square)](https://insiders.vscode.dev/redirect/mcp/install?name=readanydoc&inputs=%5B%7B%22id%22%3A%22anthropic_key%22%2C%22type%22%3A%22promptString%22%2C%22description%22%3A%22Anthropic%20API%20key%22%2C%22password%22%3Atrue%7D%5D&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22readanydoc%5Bengine%5D%22%2C%22readanydoc%22%2C%22mcp%22%5D%2C%22env%22%3A%7B%22ANTHROPIC_API_KEY%22%3A%22%24%7Binput%3Aanthropic_key%7D%22%7D%7D)
+[![Add to LM Studio](https://files.lmstudio.ai/deeplink/mcp-install-light.svg)](https://lmstudio.ai/install-mcp?name=readanydoc&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJyZWFkYW55ZG9jW2VuZ2luZV0iLCJyZWFkYW55ZG9jIiwibWNwIl0sImVudiI6eyJBTlRIUk9QSUNfQVBJX0tFWSI6InlvdXIta2V5In19)
+
 Setup for Claude Desktop, Cursor and others: [MCP guide](https://readanydoc.com/docs/get-started/mcp/).
 
 ### LangChain and LlamaIndex

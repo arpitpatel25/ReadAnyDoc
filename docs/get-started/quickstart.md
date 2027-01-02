@@ -129,10 +129,10 @@ result = readanydoc.parse("report.pdf", options={"retrieval": {"filter_blocks": 
 ```
 
 `filter_blocks` changes the chunks (what you embed), not the block list: `result.blocks` still lists every block,
-and `result.markdown` joins all of them. To leave headers and footers out of the Markdown too, filter the blocks:
+and `result.markdown` joins all of them. To leave headers, footers and page numbers out of the Markdown too, filter the blocks:
 
 ```python
-text = "\n\n".join(b.content for b in result.blocks if b.type not in ("Header", "Footer") and b.content)
+text = "\n\n".join(b.content for b in result.blocks if b.type not in ("Header", "Footer", "Page Number") and b.content)
 ```
 
 See [Parse](../guides/parse.md) for every option.
