@@ -636,3 +636,5 @@ those values, grows it from live use, and scores any system by the bench's code 
   calls run four at a time after the pages are read; the difference is inside the run-to-run spread.
 - Not measured: figures the layout model misses (2 of 25 on the WHO guideline) keep their one-line note.
 
+
+- MCP server: `parse_document` and `extract_fields` accept `https://` links as well as local paths. A link is downloaded to a temporary folder (deleted after the call) with the server's URL checks: private and loopback hosts refused (`READANYDOC_BLOCK_PRIVATE_URLS`), the download timeout, and the upload size limit (`READANYDOC_MAX_UPLOAD_MB`). Reason: assistants often have a link, not a file. Redirects are followed one hop at a time (at most 5), and each target gets the same private-host check, so a public link cannot redirect into the private network. The server's own URL input (`readanydoc/api/inputs.py`) still follows redirects without re-checking; that is a separate change.
