@@ -28,7 +28,7 @@ citations on, text blocks also get word positions and tables get cell positions:
 
 ## In Extract
 
-Citations are on by default in the library. Every leaf value of your schema maps to its sources:
+Citations are on by default in the library. Values are keyed by their path in your schema:
 
 ```python
 out = readanydoc.extract("invoice.pdf", schema=Invoice)
@@ -41,7 +41,8 @@ Rules ReadAnyDoc follows:
 - The cited text is the text that matched the value, including punctuation the value itself carries ("Inc.").
 - One box per printed word; a value spread over several words gets the boxes that hold it.
 - A value whose source block does not contain it gets a block-level citation marked `low`.
-- A value with no source that can be located gets an empty list. ReadAnyDoc never invents a position.
+- A value with no source that can be located has no entry in `out.citations` (over HTTP: an empty `citations` list).
+  ReadAnyDoc never invents a position. To list those values, [walk the data](../use-cases/check-extracted-numbers.md#4-does-the-value-have-a-source-box).
 
 ## Confidence
 

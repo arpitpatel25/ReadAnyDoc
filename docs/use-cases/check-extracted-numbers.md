@@ -91,16 +91,26 @@ that matter (totals, balances), not on every line.
 
 ## 4. Does the value have a source box?
 
-The strongest evidence is a place on the page. An extractor that returns a citation with every value lets you
-reject values that have none. [ReadAnyDoc](https://github.com/arpitpatel25/ReadAnyDoc) (open source, Apache-2.0)
-does this for every field of your schema, on scans as well as digital PDFs:
+The strongest evidence is a place on the page. An extractor that returns citations lets you stop at the values that
+have none. [ReadAnyDoc](https://github.com/arpitpatel25/ReadAnyDoc) (open source, Apache-2.0) finds the source of
+most values (70% to 100% of them, by document type), on scans as well as digital PDFs. A value it cannot place has
+**no entry** in `out.citations`, so start from the data, not from the citations, or you will never see it:
 
 ```python
 import readanydoc
 
 out = readanydoc.extract("statement.pdf", schema=Statement, array_extract=True)
 
-for path, cites in out.citations.items():
+def filled(value, path=""):
+    """The path of every field that has a value, written the way out.citations writes it."""
+    if isinstance(value, dict):
+        return [p for k, v in value.items() for p in filled(v, f"{path}.{k}" if path else k)]
+    if isinstance(value, list):
+        return [p for i, v in enumerate(value) for p in filled(v, f"{path}[{i}]")]
+    return [] if value is None or value == "" else [path]
+
+for path in filled(out.data.model_dump(by_alias=True)):
+    cites = out.citations.get(path)
     if not cites:
         print("no source found:", path)             # never an invented position
     elif any(c.confidence == "low" for c in cites):

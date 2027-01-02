@@ -105,10 +105,20 @@ def check_invoice(inv, cents=0.01):
         problems.append("subtotal + tax != total")
     return problems
 
+def filled(value, path=""):
+    """The path of every field that has a value, written the way out.citations writes it."""
+    if isinstance(value, dict):
+        return [p for k, v in value.items() for p in filled(v, f"{path}.{k}" if path else k)]
+    if isinstance(value, list):
+        return [p for i, v in enumerate(value) for p in filled(v, f"{path}[{i}]")]
+    return [] if value is None or value == "" else [path]
+
 needs_review = check_invoice(out.data) or out.warnings or [
-    path for path, cites in out.citations.items()
-    if not cites or any(c.confidence == "low" for c in cites)]
+    path for path in filled(out.data.model_dump(by_alias=True))
+    if not out.citations.get(path) or any(c.confidence == "low" for c in out.citations[path])]
 ```
+
+A value whose source was not found has no entry in `out.citations`, so the check walks the data instead.
 
 Save automatically when `needs_review` is empty; send the rest to a person with the source highlighted.
 More checks: [how to check extracted numbers](check-extracted-numbers.md).
