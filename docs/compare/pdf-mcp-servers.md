@@ -6,7 +6,7 @@ description: Which MCP server to use for parsing PDFs in Claude, Cursor and othe
 # MCP servers for parsing PDFs
 
 **Most PDF MCP servers hand your assistant text. Only one hands it proof.**
-ReadAnyDoc's MCP server returns every extracted value with the page, the box and a confidence, so the assistant can
+ReadAnyDoc's MCP server returns most extracted values with the page, the box and a confidence, so the assistant can
 show where an answer came from. The others convert the file to Markdown or JSON and stop there.
 
 That matters for invoices, contracts and filings. For "read this PDF and summarise it", the free local servers below
@@ -29,7 +29,7 @@ are enough and cost nothing per page. Last checked: 1 December 2026, from each p
 - **Scans, photos, handwriting, dense tables**: ReadAnyDoc (a vision model reads the page; 85.4 on olmOCR-bench,
   measured) or Docling MCP if nothing may leave the machine.
 - **"Pull these fields out and show me where each one is"**: ReadAnyDoc. `extract_fields` takes a JSON Schema and
-  returns each value with its citation and a warning when something was not found.
+  returns the values, most with a citation, and a warning when something was not found.
 - **Ask questions across a folder of PDFs**: pdf-mcp, or LlamaCloud MCP if your documents already live there.
 
 ## Install lines

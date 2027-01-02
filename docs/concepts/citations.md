@@ -1,6 +1,6 @@
 # Citations and confidence
 
-Every value ReadAnyDoc returns can say where it came from: the page, a box on that page, and the exact text that
+Most values ReadAnyDoc returns say where they came from: the page, a box on that page, and the exact text that
 was read there. This is what lets a person check an extracted value in one click.
 
 ## In Parse

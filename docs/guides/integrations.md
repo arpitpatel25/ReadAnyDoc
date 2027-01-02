@@ -62,6 +62,19 @@ ReadAnyDoc with the engine. A list of files works too: `ReadAnyDocLoader(["a.pdf
 also inside the main package as `readanydoc.integrations.langchain.ReadAnyDocLoader`
 (`pip install "readanydoc[engine,langchain]"`).
 
+Reading only some pages, in LangChain, LlamaIndex or Haystack: with `pages=[3, 4]` the `page` in the metadata counts
+within the pages you asked for, so page 3 of the file says `page: 1`. Put the file's own number back before you cite it,
+and stop when nothing was read:
+
+```python
+pages = [3, 4]
+docs = ReadAnyDocLoader("report.pdf", pages=pages).load()
+if not docs:
+    raise RuntimeError("nothing was read: check the model key")   # a scan with a wrong key gives an empty list
+for doc in docs:
+    doc.metadata["page"] = pages[doc.metadata["page"] - 1]         # 3 and 4, as in the file
+```
+
 ### Page numbers and a box for every block
 
 ```python

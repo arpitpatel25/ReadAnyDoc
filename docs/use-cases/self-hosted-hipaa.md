@@ -100,7 +100,7 @@ configure.
 | Stored documents (server) | uploads expire after 24 hours, results after 12 by default; `DELETE /job/{id}` removes them at once |
 | Network fetches | URL inputs that resolve to private addresses are refused by default |
 | Access | set `READANYDOC_API_KEY` before the server is reachable by anyone else |
-| Evidence for review | every extracted value can carry a citation box, so a reviewer checks the source instead of re-reading the record |
+| Evidence for review | most extracted values carry a citation box, so a reviewer checks the source instead of re-reading the record |
 
 Details: [security](../deploy/security.md), [configuration](../deploy/configuration.md).
 

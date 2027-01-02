@@ -16,7 +16,7 @@ Last checked: 4 December 2026 (Box Extract and LiteParse added 5 December). "Per
 
 | Tool | Kind | Box for an extracted field | Confidence per field | Source |
 |---|---|---|---|---|
-| **ReadAnyDoc** | open source (Apache-2.0), your own model key | yes: page and box for every value, plus the words read | tier (`high` / `low`) and a measured score | measured by us |
+| **ReadAnyDoc** | open source (Apache-2.0), your own model key | yes: page and box for most values (70% to 100% by document type), plus the words read | tier (`high` / `low`) and a measured score | measured by us |
 | **Reducto** Extract | hosted API | yes: a box for 100% of values in our run | not checked | measured by us |
 | **Extend** | hosted platform | yes: citations with page number and polygon points, in page points | yes, per-field confidence scores | per its docs |
 | **LlamaExtract** | hosted API | yes when `cite_sources` is on; `advanced_citations` gives "more precise citation bounding boxes" | yes when `confidence_scores` is on | per its docs |

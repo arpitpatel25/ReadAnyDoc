@@ -22,7 +22,7 @@ benchmarks**, so this page does not rank accuracy. Last checked: 2 December 2026
 | Tool | Kind | Licence | Parse, per page | Fields in your schema, per page | Citations for values | Runs on your machines |
 |---|---|---|---|---|---|---|
 | Extend | hosted platform | closed | $0.002 Light, $0.010 Performance | $0.007 Light, $0.030 Performance, plus parsing | yes | Enterprise plan only (BYOC in your VPC, or hybrid) |
-| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005 (model usage) | no extra fee; a 20-invoice test cost $0.0045 a document | yes, a word-level box for every value | yes |
+| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005 (model usage) | no extra fee; a 20-invoice test cost $0.0045 a document | yes, a word-level box for most values | yes |
 | Reducto | hosted API | closed | $0.010 (r-1); $0.001 (r-1 mini) | $0.020 Extract, $0.040 Deep Extract | yes | enterprise plan |
 | Unsiloed AI | hosted API | closed | $0.005 Fast, $0.015 Agentic Lite, $0.040 Agentic Pro | $0.040 Agentic Lite, $0.100 Agentic Pro | see its docs | Enterprise plan |
 | LlamaParse | hosted API | closed service | $0.0015-0.0375 by tier | LlamaExtract, a separate product | see its docs | enterprise |
@@ -47,8 +47,8 @@ List prices, no volume discount. Every hosted vendor here sells commitments that
 
 ## 1. ReadAnyDoc: best open-source alternative
 
-One install, your own model key, and extraction is not a second fee. Every extracted value comes back with the page
-and box it was read from.
+One install, your own model key, and extraction is not a second fee. Most extracted values come back with the page
+and box they were read from.
 
 | Benchmark | ReadAnyDoc | Reducto |
 |---|---|---|

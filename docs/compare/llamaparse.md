@@ -21,7 +21,7 @@ LlamaParse on our benchmarks**, so there is no accuracy table here. Reducto publ
 | Licence | Apache-2.0 | closed service; LlamaIndex also publishes LiteParse, an open-source local parser (Apache-2.0) |
 | Parse price per page | about $0.003-0.005 ($0.001-0.002 in `model-only` mode) | Fast $0.0015, Cost-effective $0.0045, Agentic $0.015, Agentic Plus $0.0375 (pay-as-you-go, $1.50 per 1,000 credits) |
 | Layout positions | included | +3 credits a page ($0.0045) |
-| Extraction into your schema | included, with a citation box for every value | LlamaExtract, billed in credits on top |
+| Extraction into your schema | included, with a citation box for most values | LlamaExtract, billed in credits on top |
 | Free allowance | unlimited: it is your software | 10,000 credits a month (1,000 Agentic pages) |
 | Where documents go | your model account, or a model you host | LlamaIndex's cloud (US or Europe) |
 | Works with LlamaIndex | yes, [a reader is included](../guides/integrations.md) | yes, natively |
@@ -54,7 +54,7 @@ LlamaParse's Pro plan ($500 a month, 400,000 credits, then $1.25 per 1,000) lowe
 
 - **Agentic-quality reading at a third of the price**, on your own Anthropic, OpenAI or self-hosted model account.
 - **Open source.** Read the code, change it, run it in your own network.
-- **Citations for every extracted value**, word-level, included.
+- **Citations for most extracted values**, word-level, included.
 - **Published, repeatable benchmark results** against Reducto.
 
 ## Switching from LlamaParse

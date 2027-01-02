@@ -1,9 +1,9 @@
 ---
-title: "Proof: an insurance claim form, every value boxed"
+title: "Proof: an insurance claim form, values boxed on the page"
 description: ReadAnyDoc read a filled SF-95 claim for damage and injury into 10 typed values, all right, 9 with a box on the page. 1 cent and 57 seconds.
 ---
 
-# A claim for damage and injury, every value boxed
+# A claim for damage and injury, values boxed on the page
 
 **10 of 10 values right, 9 of them with a box on the page, for $0.010 and 57 seconds.**
 
@@ -12,7 +12,7 @@ test data (a car hit by a delivery truck): [sf95_claim.pdf](../assets/proof/sf95
 image, like a scan. Commercial carriers use their own (often ACORD) forms; the reading problem is the same: typed values
 in boxes, amounts, dates and a free-text account of what happened. Every value was checked by hand against the form.
 
-![SF-95 claim form with the citation box of every extracted value](../assets/proof/sf95-citations.jpg)
+![SF-95 claim form with the citation boxes ReadAnyDoc returned](../assets/proof/sf95-citations.jpg)
 
 Green boxes are citations returned with `high` confidence; amber dashed boxes are `low`. Output from ReadAnyDoc 0.4.9
 (the current release has the same code), engine mode, Claude Haiku 5.5, unedited:

@@ -25,7 +25,7 @@ score is public in [`results/`](https://github.com/arpitpatel25/ReadAnyDoc/tree/
 | Parse price per page | $0.003-0.005 ($0.001-0.002 in `model-only` mode) | $0.010 for r-1, the model measured here; Reducto also lists r-1 mini at $0.001, which we have not measured |
 | Extract price per page | the same model charges, no extra fee | $0.020 (list price) |
 | Seconds per page (median, pages with tables) | 20-50 (8 in `model-only` mode) | 4 |
-| Citation for every extracted value | yes, word-level boxes | yes |
+| Citations for extracted values | most values, word-level boxes | yes |
 | Reducto-compatible API | yes: keep the Reducto SDK, change one URL | - |
 | Hosted Studio UI | no | yes |
 | Support and SLA | community (GitHub) | commercial |

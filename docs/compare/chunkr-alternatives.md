@@ -33,7 +33,7 @@ last push was on 9 September 2026.
 |---|---|---|---|---|---|
 | Chunkr (open source) | server you run | AGPL-3.0 or commercial | your hardware and the LLM you configure | yes | see its docs |
 | Extend | hosted API | closed | $0.002-0.010 parse, $0.007-0.030 extract plus parsing (from [extend.ai/pricing](https://www.extend.ai/pricing), 2 Dec 2026; [vs Extend](extend.md)) | enterprise | yes |
-| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005, to your model provider | yes | yes, a word-level box for every value |
+| **ReadAnyDoc** | library, server, MCP | Apache-2.0 | about $0.003-0.005, to your model provider | yes | yes, a word-level box for most values |
 | Reducto | hosted API | closed | $0.010 (r-1); $0.001 (r-1 mini) | enterprise | yes |
 | LlamaParse | hosted API | closed service | $0.0015-0.0375 by tier | enterprise | LlamaExtract |
 | Docling | library | MIT | your hardware | yes | no (positions per element) |

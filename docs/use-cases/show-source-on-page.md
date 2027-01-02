@@ -1,6 +1,6 @@
 ---
 title: How to show where an extracted value came from on the page
-description: How to highlight the source of an extracted value on a PDF page (field-level citations, also called grounding or provenance): search the text layer with PyMuPDF, use OCR word boxes for scans, or get a box with every value from the extraction itself. Working Python for each.
+description: How to highlight the source of an extracted value on a PDF page (field-level citations, also called grounding or provenance): search the text layer with PyMuPDF, use OCR word boxes for scans, or get a box with most values from the extraction itself. Working Python for each.
 ---
 
 # How to show where an extracted value came from on the page
@@ -112,7 +112,7 @@ a place on a page.
 The model can quote the text it used, but it does not return coordinates. You still have to find that text on the
 page, which is ways 1 and 2 above.
 
-**Which tools return a box for every extracted field?**
+**Which tools return a box for extracted fields?**
 ReadAnyDoc (open source), Reducto, LlamaExtract and the cloud document services for their prebuilt fields. See
 [how they compare](../compare/index.md).
 
