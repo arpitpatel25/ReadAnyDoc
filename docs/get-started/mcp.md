@@ -30,6 +30,16 @@ The plugin adds the server and a skill that tells Claude when to use it. It need
 /plugin install readanydoc@readanydoc
 ```
 
+The first start downloads about 370 MB, which can take longer than Claude Code waits. Run this once in a terminal first; it ends
+with the help text:
+
+```bash
+uvx --from "readanydoc[engine,mcp] @ git+https://github.com/arpitpatel25/ReadAnyDoc@b266dcc6e95d1a404371d15c773ecc4974c48904" readanydoc --help
+```
+
+If you installed the plugin before 2 January 2027, remove it, run `/plugin marketplace update readanydoc` and install it again: the
+earlier one stopped with "Error executing tool" on PDFs.
+
 Or add only the server:
 
 ```bash
@@ -37,6 +47,16 @@ claude mcp add readanydoc -e ANTHROPIC_API_KEY=your-key -- readanydoc mcp
 ```
 
 ## Codex CLI
+
+The same plugin works in Codex. It needs [uv](https://docs.astral.sh/uv/) and `ANTHROPIC_API_KEY` in the environment you start
+Codex from; it passes the key on and gives a document up to 30 minutes:
+
+```bash
+codex plugin marketplace add arpitpatel25/ReadAnyDoc
+codex plugin add readanydoc@readanydoc
+```
+
+Or add only the server:
 
 ```bash
 pip install "readanydoc[engine]"
@@ -54,7 +74,8 @@ tool_timeout_sec = 1800                            # 30 minutes
 ```
 
 If Codex does not see your virtual environment, use the full path from `which readanydoc`. `codex mcp list` shows whether
-it is there. Checked with Codex CLI 0.180.0 on 27 December 2026.
+it is there. Checked with Codex CLI 0.180.0: the server on 27 December 2026, the plugin on 2 January 2027 (Codex started the server and
+read a PDF's own text through it; no model read a page in that check).
 
 ## Claude Desktop, Cursor, Windsurf and other clients
 
