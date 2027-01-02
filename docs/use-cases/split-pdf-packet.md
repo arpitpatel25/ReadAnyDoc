@@ -79,7 +79,7 @@ from pypdf import PdfReader, PdfWriter
 API = "http://localhost:8000"
 file_id = requests.post(f"{API}/upload", files={"file": open("packet.pdf", "rb")}).json()["file_id"]
 
-result = requests.post(f"{API}/split", json={
+response = requests.post(f"{API}/split", json={
     "input": file_id,
     "split_description": [
         {"name": "Application", "description": "The signed loan application form"},
@@ -88,10 +88,13 @@ result = requests.post(f"{API}/split", json={
         {"name": "Tax return", "description": "Federal tax returns", "partition_key": "tax year"},
         {"name": "ID", "description": "Driver's licence or passport"},
     ],
-}).json()["result"]
+})
+response.raise_for_status()                       # a wrong model key stops here
+result = response.json()["result"]
 
 reader = PdfReader("packet.pdf")
 review = []
+placed = set()                                   # pages that went into a file
 for section in result["splits"]:
     # one file per separate document when the section has several (two statements, two tax years)
     pieces = section.get("partitions") or [section]
@@ -101,14 +104,20 @@ for section in result["splits"]:
         out = PdfWriter()
         for p in piece["pages"]:                 # page numbers start at 1
             out.add_page(reader.pages[p - 1])
+            placed.add(p)
         name = section["name"] if piece is section else f'{section["name"]}_{piece["name"]}'
         name = name.replace("/", "-").replace(" ", "_")
         out.write(f"{name}.pdf")
         if piece.get("conf") == "low":
             review.append(name)
 
+left_out = sorted(set(range(1, len(reader.pages) + 1)) - placed)
 print("check by hand:", review)
+print("pages in no file:", left_out)
 ```
+
+A page that fits none of your descriptions is left out of every section, and the answer does not point it out. That is why
+the code counts the pages itself: anything in `left_out` needs a person, or one more entry in `split_description`.
 
 `partition_key` is what separates two documents of the same type: one file per account and month, one per tax
 year. Sections with `conf: "low"` are the ones to put in front of a person; a boundary that was moved by a rule

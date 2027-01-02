@@ -26,6 +26,7 @@ With Reducto's SDK: `client.split.run(input=..., split_description=[...])`.
 | `settings.table_cutoff` | `truncate` or `preserve` |
 
 The response lists each section with its pages and a confidence (`conf`). A section whose boundary was changed by a
-rule rather than by evidence is reported with low confidence.
+rule rather than by evidence is reported with low confidence. A page that fits none of the descriptions is in no section, so
+compare the pages you got back with the pages of the file.
 
 A full walk-through with code that writes one PDF per document: [Split a PDF packet](../use-cases/split-pdf-packet.md).
