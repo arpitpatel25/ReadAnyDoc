@@ -37,6 +37,10 @@ When the job completes or fails, ReadAnyDoc sends one `POST`:
 {"job_id": "a1b2...", "status": "Completed", "metadata": {"customer": "acme"}}
 ```
 
+`Completed` means the job ran, not that the model read every page. A parse with a missing or wrong key still completes, with the
+PDF's own text or with nothing for a scan, so read `warnings` in the result before you save it
+([how to check](../get-started/quickstart.md#check-that-the-model-actually-read-the-page)).
+
 Non-2xx answers are retried 3 times with backoff. `mode: "svix"` is accepted and sent to the default URL set with
 `POST /configure_webhook?url=...` or `READANYDOC_WEBHOOK_URL`.
 
