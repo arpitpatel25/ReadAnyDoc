@@ -91,7 +91,7 @@ What you get that the first two ways do not give you:
 - **The right occurrence.** The box is where the value was read, not every place the same text appears.
 - **Scans, photos and handwriting**, with the same code.
 - **A confidence per value**, so the reviewer looks at the `low` ones first.
-- **Honest gaps.** A value with no locatable source returns an empty list instead of a guessed box.
+- **Honest gaps.** A value with no locatable source has no entry in `out.citations` instead of a guessed box.
 
 On our tests the cited box contains the value 94.9% of the time on invoices and 85.5% on credit agreements
 (checked against the PDF's own words; full table in [Benchmarks](../resources/benchmarks.md)).
