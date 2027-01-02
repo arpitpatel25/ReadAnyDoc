@@ -47,7 +47,7 @@ import re
 from collections import Counter, defaultdict
 import pymupdf  # pip install pymupdf
 
-NUMBER = re.compile(r"^\(?-?\$?\d[\d,]*(\.\d+)?\)?%?$")
+NUMBER = re.compile(r"^\(?-?[$€£₹¥]?\d[\d,]*(\.\d+)?\)?%?$")      # add your currency if it is not here
 
 def rows_on_pages(pdf_path, min_numbers=2):
     """How many lines on each page (from 1) look like table rows: two or more numbers on one line."""
