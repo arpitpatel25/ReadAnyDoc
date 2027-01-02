@@ -60,6 +60,7 @@ readanydoc.parse(
 - **持平**：表格（Reducto 自家表格基准 88.84 对 88.85）、表单、发票、页眉页脚。
 - **落后**：速度（每页 20–50 秒，Reducto 约 4 秒）、公式、版面分析（OmniDocBench 版面约差 1 分）。
 - **第三方综合榜**：ParseBench 2 总分 85.05（Reducto 旧版 85.43，r-1 88.30）；WholeDoc Bench（由其维护者运行，已上其公开榜单）55.6（Reducto r-1 59.9，LlamaParse 56.5），失分主要在条形码、图表和字体样式，这些 ReadAnyDoc 目前不读取。
+- **OmniDocBench v1.6 总分**：ReadAnyDoc 0.4.9 为 92.85（全部 1,651 页；Claude Haiku 5.5，其中 42 页用 Claude Sonnet 5.5）。用官方评测镜像自行测得，尚未上榜；榜单上 DT-OCR 97.74、Gemini 3 Pro 92.91、MinerU pipeline 86.47、Mistral OCR 85.66（2027 年 1 月 1 日查看）。[方法与原始结果（英文）](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md#omnidocbench-overall-score)
 - **价格**：每页约 $0.003–0.005（Reducto 为 $0.010），按你自己的模型账号计费，没有平台费。
 
 完整对比：[ReadAnyDoc vs Reducto](https://readanydoc.com/docs/compare/reducto/)
