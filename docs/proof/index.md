@@ -1,6 +1,6 @@
 ---
-title: "Proof pages: real document types, every value boxed"
-description: One document per industry (lending, health, insurance, legal) read by ReadAnyDoc, with every extracted value checked by hand, its box on the page, the JSON, the cost and the seconds.
+title: "Proof pages: real document types, values boxed on the page"
+description: One document per industry (lending, health, insurance, legal) read by ReadAnyDoc, with every extracted value checked by hand, the boxes on the page, the JSON, the cost and the seconds.
 ---
 
 # Proof pages

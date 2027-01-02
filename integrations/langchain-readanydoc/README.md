@@ -56,6 +56,13 @@ and yields pages as each file finishes.
 The first Document of a file carries `warnings` in its metadata when ReadAnyDoc reported any, for example a page
 the model provider declined to read.
 
+Two things to know:
+
+- With `pages=[3, 4]`, `page` in the metadata counts within the pages you asked for: page 3 of the file is `page: 1`.
+  For the number in the file, use `pages[doc.metadata["page"] - 1]`.
+- A scan that could not be read, for example because the key is missing or wrong, gives no Documents and raises no
+  error. Check for an empty list before you index.
+
 ## What to expect
 
 Measured on public benchmarks with Claude Haiku 5.5, against Reducto's hosted API on the same pages:
@@ -68,7 +75,7 @@ It is slower: 20-50 seconds a page against about 4, although the pages of one do
 is about $0.003-0.005 a page on your own model account. Every score, including the ones it loses, is in
 [BENCHMARKS.md](https://github.com/arpitpatel25/ReadAnyDoc/blob/main/BENCHMARKS.md).
 
-Typed extraction with a citation box for every value is not part of the loader. For that, call
+Typed extraction with citation boxes is not part of the loader. For that, call
 [`readanydoc.extract`](https://readanydoc.com/docs/guides/extract/).
 
 ## Links

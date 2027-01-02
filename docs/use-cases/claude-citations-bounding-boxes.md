@@ -1,6 +1,6 @@
 ---
 title: Claude citations give you the page, not the box. How to get bounding boxes for extracted fields
-description: Claude's citations return a page number and the quoted text for PDFs, not coordinates, and they do not work on scans or together with structured outputs. A tested Python function that turns a Claude citation into a bounding box, what to do for scanned pages, and how to get a box with every extracted field.
+description: Claude's citations return a page number and the quoted text for PDFs, not coordinates, and they do not work on scans or together with structured outputs. A tested Python function that turns a Claude citation into a bounding box, what to do for scanned pages, and how to get a box with most extracted fields.
 ---
 
 # Claude citations give you the page, not the box
@@ -73,7 +73,7 @@ and Google all return them), then match the value against the words. See
 ## 3. Get the box with the value, with a schema
 
 [ReadAnyDoc](https://github.com/arpitpatel25/ReadAnyDoc) (open source, Apache-2.0) runs on your own Claude key and
-returns a typed result and a box for every field in one call, scans included:
+returns a typed result and a box for most fields in one call, scans included:
 
 ```bash
 pip install "readanydoc[engine]"

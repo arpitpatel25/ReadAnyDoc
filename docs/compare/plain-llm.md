@@ -23,7 +23,7 @@ ReadAnyDoc exists for what the model alone does not return. Last checked: 1 Dece
 | Layout: block type right (OmniDocBench) | 55.6% | 83.4% | **84.6%** |
 | Forms: question paired with its answer (FUNSD) | 71.6% | 77.4% | **78.6%** |
 | Invoices: values found (20) | 99.8% | 99.8% | 99.8% |
-| Citations back to the page | none | word-level box for every value | yes |
+| Citations back to the page | none | word-level box for most values | yes |
 | Price per page | $0.001-0.002 | $0.003-0.005 | $0.010 |
 | Seconds per page (median) | 8-28 | 20-50 | 4-6 |
 

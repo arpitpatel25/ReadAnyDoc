@@ -1,9 +1,9 @@
 ---
-title: "Proof: a CMS-1500 health claim form, every value boxed"
+title: "Proof: a CMS-1500 health claim form, values boxed on the page"
 description: ReadAnyDoc read a filled CMS-1500 claim form into 26 typed values; 25 were right, each with a box on the page. 2 cents and 127 seconds. The one miss is shown.
 ---
 
-# A CMS-1500 claim form, every value boxed
+# A CMS-1500 claim form, values boxed on the page
 
 **25 of 26 values right, 21 of them with a box on the page, for $0.023 and 127 seconds.** The one miss (the billing
 provider's NPI, box 33a) is shown below, not hidden.
@@ -12,7 +12,7 @@ The document is the official CMS-1500 (02/12) health insurance claim form, fille
 (no real patient): [cms1500_claim.pdf](../assets/proof/cms1500_claim.pdf). It is saved as a page image, like a scan, so
 there is no text layer to copy from. Every value was checked by hand against the form before this page went up.
 
-![CMS-1500 claim form with the citation box of every extracted value](../assets/proof/cms1500-citations.jpg)
+![CMS-1500 claim form with the citation boxes ReadAnyDoc returned](../assets/proof/cms1500-citations.jpg)
 
 Green boxes are citations ReadAnyDoc returned with `high` confidence; amber dashed boxes are `low`. Output from
 ReadAnyDoc 0.4.9 (the current release has the same code), engine mode, Claude Haiku 5.5, unedited:

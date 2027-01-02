@@ -28,7 +28,7 @@ accuracy numbers below are Unsiloed's claims, not our measurements.
 | olmOCR-bench, as published by each | 85.4, measured by us, per-page results public | 88.0, reported by Unsiloed |
 | Can you check the number | yes: [scripts and per-document results](https://github.com/arpitpatel25/ReadAnyDoc/tree/main/results) are in the repository | the benchmark is public; the system is closed |
 | Charts and spreadsheets | chart data extraction as an option (`enhance.advanced_chart_agent`), spreadsheets read natively; neither measured on a public benchmark yet | its own chart and spreadsheet benchmarks, where it reports large leads |
-| Citations | word-level boxes for every extracted value | word-level boxes on every parse |
+| Citations | word-level boxes for most extracted values | word-level boxes on every parse |
 | Reducto-compatible API | yes | no |
 | Seconds per page | 20-50 (8 in `model-only` mode) | not published |
 

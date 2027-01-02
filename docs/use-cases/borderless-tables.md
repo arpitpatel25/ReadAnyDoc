@@ -67,7 +67,7 @@ something that looks at the page the way a person does.
 
 A vision model sees the alignment, the wrapped cell and the spanning header as one picture, and it works on scans.
 [ReadAnyDoc](https://github.com/arpitpatel25/ReadAnyDoc) (open source, Apache-2.0) reads each table that way and
-returns it as HTML or Markdown, or as rows in your own schema with the page and box of every value:
+returns it as HTML or Markdown, or as rows in your own schema with the page and box of most values:
 
 ```python
 import readanydoc   # pip install "readanydoc[engine]", needs a model key

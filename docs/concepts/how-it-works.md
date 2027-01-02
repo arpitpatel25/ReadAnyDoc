@@ -1,7 +1,7 @@
 # How it works
 
 Every page goes through the same sequence of stages (`readanydoc/pipeline/`). The model does the reading;
-ReadAnyDoc does what a model alone does not: it checks the work, finds where every value sits, and returns it in
+ReadAnyDoc does what a model alone does not: it checks the work, finds where most values sit, and returns it in
 the shape you asked for.
 
 | Stage | What happens | Model calls |

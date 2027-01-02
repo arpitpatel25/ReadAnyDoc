@@ -22,7 +22,7 @@ Unstructured on our benchmarks.**
 | Hosted price per page | none: you pay your model provider about $0.003-0.005 | Fast $0.002, Balanced $0.010, Best $0.015, Hi-Res $0.020, VLM $0.030 |
 | Reads pages with | a vision model you choose, plus local layout and OCR | local models and OCR in the library; vision models on the platform |
 | Output | typed blocks, tables, Markdown, form fields | elements with metadata, built for chunking |
-| Extraction into your schema with citations | yes, word-level box for every value | not the library's job (it partitions and chunks) |
+| Extraction into your schema with citations | yes, word-level box for most values | not the library's job (it partitions and chunks) |
 | Connectors (S3, SharePoint, vector stores) | no | yes, many: this is its strength |
 | Reducto-compatible API | yes | no |
 | Accuracy on public benchmarks | olmOCR-bench 85.4, OmniDocBench text error 0.050 (measured by us) | not run by us |

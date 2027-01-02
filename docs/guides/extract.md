@@ -1,7 +1,7 @@
 # Extract
 
 Extract fills in a schema you define: a pydantic class or a JSON Schema. You get your own type back, with a citation
-for every value.
+for most values.
 
 ## Python
 

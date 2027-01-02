@@ -58,6 +58,9 @@ pipe.run({"converter": {"sources": ["q3-report.pdf", "contract.docx", "scan.jpg"
 `run(sources, meta=None)`: `meta` is one dict added to every Document, or a list with one dict per source.
 A file that cannot be read is logged and skipped.
 
+With `pages=[3, 4]`, `page` in `meta` counts within the pages you asked for, so page 3 of the file is `page: 1`.
+A scan the model could not read, for example because of a missing or wrong key, gives no Documents and raises no error.
+
 ## Links
 
 Docs: https://readanydoc.com/docs/guides/integrations/ · Source and issues: https://github.com/arpitpatel25/ReadAnyDoc

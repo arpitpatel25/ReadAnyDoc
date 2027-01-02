@@ -1,6 +1,6 @@
 ---
 title: Claude Haiku vs Reducto for document parsing, measured
-description: Claude Haiku vs Reducto on the same pages. Plain Claude Haiku scores 82.2 on olmOCR-bench against Reducto's 80.9 at about a fifth of the price, and loses on layout (55.6% vs 84.6%), forms, citations and speed. ReadAnyDoc, open source, puts an engine around the same Haiku and scores 85.4 with layout 83.4% and a box for every value.
+description: Claude Haiku vs Reducto on the same pages. Plain Claude Haiku scores 82.2 on olmOCR-bench against Reducto's 80.9 at about a fifth of the price, and loses on layout (55.6% vs 84.6%), forms, citations and speed. ReadAnyDoc, open source, puts an engine around the same Haiku and scores 85.4 with layout 83.4% and a box for most values.
 ---
 
 # Claude Haiku vs Reducto for document parsing
@@ -31,7 +31,7 @@ Last checked: 1 December 2026.
 | Layout: block type right (OmniDocBench) | 55.6% | **84.6%** | 83.4% |
 | Forms: question paired with its answer (FUNSD) | 71.6% | **78.6%** | 77.4% |
 | Invoices: values found (20) | 99.8% | 99.8% | 99.8% |
-| Citations back to the page | none | yes | word-level box for every value |
+| Citations back to the page | none | yes | word-level box for most values |
 | Price per page | **$0.001-0.002** | $0.010 | $0.003-0.005 |
 | Seconds per page (median) | 8-28 | **4-6** | 20-50 |
 
