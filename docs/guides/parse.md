@@ -28,7 +28,7 @@ result = readanydoc.parse(
 | `result.markdown` | the whole document as Markdown |
 | `result.pages` | number of pages parsed |
 | `result.usage` | `calls`, `input_tokens`, `output_tokens`, `cost_usd`, `seconds`, `by_model` |
-| `result.warnings` | one line per problem: a page the provider would not return, a missing layout model, a failed check |
+| `result.warnings` | one line per problem: a page the provider would not return, a missing layout model, a failed check. Pages are counted from 0 here: `page 0` is the first page parsed |
 | `result.raw` | the full Reducto-shaped response |
 
 Bytes work too: `readanydoc.parse(data, filename="scan.png")`.

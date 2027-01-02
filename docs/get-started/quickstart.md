@@ -253,6 +253,8 @@ read: page 0: empty read
 
 On a PDF that has its own text, you get `read: page 0: anthropic_api:claude-haiku-5-5 unusable; PDF text layer used instead` instead of the empty read.
 
+Warnings count pages from 0, boxes from 1: `page 0` in a warning is the page whose boxes say `page=1`. With `pages=[3, 4]` both count within the pages you asked for, so `page 0` is page 3 of the file.
+
 The warning mentions a `claude_cli` and a `cached` reader. Both are development-only readers. With the default settings the library never switches to them on its own, and it does not use a Claude command-line tool installed on your machine; they run only if you set `READANYDOC_READER` to one of them yourself. Set the key instead, or point `READANYDOC_READER` at another model ([configuration](../deploy/configuration.md)).
 
 The key is read from the `ANTHROPIC_API_KEY` environment variable; `parse()` has no `api_key=` argument.
