@@ -2139,7 +2139,28 @@ result = litellm.ocr(
 print(result.pages[0].markdown)
 ```
 
-LiteLLM does not know the price, so it counts these reads as free. They are not: about $0.003-0.005 a page.
+**LiteLLM's proxy server:** put the same address in its `config.yaml`, with your `ADAPTER_KEY` in `READANYDOC_ADAPTER_KEY`:
+
+```yaml
+model_list:
+  - model_name: readanydoc
+    litellm_params:
+      model: mistral/mistral-ocr-latest
+      api_base: http://127.0.0.1:8006/v1
+      api_key: os.environ/READANYDOC_ADAPTER_KEY
+      timeout: 3600
+    model_info:
+      mode: ocr
+```
+
+Then anyone with a key for your proxy can send it a file:
+
+```bash
+curl http://localhost:4000/v1/ocr -H "Authorization: Bearer $LITELLM_KEY" -F model=readanydoc -F "file=@scan.pdf"
+```
+
+LiteLLM does not know the price, so it counts these reads as free, and a LiteLLM budget will not stop them. They are not free:
+about $0.003-0.005 a page.
 
 **Mistral's Python client:** `Mistral(api_key="choose-a-secret", server_url="http://127.0.0.1:8006")`, without `/v1`. Then
 `files.upload`, `files.get_signed_url` and `ocr.process` work as usual, with `pages` too.
@@ -2211,6 +2232,11 @@ file as a base64 data URL. Two things to know first:
 URL. Make this the only Mistral connection: chat cannot use this address, and with a second connection some of your files could go
 to Mistral. OmniRoute waits 10 minutes for a provider by default; set `FETCH_TIMEOUT_MS` higher for long files.
 
+**PraisonAI** ([MervinPraison/PraisonAI](https://github.com/MervinPraison/PraisonAI), AI agents): give its `OCRAgent` the
+address and key. In Python, `OCRAgent(llm="mistral/mistral-ocr-latest", base_url="http://127.0.0.1:8006/v1",
+api_key="choose-a-secret")`, then call `read` or `extract` with the file as a base64 data URL; a file path does not work there. In
+TypeScript, pass `baseUrl` and `apiKey` instead, and a file path works.
+
 **RAGFlow** can use it too, for page ranges: see [its section](#ragflow).
 
 **LibreChat** has [its own section](#librechat).
@@ -2231,7 +2257,8 @@ Word file, chosen pages, a damaged file, a scan without a model key and a wrong 
 on 2 January 2027 with a prepared page result, an image without a model key and a wrong key. Sparrow's own Mistral code was checked
 with prepared page results. Bifrost's core 1.22.0 was run against the adapter on 2 January 2027: a text PDF, one chosen page, a
 Word file, a damaged file, a scan without a model key, a web address and a wrong key. OmniRoute 3.8.57's own OCR code passed the
-same checks that day. The whole Open WebUI, AutoRAG, Sparrow, Bifrost and OmniRoute apps were not run.
+same checks that day. LiteLLM 1.116.0's proxy server was run too, and PraisonAI's `OCRAgent` (Python 1.14.0, and the TypeScript code of
+4.14.0), with a text PDF, one chosen page, a scan without a model key and a wrong key. The whole Open WebUI, AutoRAG, Sparrow, Bifrost and OmniRoute apps were not run.
 
 ## PuffinParse
 
