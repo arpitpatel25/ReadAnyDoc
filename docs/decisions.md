@@ -184,6 +184,8 @@ nothing else got worse; extraction requests were held identical (replayed) so on
   the pipeline builds.
 - OpenAI models have their own adapter (`openai:`, `max_completion_tokens`, `reasoning_effort`); any other
   OpenAI-compatible server uses `openai_compatible:<model>@<url>`. Only Haiku 5.5 is benchmarked, and the docs say so.
+- The optional `infron:<model>` reader and extraction model share a fixed gateway and a dedicated key. A job
+  can use Infron for one stage without redirecting other OpenAI requests.
 - A Python library (`readanydoc.parse`, `readanydoc.extract`) runs the pipeline in-process; the server is optional.
   `extract` accepts a pydantic class and returns an instance of it: most users want typed values, not a server.
 - One `engine` extra (onnxruntime, numpy, rapidocr) instead of separate layout/ocr/bench extras: users choose a mode,

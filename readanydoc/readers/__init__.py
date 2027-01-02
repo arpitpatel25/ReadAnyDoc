@@ -3,6 +3,7 @@
     anthropic_api:claude-haiku-5-5#high       Anthropic Messages API (``#effort`` optional)
     anthropic_batch:claude-haiku-5-5#high     the same requests through the Message Batches API (half price)
     openai:<model>                            OpenAI API (OPENAI_API_KEY)
+    infron:<model>                            Infron Chat Completions (INFRON_API_KEY)
     openai_compatible:<model>@<base_url>      any OpenAI-compatible endpoint, e.g. a self-hosted vLLM server
     claude_cli:haiku | cached:<system>        development only: Claude Code CLI, saved outputs
 
@@ -90,6 +91,15 @@ def _openai_compatible(arg: str, options: Optional[dict] = None) -> Reader:
     model, _, base = arg.partition("@")
     kwargs = {"base_url": base} if base else {}
     return OpenAICompatibleReader(model, extra_body=options, **kwargs)
+
+
+@register_reader("infron")
+def _infron(arg: str, options: Optional[dict] = None) -> Reader:
+    from ..modelspec import INFRON_BASE_URL, infron_model_id
+    from .openai_compatible import OpenAICompatibleReader
+    return OpenAICompatibleReader(infron_model_id(arg), base_url=INFRON_BASE_URL,
+                                  api_key_env="INFRON_API_KEY", require_api_key=True, temperature=None,
+                                  extra_body=options, name_prefix="infron")
 
 
 @register_reader("openai")
