@@ -8,7 +8,7 @@ It adds two tools that work on files on your computer:
 | Tool | What it returns |
 |---|---|
 | `parse_document(path, mode?, pages?)` | the document as Markdown (tables as HTML), page count, warnings, cost |
-| `extract_fields(path, schema, instructions?, array_extract?, mode?)` | values for a JSON Schema, each with citations (text, page box, confidence), warnings, cost |
+| `extract_fields(path, schema, instructions?, array_extract?, mode?)` | values for a JSON Schema, most with citations (text, page box, confidence), warnings, cost |
 
 ## Install
 
@@ -146,6 +146,24 @@ virtual environment).
 
 Ask the assistant, for example: *"Extract the invoice number, date and total from ~/Downloads/invoice.pdf with
 citations"* or *"Parse ~/Documents/report.pdf and summarise the tables on page 3"*.
+
+## When it says "Error executing tool"
+
+That is all the assistant gets to see, whatever went wrong. The reason is in the client's log for the server, or run the same
+file in a terminal with the same key; the last line names it:
+
+```bash
+uvx --from "readanydoc[engine,mcp]" readanydoc parse /full/path/to/file.pdf
+```
+
+| Last line | What to do |
+|---|---|
+| `FileNotFoundError` | give the assistant the full path, and check that the file is on this computer |
+| `Anthropic API error 401 ... invalid x-api-key` | fix the key in the client's settings and restart the client |
+| `cannot open PDF ... the file is damaged` | open the file in a viewer and save it again |
+
+`extract_fields` stops when the key is wrong. `parse_document` does not: it returns the PDF's own text, or nothing for a scan, and
+says so in `warnings`. So an empty answer for a scan usually means the key is wrong, not that the page is blank.
 
 ## Also listed in
 
