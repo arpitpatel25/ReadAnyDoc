@@ -27,7 +27,7 @@ Without uv: `pip install "readanydoc[engine]"` in a Python 3.12 or 3.13 environm
 
 ## Check it works
 
-- The server lists two tools: `parse_document(path, mode?, pages?)` and `extract_fields(path, schema, instructions?, array_extract?, mode?)`. Both read files from the local disk; they do not fetch URLs.
+- The server lists four tools. The two for documents are `parse_document(path, mode?, pages?)` and `extract_fields(path, schema, instructions?, array_extract?, mode?)`; `list_test_sets` and `run_test` run the public test sets. The first two read files from the local disk; they do not fetch URLs.
 - The first parse downloads the package and a layout model (about 160 MB) once.
 - A missing or wrong key does not raise an error: results come back weaker (text-layer fallback, empty scans). Check `warnings` in the result; a line containing `is not set` or `authentication_error` means the key is missing or wrong.
 

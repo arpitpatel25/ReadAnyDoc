@@ -77,6 +77,21 @@ If Codex does not see your virtual environment, use the full path from `which re
 it is there. Checked with Codex CLI 0.180.0: the server on 27 December 2026, the plugin on 2 January 2027 (Codex started the server and
 read a PDF's own text through it; no model read a page in that check).
 
+## Gemini CLI
+
+Install the extension. It needs [uv](https://docs.astral.sh/uv/):
+
+```bash
+gemini extensions install https://github.com/arpitpatel25/ReadAnyDoc
+```
+
+Gemini asks for your Anthropic key and keeps it in the system keychain. To use an `ANTHROPIC_API_KEY` from your environment
+instead, add `--skip-settings` to the command. Gemini drives the conversation, and the pages go to Claude on your Anthropic account. The first
+start downloads about 370 MB. A document may take up to 30 minutes.
+
+`gemini mcp list` should show `readanydoc` as connected. Checked with Gemini CLI 0.74.1 on 2 January 2027: install, connection and
+the key reaching the server. No model read a page in that check.
+
 ## Claude Desktop, Cursor, Windsurf and other clients
 
 Add this to the client's MCP configuration (`claude_desktop_config.json`, `.cursor/mcp.json`, ...). With [uv](https://docs.astral.sh/uv/) installed nothing else is needed; or `pip install "readanydoc[engine,mcp]"` and use

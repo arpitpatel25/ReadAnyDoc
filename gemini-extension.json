@@ -1,0 +1,21 @@
+{
+  "name": "readanydoc",
+  "version": "0.4.13",
+  "description": "Read PDFs, scans, photos and Office files as Markdown, and extract fields with the page and box for most values. Open source; pages go to Claude on your own Anthropic key.",
+  "mcpServers": {
+    "readanydoc": {
+      "command": "uvx",
+      "args": ["--from", "readanydoc[engine]", "readanydoc", "mcp"],
+      "env": {"ANTHROPIC_API_KEY": "$ANTHROPIC_API_KEY"},
+      "timeout": 1800000
+    }
+  },
+  "settings": [
+    {
+      "name": "Anthropic API key",
+      "description": "Pages are read by Claude Haiku 5.5 on your own Anthropic account (about $0.003-0.005 a page). Create a key at console.anthropic.com.",
+      "envVar": "ANTHROPIC_API_KEY",
+      "sensitive": true
+    }
+  ]
+}

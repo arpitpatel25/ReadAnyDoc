@@ -354,6 +354,8 @@ Gives the assistant two tools, `parse_document` and `extract_fields` (with citat
 In Codex CLI: `codex mcp add readanydoc --env ANTHROPIC_API_KEY=your-key -- readanydoc mcp`, plus a
 [longer tool time limit](https://readanydoc.com/docs/get-started/mcp/#codex-cli).
 
+In Gemini CLI: `gemini extensions install https://github.com/arpitpatel25/ReadAnyDoc`.
+
 Setup for Claude Desktop, Cursor and others: [MCP guide](https://readanydoc.com/docs/get-started/mcp/).
 
 ### LangChain and LlamaIndex
