@@ -80,8 +80,10 @@ from the row before it. When it does not, the second rule tells you *where*.
 ```python
 def reconcile(st, cents=0.01):
     """Problems found by the statement's own arithmetic. Empty list = safe to save."""
+    if st["opening_balance"] is None or st["closing_balance"] is None:
+        return ["opening or closing balance not read: nothing to check the rows against"]
     problems = []
-    tx = st["transactions"]
+    tx = st["transactions"]                          # oldest first
     total = st["opening_balance"] + sum(t["amount"] for t in tx)
     if abs(total - st["closing_balance"]) > cents:
         problems.append(f"transactions give {total:.2f}, closing balance says {st['closing_balance']:.2f} "
@@ -115,6 +117,8 @@ highlighted ([how to show the source on the page](show-source-on-page.md)).
 
 ## What this does not solve
 
+- **Statements that print the newest row first.** Call `st["transactions"].reverse()` before the check, or it flags
+  nearly every row.
 - **Statements with no running balance.** Only the opening-plus-transactions check applies; it tells you something
   is missing, not where.
 - **Speed.** ReadAnyDoc takes 20-50 seconds a page. A 40-page statement is a background job, not a page load.
