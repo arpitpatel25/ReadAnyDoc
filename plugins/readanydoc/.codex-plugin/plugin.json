@@ -1,0 +1,34 @@
+{
+  "name": "readanydoc",
+  "version": "0.4.13",
+  "description": "Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for most values. Open-source alternative to Reducto, on your own Anthropic key. Public benchmarks: 85.4 vs Reducto 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public).",
+  "author": {
+    "name": "Unmute"
+  },
+  "homepage": "https://readanydoc.com/",
+  "repository": "https://github.com/arpitpatel25/ReadAnyDoc",
+  "license": "Apache-2.0",
+  "keywords": [
+    "pdf",
+    "ocr",
+    "document-parsing",
+    "extraction",
+    "citations",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "ReadAnyDoc",
+    "shortDescription": "Read PDFs, scans and Office files, with citations",
+    "longDescription": "Parse PDFs, scans, photos and Office files into Markdown, and extract typed fields with a citation for most values. Open-source alternative to Reducto, on your own Anthropic key. Public benchmarks: 85.4 vs Reducto 80.9 on olmOCR-bench (1,403 pages, self-run, outputs public).",
+    "developerName": "Unmute",
+    "category": "Productivity",
+    "websiteURL": "https://readanydoc.com/",
+    "privacyPolicyURL": "https://readanydoc.com/docs/resources/privacy/",
+    "termsOfServiceURL": "https://github.com/arpitpatel25/ReadAnyDoc/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Extract the invoice number, date and total from invoice.pdf with citations"
+    ]
+  }
+}

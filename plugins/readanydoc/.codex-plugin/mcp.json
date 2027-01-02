@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "readanydoc": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "readanydoc[engine,mcp] @ git+https://github.com/arpitpatel25/ReadAnyDoc@b266dcc6e95d1a404371d15c773ecc4974c48904",
+        "readanydoc",
+        "mcp"
+      ],
+      "env_vars": [
+        "ANTHROPIC_API_KEY"
+      ],
+      "startup_timeout_sec": 300,
+      "tool_timeout_sec": 1800
+    }
+  }
+}
