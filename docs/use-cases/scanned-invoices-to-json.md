@@ -103,6 +103,8 @@ def check_invoice(inv, cents=0.01):
         problems.append(f"line items add to {lines:.2f}, subtotal says {inv.subtotal:.2f}")
     if None not in (inv.subtotal, inv.tax, inv.total) and abs(inv.subtotal + inv.tax - inv.total) > cents:
         problems.append("subtotal + tax != total")
+    if inv.total is None:
+        problems.append("total not read")            # the two checks above skip what was not read
     return problems
 
 def filled(value, path=""):
