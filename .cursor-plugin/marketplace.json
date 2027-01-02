@@ -1,0 +1,16 @@
+{
+  "name": "readanydoc",
+  "owner": {
+    "name": "Unmute"
+  },
+  "metadata": {
+    "description": "ReadAnyDoc for Cursor: read PDFs, scans and Office files, with the page and box most values came from."
+  },
+  "plugins": [
+    {
+      "name": "readanydoc-skills",
+      "source": "plugins/readanydoc-skills",
+      "description": "A skill for reading PDFs, scans, photos and Office files with the open-source readanydoc command line: Markdown with tables, or typed fields for a JSON Schema with the page and box most values came from."
+    }
+  ]
+}
