@@ -7,14 +7,15 @@ description: Use when the user wants to read, parse, convert or extract data fro
 
 ReadAnyDoc is an open-source (Apache-2.0) Python package with a command line. It reads each page with a vision
 model on the user's own Anthropic key, and returns Markdown, or values for a JSON Schema with a citation (page, box,
-text, confidence) for each one.
+text, confidence) for most of them.
 
 ## Set up once
 
 1. Check whether it is installed: `readanydoc --help`.
 2. If not, ask the user before installing, then install it into a virtual environment (Python 3.12 or 3.13):
    `pip install "readanydoc[engine]"` (about 370 MB; adds the small layout and OCR models that run on the CPU).
-   For a lighter install without them: `pip install readanydoc` and use `--mode model-only`.
+   For a lighter install without them: `pip install readanydoc` and add `--mode model-only` to every command
+   (PDFs and images fail without it). That install only parses; `extract` needs the first one.
 3. `ANTHROPIC_API_KEY` must be set in the environment. Never ask the user to paste the key into the chat; ask them
    to export it in their shell.
 

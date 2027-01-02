@@ -6,7 +6,7 @@
   "excludeFolders": ["docs/assets", "research", "results", "site", "tests"],
   "excludeFiles": ["CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md"],
   "rules": [
-    "Install with: pip install \"readanydoc[engine]\" (Python 3.12 or 3.13, not 3.14). Plain `pip install readanydoc` is model-only mode.",
+    "Install with: pip install \"readanydoc[engine]\" (Python 3.12 or 3.13, not 3.14). Plain `pip install readanydoc` has no local models: PDFs and images then need mode=\"model-only\" in every call, or they fail, and extract() needs the engine install.",
     "Set ANTHROPIC_API_KEY before parsing. A missing or wrong key does not raise: check result warnings for 'is not set', 'authentication_error', 'gave no usable output', 'text layer used instead' or 'empty read'.",
     "Parse with readanydoc.parse(path); extract fields with readanydoc.extract(path, schema=PydanticModel). Do not guess other function names.",
     "Do not use the claude_cli or cached readers in user code; they are for development only."

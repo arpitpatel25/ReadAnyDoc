@@ -51,7 +51,7 @@ Measured by us, results public: [method and per-page results](../resources/bench
 models with fixed field names. No compliance paperwork of its own: that comes from the model provider you pick.
 
 ```bash
-pip install readanydoc
+pip install "readanydoc[engine]"
 ```
 
 ## 2. Reducto: best hosted product if speed matters

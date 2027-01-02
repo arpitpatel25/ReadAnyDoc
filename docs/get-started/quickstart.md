@@ -40,7 +40,9 @@ Parse your first document and extract structured data with ReadAnyDoc in about f
     pip install readanydoc
     ```
 
-    No local models. Use `mode="model-only"`. About 100 MB on disk, nothing more to download.
+    No local models. PDFs and images need `mode="model-only"` in every call (`--mode model-only` on the command line); without it
+    they stop with "needs the optional OCR packages". For parsing only: `extract` needs the engine install (in 0.4.13 it stops
+    with "No module named 'numpy'"). About 100 MB on disk, nothing more to download.
 
 === "uv"
 

@@ -145,7 +145,7 @@ The software is free and open source (Apache-2.0). You pay your model provider f
 $0.003-0.005 a page with the default settings.
 
 **Can I self-host it?**
-Yes. `pip install readanydoc` or the [Docker image](../deploy/docker.md). Pages go to the model account you
+Yes. `pip install "readanydoc[engine]"` or the [Docker image](../deploy/docker.md). Pages go to the model account you
 configure; point it at a self-hosted OpenAI-compatible vision model to keep everything on your own hardware
 (accuracy with other models is not measured yet).
 

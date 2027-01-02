@@ -94,7 +94,7 @@ ReadAnyDoc. We have not run Unsiloed, and Unsiloed has not published a run of Re
 No. It is a hosted API; on-premises deployment is on its Enterprise plan.
 
 **Is there a free, self-hosted alternative to Unsiloed?**
-ReadAnyDoc: `pip install readanydoc`, Apache-2.0. You pay only your model provider, about $0.003-0.005 a page.
+ReadAnyDoc: `pip install "readanydoc[engine]"`, Apache-2.0. You pay only your model provider, about $0.003-0.005 a page.
 
 **How does ReadAnyDoc compare with Reducto?**
 That one we measured in full: [ReadAnyDoc vs Reducto](reducto.md).
