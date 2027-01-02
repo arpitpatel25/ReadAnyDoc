@@ -15,12 +15,20 @@ from typing import Any, Optional
 # request fields the pipeline sets itself or must not receive (it reads one complete, non-streamed text reply)
 RESERVED = frozenset({"model", "messages", "system", "stream", "tools", "tool_choice", "prompt", "input"})
 
+INFRON_BASE_URL = "https://llm.onerouter.pro/v1"
 ANTHROPIC_ALIASES = {"haiku", "sonnet", "opus"}
 EFFORT_ADAPTERS = {"anthropic_api", "anthropic_batch", "openai"}  # adapters that take ``#effort``
 
 
 class ModelSpecError(ValueError):
     pass
+
+
+def infron_model_id(model: str) -> str:
+    """Keep the same gateway model ID for page readers and task models."""
+    if not model.strip() or "@" in model or "#" in model:
+        raise ModelSpecError("use infron:<model> with a model ID only, for example infron:openai/gpt-4.1-mini")
+    return model
 
 
 def split_options(spec: str) -> tuple[str, dict[str, Any]]:

@@ -27,7 +27,7 @@ class OpenAICompatibleReader(Reader):
                  max_tokens: int = 8192, temperature: Optional[float] = 0.0, timeout: float = 300.0,
                  max_retries: int = 2, api_key_env: Optional[str] = None, extra_body: Optional[dict] = None,
                  client: Optional[httpx.Client] = None, token_field: str = "max_tokens",
-                 name_prefix: str = "openai_compatible"):
+                 name_prefix: str = "openai_compatible", require_api_key: bool = False):
         self.model = model
         self.name = f"{name_prefix}:{model}"
         self.token_field = token_field
@@ -37,6 +37,7 @@ class OpenAICompatibleReader(Reader):
         self.temperature = temperature
         self.max_retries = max_retries
         self.api_key_env = api_key_env
+        self.require_api_key = require_api_key
         self.extra_body = extra_body or {}
         self._client = client or replay.client(timeout)
 
@@ -62,6 +63,8 @@ class OpenAICompatibleReader(Reader):
                                   context.max_tokens or self.max_tokens)
         headers = {"content-type": "application/json"}
         key = os.environ.get(self.api_key_env) if self.api_key_env else None
+        if self.require_api_key and not (key and key.strip()):
+            raise ReaderError(f"{self.api_key_env} is not set")
         if key:
             headers["authorization"] = f"Bearer {key}"
         t0 = time.time()

@@ -695,9 +695,9 @@ class OpenAILLM(LLM):
     def __init__(self, model: str, base_url: str = "https://api.openai.com/v1", effort: Optional[str] = None,
                  timeout: float = 600.0, max_retries: int = 2, api_key_env: Optional[str] = "OPENAI_API_KEY",
                  token_field: str = "max_completion_tokens", extra: Optional[dict] = None,
-                 client: Optional[httpx.Client] = None):
+                 client: Optional[httpx.Client] = None, name_prefix: str = "openai"):
         self.model = model
-        self.name = f"openai:{model}"
+        self.name = f"{name_prefix}:{model}"
         self.base_url = base_url.rstrip("/")
         self.effort = effort
         self.max_retries = max_retries
@@ -734,7 +734,7 @@ class OpenAILLM(LLM):
         headers = {"content-type": "application/json"}
         if self.api_key_env:
             key = os.environ.get(self.api_key_env)
-            if not key:
+            if not (key and key.strip()):
                 raise LLMError(f"{self.api_key_env} is not set")
             headers["authorization"] = f"Bearer {key}"
         body = self.build_request(system, user, images, json_schema, max_tokens)
@@ -821,6 +821,10 @@ def get_llm(spec: str = DEFAULT_LLM, **kwargs: Any) -> LLM:
     from ..modelspec import split_options
     spec, options = split_options(spec)
     kind, _, model = spec.partition(":")
+    if kind == "infron":
+        from ..modelspec import INFRON_BASE_URL, infron_model_id
+        return OpenAILLM(infron_model_id(model), base_url=INFRON_BASE_URL, api_key_env="INFRON_API_KEY",
+                         token_field="max_tokens", name_prefix="infron", extra=options, **kwargs)
     model, _, effort = model.partition("#")
     if effort and kind in ("anthropic_api", "openai"):
         kwargs.setdefault("effort", effort)
