@@ -61,7 +61,7 @@ Measured by us against Reducto, results public: [method and per-page results](..
 Extend sells. No support line. [ReadAnyDoc vs Extend, side by side](extend.md)
 
 ```bash
-pip install readanydoc
+pip install "readanydoc[engine]"
 ```
 
 ## 2. Reducto: best hosted alternative for speed

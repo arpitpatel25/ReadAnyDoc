@@ -22,7 +22,7 @@ does not receive your documents, results, API keys or usage.
   (`mobile.events.data.microsoft.com`). That is onnxruntime's telemetry, not ReadAnyDoc's: it does not come to this
   project, and ReadAnyDoc does not pass it your documents. We have not inspected what the events contain. To switch
   it off, set `ORT_DISABLE_TELEMETRY=1` in the environment before Python starts; we tested that with this setting
-  neither file is created. The plain install (`pip install readanydoc`, model-only mode) does not include onnxruntime.
+  neither file is created. The plain install (`pip install readanydoc`, used with `mode="model-only"`) does not include onnxruntime.
 - **This website** counts page views with GoatCounter and Cloudflare Web Analytics. Both say they work without cookies. The pages also
   load their fonts from Google Fonts, so your browser contacts Google when you open them.
 

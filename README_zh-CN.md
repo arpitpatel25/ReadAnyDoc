@@ -10,8 +10,10 @@ Office 文件，输出带类型的版面块、表格、Markdown，或按你的 S
 **第三方实测**：Nutrient 自己运行了 ReadAnyDoc，并把结果放在其公开的 [WholeDoc Bench 榜单](https://www.nutrient.io/benchmarks/parse/)上（480 份完整文档）：总分 55.6，每页 0.49 美分；同榜 Reducto R-1 为 59.9，LlamaParse Agentic 56.5，Docling 40.0。条形码得 0 分、图表得分低，因为 ReadAnyDoc 目前还不读取这两类内容。
 
 ```bash
-pip install readanydoc
+pip install "readanydoc[engine]"   # Python 3.12 或 3.13
 ```
+
+只装 `pip install readanydoc` 也可以（不带本地模型），但读取 PDF 和图片时必须加 `mode="model-only"`，否则会报错；字段抽取（`extract`）需要 `readanydoc[engine]`。
 
 ```python
 import readanydoc

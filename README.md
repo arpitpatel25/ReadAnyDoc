@@ -138,7 +138,7 @@ open-source benchmark with a blind AI judge: [examples/parse_judge.ts](https://g
 
 ```bash
 pip install "readanydoc[engine]"        # the engine: layout model and OCR run on your CPU
-pip install readanydoc                  # model-only mode, no local models
+pip install readanydoc                  # parse only, no local models; PDFs and images need mode="model-only"
 ```
 
 The engine also uses [Tesseract](https://github.com/tesseract-ocr/tesseract) when it is installed

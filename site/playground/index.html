@@ -195,10 +195,10 @@ body.rec .mock{display:none}
 
   <div class="code">
     <div><p>The same result from your own code, on your own key:</p>
-<pre><span class="c"># pip install readanydoc</span>
+<pre><span class="c"># pip install "readanydoc[engine]"</span>
 out = readanydoc.extract(<span class="s" id="cfile">"file.pdf"</span>, schema=YourFields, review=<span class="s">True</span>)
 out.data              <span class="c"># your fields</span>
-out.citations         <span class="c"># the box on the page for every value</span></pre></div>
+out.citations         <span class="c"># the box on the page for most values</span></pre></div>
     <a class="btn btn-green" href="../docs/get-started/quickstart/">Get started</a>
   </div>
   <p class="srcs">Documents: a January 1935 <a href="https://fraser.stlouisfed.org/files/docs/publications/FRB/1930s/frb_011935.pdf">Federal Reserve Bulletin</a> page (scan by FRASER, St. Louis Fed), an 1832 promissory note (Boston Public Library, via Internet Archive), US Consumer Financial Protection Bureau sample <a href="https://files.consumerfinance.gov/f/201311_cfpb_kbyo_closing-disclosure.pdf">Closing Disclosure</a> and <a href="https://files.consumerfinance.gov/f/201311_cfpb_kbyo_loan-estimate.pdf">Loan Estimate</a> (US government work), a 1904 Dunlap Printing Co. invoice and an 1893 US Mint record (both public domain, via Internet Archive). Each run used the default settings; the time and cost under the panel are what that run took. <a href="https://github.com/arpitpatel25/ReadAnyDoc/tree/main/examples/showcase">Reproduce two of them</a>.</p>
